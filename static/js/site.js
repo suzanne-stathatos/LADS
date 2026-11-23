@@ -180,11 +180,21 @@
     const sub = fig.querySelector('[data-role="sub"]');
     const codes = ['LN', 'LO', 'CH', 'RN', 'RO'], nd = S.days.length;
     const tip = tooltip(viz);
-    let mode = 'rate', redraw = () => {};
+    let mode = 'rate', cam = 'LN', redraw = () => {};
+    const FR = (window.LADS_MEDIA || {}).frames || [], film = fig.querySelector('[data-role="film"]');
+    function setFilm() {
+      if (!film) return;
+      film.innerHTML = '';
+      FR.filter(f => f.code === cam).forEach(f => {
+        const cell = html('figure', 'film', film), img = html('img', 'film-img', cell);
+        img.src = 'static/media/' + f.file; img.loading = 'lazy'; img.width = f.w; img.height = f.h;
+        img.alt = `${S.cams[cam].name} sonar frame, ${niceDate(f.date)}`;
+        html('span', '', cell, niceDate(f.date));
+      });
+    }
     const SPLIT = { train: [C.s1, 'train'], val: [C.s3, 'validation'], test: [C.s2, 'test'], cal: ['#9aa0a4', 'calibration'] };
     const SUBS = {
-      rate: 'Fish per minute of reviewed video, for each sonar and day.',
-      part: 'Share of each day’s clips on which the annotator stopped after five small fish.',
+      rate: 'Fish per minute of reviewed video, for each sonar and day, coloured by how most of the day’s clips were annotated.',
       split: 'Which split each day belongs to. No day is shared between splits.',
     };
     function cellColor(code, i) {
@@ -193,9 +203,9 @@
       if (mode === 'rate') {
         const rate = c.fish[i] / Math.max(1, c.mins[i]);
         if (rate <= 0) return '#eef1f3';
-        return lerpColor(BLUES, (Math.log10(Math.max(rate, 0.01)) + 2) / 3.7);          // 0.01 to 50 fish per minute
+        const partial = c.cap[i] / c.n[i] > 0.5;                                          // most clips of the day hit the F-cap
+        return lerpColor(partial ? REDS : BLUES, (Math.log10(Math.max(rate, 0.01)) + 2) / 3.7);   // 0.01 to 50 fish per minute
       }
-      if (mode === 'part') return c.cap[i] ? lerpColor(REDS, c.cap[i] / c.n[i]) : '#eef1f3';
       return S.bucket[i] ? SPLIT[S.bucket[i]][0] : '#eef1f3';
     }
     function setLegend() {
@@ -204,11 +214,10 @@
         legend.innerHTML = Object.values(SPLIT).map(([k, name]) => `<span><i class="sq" style="--k:${k}"></i>${name}</span>`).join('');
         return;
       }
-      const ramp = mode === 'rate' ? BLUES : REDS;
-      const grad = ramp.map((c, i) => `rgb(${c}) ${Math.round(i / (ramp.length - 1) * 100)}%`).join(',');
-      const ends = mode === 'rate' ? ['0.01', '50 fish per minute'] : ['few clips', 'every clip partially annotated'];
-      legend.innerHTML = `<span>${ends[0]}<i class="sq" style="width:110px;height:9px;background:linear-gradient(90deg,${grad})"></i>${ends[1]}</span>` +
-        `<span><i class="sq" style="--k:#eef1f3;border:1px solid #dfe4e6"></i>${mode === 'rate' ? 'no fish' : 'none'}</span>` +
+      const grad = ramp => ramp.map((c, i) => `rgb(${c}) ${Math.round(i / (ramp.length - 1) * 100)}%`).join(',');
+      const bar = (ramp, name) => `<span>${name}<i class="sq" style="width:70px;height:9px;background:linear-gradient(90deg,${grad(ramp)})"></i></span>`;
+      legend.innerHTML = bar(BLUES, 'fully annotated') + bar(REDS, 'partially annotated') + '<span>0.01 to 50 fish per minute</span>' +
+        `<span><i class="sq" style="--k:#eef1f3;border:1px solid #dfe4e6"></i>no fish</span>` +
         `<span><i class="line" style="--k:${C.muted}"></i>fish marked</span><span><i class="line" style="--k:${C.part}"></i>with TailFill</span>`;
     }
     function draw(W) {
@@ -219,11 +228,15 @@
       const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Heat map of fish per minute for five sonars over the 97 days of the 2021 season, above a line chart of the daily fish total.' }, viz);
       viz.insertBefore(svg, viz.firstChild);
       codes.forEach((code, r) => {
-        el('text', { x: ML - 6, y: r * rowH + rowH / 2 + 4, 'text-anchor': 'end', class: 'v-label' }, svg, narrow ? code : S.cams[code].name);
+        el('text', { x: ML - 6, y: r * rowH + rowH / 2 + 4, 'text-anchor': 'end', class: code === cam ? 'v-label-strong' : 'v-label' }, svg, narrow ? code : S.cams[code].name);
         for (let i = 0; i < nd; i++) {
           const fill = cellColor(code, i);
           if (fill) el('rect', { x: x(i) + 0.4, y: r * rowH + 0.75, width: Math.max(1, cw - 0.8), height: rowH - 1.5, fill, rx: 1 }, svg);
         }
+      });
+      FR.filter(f => f.code === cam).forEach(f => {
+        const i = S.days.indexOf(f.date), r = codes.indexOf(cam);
+        if (i >= 0) el('rect', { x: x(i) - 0.6, y: r * rowH - 0.25, width: cw + 1.2, height: rowH + 0.5, fill: 'none', stroke: C.ink, 'stroke-width': 1.5, rx: 1.5 }, svg);
       });
       // month ticks
       S.days.forEach((d, i) => {
@@ -281,6 +294,34 @@
     setLegend();
     redraw = responsive(viz, draw);
     segmented(fig, m => { mode = m; setLegend(); redraw(); });
+    setFilm();
+    const camGroup = fig.querySelector('[data-role="cam"]');
+    if (camGroup) camGroup.addEventListener('click', ev => {
+      const b = ev.target.closest('button[data-cam]');
+      if (!b) return;
+      cam = b.dataset.cam;
+      camGroup.querySelectorAll('button').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', x === b); });
+      setFilm(); redraw();
+    });
+  })();
+
+  // ------------------------------------------------------------------ figure: five sonars, one hour
+  (function cameras() {
+    const fig = document.getElementById('fig-cameras'), M = window.LADS_MEDIA;
+    if (!fig || !M || !M.cameras) return;
+    const rowEl = fig.querySelector('[data-role="row"]');
+    const NAMES = { LN: 'LeftNear', LO: 'LeftFar', CH: 'Channel', RN: 'RightNear', RO: 'RightFar' };
+    const io = reduceMotion ? null : new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.play().catch(() => { e.target.controls = true; }); else e.target.pause(); }), { threshold: 0.2 });
+    M.cameras.forEach(c => {
+      const cell = html('div', 'camcell', rowEl), v = html('video', '', cell);
+      v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'metadata';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      v.poster = 'static/media/' + c.poster; v.src = 'static/media/' + c.file;
+      v.setAttribute('aria-label', `${NAMES[c.code]} sonar clip`);
+      const n = c.adfg_up + c.adfg_dn, tag = html('div', 'teaser-tag', cell);
+      tag.innerHTML = `<b>${NAMES[c.code]}</b><span>${n} fish marked</span>`;
+      if (io) io.observe(v); else v.controls = true;
+    });
   })();
 
   // ------------------------------------------------------------------ figure: two annotators

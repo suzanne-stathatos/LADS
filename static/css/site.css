@@ -66,6 +66,15 @@ code, .mono { font: 13px var(--mono); }
 .teaser-tag b { display: block; font-weight: 600; }
 .teaser-tag span { color: #d5d8da; font-weight: 400; }
 
+/* frames through the season, and the five-sonar row */
+.filmstrip { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; }
+.film { flex: 1 0 84px; min-width: 0; scroll-snap-align: start; margin: 0; }
+.film .film-img { display: block; width: 100%; aspect-ratio: 1 / 1.9; border-radius: 2px; background: #000; object-fit: contain; }
+.film span { display: block; margin-top: 4px; color: var(--muted); font: 10.5px var(--mono); text-align: center; }
+.camrow { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+.camcell { position: relative; flex: 1 0 128px; min-width: 0; scroll-snap-align: start; overflow: hidden; border-radius: 3px; background: #000; }
+.camcell video { display: block; width: 100%; aspect-ratio: 400 / 880; object-fit: contain; object-position: center top; }
+
 /* reading route */
 .route { position: sticky; top: 0; z-index: 8; height: 76px; margin: 30px 0 24px; padding: 29px 0 0; background: var(--bg); border-bottom: 1px solid var(--border); }
 .route-label { position: absolute; top: 11px; max-width: min(330px, 80vw); overflow: hidden; color: var(--text); font: 500 11px/15px var(--mono); white-space: nowrap; text-overflow: ellipsis; transform: translateX(-50%); pointer-events: none; }

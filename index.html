@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/site.css?v=1">
+  <link rel="stylesheet" href="static/css/site.css?v=2">
 </head>
 <body>
   <div class="wrap">
@@ -48,9 +48,9 @@
         <section class="overview" aria-label="Overview">
           <p class="lead">People learn to count moving objects in noisy video from a handful of examples. Computer vision systems still struggle with it.
             LADS is a dataset for studying that gap on a real problem. It holds <a class="em-link" href="#season">a full season of sonar video</a> from the Kenai River in Alaska,
-            3,622 annotated hours in which about 440,000 salmon swim past five sonars.</p>
-          <p>The labels are the ones a fisheries agency really produces. <a class="em-link" href="#annotators">Annotators click each fish</a> as it crosses a line, and on busy clips
-            the agency's annotator stops after the first few fish. In this post we walk through the data, show how
+            3,622 annotated hours in which about 440,000 salmon swim past five sonar sensors.</p>
+          <p>The labels are the ones a fisheries agency (<a href="https://www.adfg.alaska.gov/sf/FishCounts/index.cfm?ADFG=main.kenaiChinook">ADFG</a>) really produces. <a class="em-link" href="#annotators">Annotators click each fish</a> as it crosses a line, and on busy clips
+            the agency's annotator stops after the first few fish. In this blog, we showcase some of the data, show how
             <a class="em-link" href="#tailfill">a stopping time becomes a count</a>, and then ask how well
             <a class="em-link" href="#crosscount">a counter trained on counts alone</a> and <a class="em-link" href="#benchmark">existing counters</a> do on it.</p>
         </section>
@@ -58,26 +58,30 @@
         <figure class="teaser" id="teaser">
           <div class="teaser-grid">
             <div class="teaser-cell">
-              <video muted loop playsinline preload="metadata" poster="static/media/teaser_sparse.jpg" data-autoplay>
-                <source src="static/media/teaser_sparse.mp4" type="video/mp4">
+              <video muted loop playsinline preload="metadata" poster="static/media/teaser_sparse.jpg?v=2" data-autoplay>
+                <source src="static/media/teaser_sparse.mp4?v=2" type="video/mp4">
               </video>
-              <div class="teaser-tag"><b>May 18</b><span>1 fish in ten minutes</span></div>
+              <div class="teaser-tag"><b>May 30</b><span>2 fish in ten minutes</span></div>
             </div>
             <div class="teaser-cell">
-              <video muted loop playsinline preload="metadata" poster="static/media/teaser_dense.jpg" data-autoplay>
-                <source src="static/media/teaser_dense.mp4" type="video/mp4">
+              <video muted loop playsinline preload="metadata" poster="static/media/teaser_dense.jpg?v=2" data-autoplay>
+                <source src="static/media/teaser_dense.mp4?v=2" type="video/mp4">
               </video>
               <div class="teaser-tag"><b>August 2</b><span>920 fish in ten minutes</span></div>
             </div>
             <div class="teaser-cell">
-              <video muted loop playsinline preload="metadata" poster="static/media/teaser_inverse.jpg" data-autoplay>
-                <source src="static/media/teaser_inverse.mp4" type="video/mp4">
+              <video muted loop playsinline preload="metadata" poster="static/media/teaser_inverse.jpg?v=2" data-autoplay>
+                <source src="static/media/teaser_inverse.mp4?v=2" type="video/mp4">
               </video>
               <div class="teaser-tag"><b>June 28</b><span>annotator stops after 5 fish</span></div>
             </div>
           </div>
-          <figcaption>Three ten-minute clips from the same sonar, sped up. The sonar sits on the river bank and looks across the river, so fish swimming upstream or downstream cross the frame sideways.
-            In the third clip the red tint marks the part of the video that the agency's annotator left unmarked.</figcaption>
+          <div class="legend">
+            <span><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.6" fill="#ffd728" stroke="#111" stroke-width="1"/></svg>ADFG mark</span>
+            <span><svg viewBox="0 0 12 12"><path d="M2 2 L10 10 M10 2 L2 10" stroke="#f03c3c" stroke-width="2.4" stroke-linecap="round"/></svg>CVe click</span>
+          </div>
+          <figcaption>Three ten-minute clips from the same sonar, sped up between fish. The sonar sits on the river bank and looks across the river, so fish swimming upstream or downstream cross the frame sideways.
+            Each fish is marked where an annotator saw it cross the centerline. In the second and third clips the ADFG annotator stops after five fish, and the second annotator (CVe) keeps going.</figcaption>
         </figure>
 
         <nav class="route" aria-label="Sections of this page">
@@ -129,15 +133,36 @@
               <div class="controls">
                 <span class="ctl-label">Colour by</span>
                 <span class="seg" data-role="mode">
-                  <button class="btn is-active" type="button" data-mode="rate">fish per minute</button>
-                  <button class="btn" type="button" data-mode="part">partially annotated</button>
+                  <button class="btn is-active" type="button" data-mode="rate">annotation and fish per minute</button>
                   <button class="btn" type="button" data-mode="split">split</button>
                 </span>
               </div>
               <div class="viz" data-role="viz"></div>
               <div class="legend" data-role="legend"></div>
-              <figcaption>Daily totals use the agency's count on fully annotated clips and the <a href="#tailfill">TailFill</a> count on partially annotated clips.
-                The shaded band is an approximate 95% interval of the daily sum. White cells are days on which a sonar was not recording or not reviewed.</figcaption>
+              <div class="controls" style="margin-top:18px">
+                <span class="ctl-label">Same sonar, different days</span>
+                <span class="seg" data-role="cam">
+                  <button class="btn is-active" type="button" data-cam="LN">LeftNear</button>
+                  <button class="btn" type="button" data-cam="LO">LeftFar</button>
+                  <button class="btn" type="button" data-cam="CH">Channel</button>
+                  <button class="btn" type="button" data-cam="RN">RightNear</button>
+                  <button class="btn" type="button" data-cam="RO">RightFar</button>
+                </span>
+              </div>
+              <div class="filmstrip" data-role="film"></div>
+              <figcaption>A day is red when the annotator stopped early on most of its clips, and blue otherwise. Daily totals use the agency's count on fully annotated clips and the <a href="#tailfill">TailFill</a> count on partially annotated clips.
+                The shaded band is an approximate 95% interval of the daily sum. White cells are days on which a sonar was not recording or not reviewed.
+                The frames below the plot are single frames taken near noon, and the outlined cells show their days.</figcaption>
+            </figure>
+
+            <p>The five sonars also see different water. The near sonars look at the first few meters off each bank, the far sonars look further out, and the channel sonar covers a side channel.
+              Here is one clip from each, all recorded in the same hour.</p>
+
+            <figure id="fig-cameras">
+              <p class="fig-title">Five sonars, one hour</p>
+              <p class="fig-sub">July 26, 2021, between 08:00 and 09:00. Yellow circles are ADFG marks.</p>
+              <div class="camrow" data-role="row"></div>
+              <figcaption>Sped up between fish. On a phone, swipe sideways to see all five.</figcaption>
             </figure>
 
             <p>The two earlier sonar counting datasets, CFC22 and CFC26, recorded the same site and sonars in 2018. That makes it possible to test labels and models across years.
@@ -430,7 +455,8 @@
       <article>LADS, the LArge long-video Dataset for counting in Sonar.</article>
     </footer>
   </div>
-  <script src="static/data/lads-data.js?v=1"></script>
-  <script src="static/js/site.js?v=1"></script>
+  <script src="static/data/lads-data.js?v=2"></script>
+  <script src="static/data/lads-media.js?v=2"></script>
+  <script src="static/js/site.js?v=2"></script>
 </body>
 </html>
