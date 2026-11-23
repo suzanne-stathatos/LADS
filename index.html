@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="LADS is a full season of sonar video from the Kenai River, 3,622 annotated hours and about 440,000 salmon, for counting in low-SNR video from weak labels.">
+  <title>LADS: A low-SNR Sonar Video Counting Dataset with Weak Inverse-Sampled Labels</title>
+  <link rel="canonical" href="https://suzanne-stathatos.github.io/LADS/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://suzanne-stathatos.github.io/LADS/">
+  <meta property="og:title" content="LADS: A low-SNR Sonar Video Counting Dataset with Weak Inverse-Sampled Labels">
+  <meta property="og:description" content="A full season of sonar video from the Kenai River for counting in low-SNR video from weak labels.">
+  <meta property="og:image" content="https://suzanne-stathatos.github.io/LADS/static/figures/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Three sonar frames from the LADS dataset, from a quiet day to a dense day of the 2021 Kenai River salmon run.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LADS: A low-SNR Sonar Video Counting Dataset with Weak Inverse-Sampled Labels">
+  <meta name="twitter:description" content="A full season of sonar video from the Kenai River for counting in low-SNR video from weak labels.">
+  <meta name="twitter:image" content="https://suzanne-stathatos.github.io/LADS/static/figures/preview.jpg">
+  <link rel="icon" type="image/svg+xml" href="static/figures/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/site.css?v=1">
+</head>
+<body>
+  <div class="wrap">
+    <main>
+      <article>
+        <header>
+          <h1><span class="h1-name">LADS</span>A low-SNR Sonar Video Counting Dataset with Weak Inverse-Sampled Labels</h1>
+          <div class="meta">
+            <!-- AUTHORS: filled in before the page goes live -->
+            <div class="authors" aria-label="Authors" id="authors">
+              <span>Authors to be added</span>
+            </div>
+            <p class="affil" id="affiliations"></p>
+            <div class="links" aria-label="Paper, code and data">
+              <span class="soon" id="link-paper">Paper <small>arXiv soon</small></span>
+              <a href="https://github.com/suzanne-stathatos/LADS">Code</a>
+              <span class="soon" id="link-data">Dataset <small>Caltech DATA soon</small></span>
+            </div>
+          </div>
+        </header>
+
+        <section class="overview" aria-label="Overview">
+          <p class="lead">People learn to count moving objects in noisy video from a handful of examples. Computer vision systems still struggle with it.
+            LADS is a dataset for studying that gap on a real problem. It holds <a class="em-link" href="#season">a full season of sonar video</a> from the Kenai River in Alaska,
+            3,622 annotated hours in which about 440,000 salmon swim past five sonars.</p>
+          <p>The labels are the ones a fisheries agency really produces. <a class="em-link" href="#annotators">Annotators click each fish</a> as it crosses a line, and on busy clips
+            the agency's annotator stops after the first few fish. In this post we walk through the data, show how
+            <a class="em-link" href="#tailfill">a stopping time becomes a count</a>, and then ask how well
+            <a class="em-link" href="#crosscount">a counter trained on counts alone</a> and <a class="em-link" href="#benchmark">existing counters</a> do on it.</p>
+        </section>
+
+        <figure class="teaser" id="teaser">
+          <div class="teaser-grid">
+            <div class="teaser-cell">
+              <video muted loop playsinline preload="metadata" poster="static/media/teaser_sparse.jpg" data-autoplay>
+                <source src="static/media/teaser_sparse.mp4" type="video/mp4">
+              </video>
+              <div class="teaser-tag"><b>May 18</b><span>1 fish in ten minutes</span></div>
+            </div>
+            <div class="teaser-cell">
+              <video muted loop playsinline preload="metadata" poster="static/media/teaser_dense.jpg" data-autoplay>
+                <source src="static/media/teaser_dense.mp4" type="video/mp4">
+              </video>
+              <div class="teaser-tag"><b>August 2</b><span>920 fish in ten minutes</span></div>
+            </div>
+            <div class="teaser-cell">
+              <video muted loop playsinline preload="metadata" poster="static/media/teaser_inverse.jpg" data-autoplay>
+                <source src="static/media/teaser_inverse.mp4" type="video/mp4">
+              </video>
+              <div class="teaser-tag"><b>June 28</b><span>annotator stops after 5 fish</span></div>
+            </div>
+          </div>
+          <figcaption>Three ten-minute clips from the same sonar, sped up. The sonar sits on the river bank and looks across the river, so fish swimming upstream or downstream cross the frame sideways.
+            In the third clip the red tint marks the part of the video that the agency's annotator left unmarked.</figcaption>
+        </figure>
+
+        <nav class="route" aria-label="Sections of this page">
+          <span class="route-label" id="route-label" aria-hidden="true" hidden></span>
+          <svg viewBox="0 0 700 32" preserveAspectRatio="none" aria-hidden="true">
+            <path class="route-track" id="route-track" d=""></path>
+            <path class="route-progress" id="route-progress" d=""></path>
+          </svg>
+          <div class="route-parts" aria-hidden="true"><span data-from="0" data-to="2">The dataset</span><span data-from="3" data-to="6">Counting from counts</span></div>
+          <a class="route-stop" href="#season" data-title="A full season">            <span class="route-node"></span><span class="sr-only">A full season</span></a>
+          <a class="route-stop" href="#annotators" data-title="Two annotators">        <span class="route-node"></span><span class="sr-only">Two annotators</span></a>
+          <a class="route-stop" href="#tailfill" data-title="TailFill: a stopping time becomes a count"><span class="route-node"></span><span class="sr-only">TailFill</span></a>
+          <a class="route-stop" href="#crosscount" data-title="CrossCount">            <span class="route-node"></span><span class="sr-only">CrossCount</span></a>
+          <a class="route-stop" href="#benchmark" data-title="Existing counters">      <span class="route-node"></span><span class="sr-only">Existing counters</span></a>
+          <a class="route-stop" href="#supervision" data-title="Label quantity vs. quality"><span class="route-node"></span><span class="sr-only">Label quantity vs. quality</span></a>
+          <a class="route-stop" href="#cross-season" data-title="Across years">        <span class="route-node"></span><span class="sr-only">Across years</span></a>
+          <a class="route-stop" href="#get-lads" data-title="Get LADS">                <span class="route-node"></span><span class="sr-only">Get LADS</span></a>
+          <span class="route-marker" id="route-marker" aria-hidden="true"></span>
+        </nav>
+
+        <!-- ================================================================== PART 1 -->
+        <section aria-labelledby="dataset-heading">
+          <h2 id="dataset-heading">A dataset the way the field records it</h2>
+          <p>Fisheries across the Pacific Northwest count migrating salmon with sonar, because the rivers are too murky for cameras. On the Kenai River
+            the Alaska Department of Fish and Game (ADFG) runs five ARIS sonars at River Mile 13.7. They cover the two banks and a side channel.
+            Every hour, a technician reviews ten minutes of video per sonar and marks each fish that crosses the centerline, with its direction and its length.</p>
+          <p>Existing sonar benchmarks are built from short clips cut around fish, taken from a few days of a season, with a box around every fish in every frame.
+            A sonar left running records something else. It records hours with nothing to count and bursts denser than any curated clip, and the people who watch it
+            produce counts, not boxes. LADS keeps the data in that form.</p>
+
+          <div class="stats" aria-label="LADS in numbers">
+            <div class="stat"><b>22,534</b><span>ten-minute clips, every one recorded in the 2021 season</span></div>
+            <div class="stat"><b>3,622</b><span>annotated hours of video</span></div>
+            <div class="stat"><b>109.4M</b><span>sonar frames</span></div>
+            <div class="stat"><b>95</b><span>recording days, May 16 to August 20</span></div>
+            <div class="stat"><b>5</b><span>sonars on two banks and a side channel</span></div>
+            <div class="stat"><b>~440k</b><span>fish crossings</span></div>
+          </div>
+
+          <section class="subsection" id="season">
+            <h3>A full season</h3>
+            <p>Over three months both the fish and the river change. The run starts with a few fish per day and peaks in late July and August with hundreds of fish in a single ten-minute clip.
+              The riverbed, the water level and the sonar settings drift too. Each column below is one day of the season and each row is one sonar.
+              Tap or hover a day to see what it holds.</p>
+
+            <figure id="fig-season">
+              <p class="fig-title">The 2021 Kenai run, day by day</p>
+              <p class="fig-sub" data-role="sub">Fish per minute of reviewed video, for each sonar and day.</p>
+              <div class="controls">
+                <span class="ctl-label">Colour by</span>
+                <span class="seg" data-role="mode">
+                  <button class="btn is-active" type="button" data-mode="rate">fish per minute</button>
+                  <button class="btn" type="button" data-mode="part">partially annotated</button>
+                  <button class="btn" type="button" data-mode="split">split</button>
+                </span>
+              </div>
+              <div class="viz" data-role="viz"></div>
+              <div class="legend" data-role="legend"></div>
+              <figcaption>Daily totals use the agency's count on fully annotated clips and the <a href="#tailfill">TailFill</a> count on partially annotated clips.
+                The shaded band is an approximate 95% interval of the daily sum. White cells are days on which a sonar was not recording or not reviewed.</figcaption>
+            </figure>
+
+            <p>The two earlier sonar counting datasets, CFC22 and CFC26, recorded the same site and sonars in 2018. That makes it possible to test labels and models across years.
+              What LADS gives up is boxes. What it gains is scale and a whole season.</p>
+
+            <div class="table-wrap">
+              <table class="data">
+                <thead><tr><th></th><th>CFC22</th><th>CFC26</th><th class="ours">LADS</th></tr></thead>
+                <tbody>
+                  <tr><td>Rivers</td><td>3</td><td>9</td><td class="ours">1</td></tr>
+                  <tr><td>Days on the Kenai</td><td>18</td><td>18</td><td class="ours">95</td></tr>
+                  <tr><td>Clips</td><td>1,567</td><td>4,363</td><td class="ours">22,534</td></tr>
+                  <tr><td>Hours</td><td>17.1</td><td>43.7</td><td class="ours">3,623</td></tr>
+                  <tr><td>Frames</td><td>0.53M</td><td>1.14M</td><td class="ours">109.4M</td></tr>
+                  <tr><td>Fully annotated clips</td><td>1,567</td><td>4,363</td><td class="ours">18,011</td></tr>
+                  <tr><td>Partially annotated clips</td><td>0</td><td>0</td><td class="ours">4,508</td></tr>
+                  <tr><td>Clips with two annotators</td><td>0</td><td>0</td><td class="ours">1,744</td></tr>
+                  <tr><td>Annotation</td><td>boxes</td><td>boxes</td><td class="ours">points, counts</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="subsection" id="annotators">
+            <h3>Two annotators</h3>
+            <p>Nearly every clip in LADS has the agency's annotation, which we call <b>ADFG</b>. Each mark records when a fish crossed the centerline, where, in which direction, and how long the fish was.</p>
+            <p>During the peak of the run a clip can hold hundreds of fish, and marking all of them is not practical. The agency's protocol caps the work.
+              After the first <i>F</i> = 5 small fish, the annotator stops marking small fish and keeps marking only the large ones.
+              We call these <b><i>F</i>-cap clips</b>. They are 21% of the dataset, 4,767 clips, and they hold the densest part of the season. Their raw counts are known to be too low.</p>
+            <p>To measure how much, a computer-vision annotator clicked every crossing fish in 1,752 clips, sampled across the weeks of the season and across count levels.
+              We call this second set <b>CVe</b>. It has no cap. It lets us ask how far two people disagree, and it gives the benchmark a test set with exact counts.</p>
+
+            <figure id="fig-agreement">
+              <p class="fig-title">One clip, two annotators</p>
+              <p class="fig-sub">Each point is a group of clips with the same pair of counts, on the 1,744 clips that both annotators reviewed.</p>
+              <div class="controls">
+                <span class="ctl-label">ADFG count</span>
+                <span class="seg" data-role="mode">
+                  <button class="btn is-active" type="button" data-mode="raw">as marked</button>
+                  <button class="btn" type="button" data-mode="corr">with TailFill</button>
+                </span>
+              </div>
+              <div class="viz" data-role="viz"></div>
+              <div class="legend">
+                <span><i style="--k: var(--c-full)"></i>fully annotated by ADFG</span>
+                <span><i class="dia" style="--k: var(--c-part)"></i>partially annotated by ADFG (F-cap)</span>
+              </div>
+              <p class="status" data-role="status"></p>
+              <figcaption>Both axes are compressed so that clips with 0, 10 and 1,000 fish fit on one plot. The diagonal is perfect agreement. With TailFill switched on, the bars are the 95% band of each estimate.</figcaption>
+            </figure>
+
+            <p>On clips that ADFG annotated in full, the two annotators agree closely. Their counts match exactly on 71% of clips and are within two fish on 92%.
+              Summed over clips, they differ by 14% of the fish (nMAE 0.14). We treat this as the target for a model. <b>A counter should be as good as a second annotator.</b></p>
+            <p>The <i>F</i>-cap clips are a different story. As marked, they sit in a flat band near five fish no matter how many fish the second annotator saw. Switch the figure to TailFill to see what the next section does about that.</p>
+          </section>
+
+          <section class="subsection" id="tailfill">
+            <h3>TailFill: a stopping time becomes a count</h3>
+            <p>An <i>F</i>-cap clip still carries count information. The number of marked small fish is fixed at five, so what varies is the time <i>t<sub>F</sub></i> at which the fifth fish was marked.
+              If five fish cross in the first twenty seconds, the river is busy. If they take nine minutes, it is not. Estimating a count from the time it takes to reach a fixed number is called
+              inverse sampling, and we use it to label these clips.</p>
+            <p>To extrapolate we need a model of how fish cross. They do not cross independently. Across all CVe clicks, 73% of fish have another fish within two seconds,
+              and a test for evenly spread crossings fails on 41% of clips. So we model crossings as groups. Group centers fall uniformly in time, each group holds a geometric number of fish,
+              and each fish crosses a few seconds from its group's center. We fit the model to the fully clicked CVe clips, and it puts about 76% of fish in a group with at least one other fish.</p>
+            <p>TailFill then works in two steps. First it finds the crossing rates that are consistent with the observed <i>t<sub>F</sub></i>, by simulating 13 million clips over a wide range of rates and keeping
+              those whose fifth fish arrives at that time. Then, for each kept rate, it simulates the unmarked tail of the clip and counts the fish. The mean of those simulated totals is the clip's
+              count label, and their 95% range is its band. Move the slider to change when the annotator stopped.</p>
+
+            <figure id="fig-tailfill">
+              <p class="fig-title">How many fish are in a clip whose annotator stopped at <i>t<sub>F</sub></i>?</p>
+              <p class="fig-sub">The count and band are the typical TailFill estimates among the 259 real <i>F</i>-cap clips that the second annotator also counted.</p>
+              <div class="tf-bar" data-role="bar" aria-hidden="true"></div>
+              <div class="tf-axis" aria-hidden="true"><span>0:00</span><span>clip time</span><span>9:51</span></div>
+              <div class="controls" style="margin-top:12px">
+                <label class="ctl-label" for="tf-range">Fifth fish marked at</label>
+                <input class="range" id="tf-range" type="range" min="0.2" max="9.8" step="0.05" value="2">
+                <span data-role="tf" style="min-width:44px;color:var(--text)">2:30</span>
+              </div>
+              <div class="tf-read">
+                <div><b data-role="est">–</b>TailFill count</div>
+                <div><b data-role="band">–</b>95% band</div>
+                <div><b data-role="cve">–</b><span data-role="cve-label">second annotator, nearby clips</span></div>
+              </div>
+              <div class="viz" data-role="viz"></div>
+              <div class="legend">
+                <span><i class="line" style="--k: var(--c-part)"></i>typical TailFill count</span>
+                <span><i class="band" style="--k: var(--c-part)"></i>95% band</span>
+                <span><i style="--k: var(--c-cve)"></i>second annotator's count of a real clip</span>
+              </div>
+              <figcaption>White ticks on the dark bar are the five marked fish, drawn schematically. Pale ticks in the red tail are one random draw from the group model at the estimated rate, to show what a filled tail looks like.
+                The numbers and the plot come from the real clips. The line and band are running medians, and a few clips sit well above them.</figcaption>
+            </figure>
+
+            <p>On the 259 <i>F</i>-cap clips with a second annotation, the TailFill band covers the second annotator's count 91% of the time.
+              The TailFill counts sum to 12% more fish than the second annotator counted. Rough, but far closer than a flat five, and each label comes with an honest statement of how uncertain it is.</p>
+          </section>
+        </section>
+
+        <!-- ================================================================== PART 2 -->
+        <section aria-labelledby="counting-heading">
+          <h2 id="counting-heading">Learning to count from counts</h2>
+          <p>With labels on every clip, we can ask what it takes to count in this video. We split the season by day, so no day appears in two splits, and
+            every split covers the whole season. Training uses 44 days, validation 9 and test 31. The test set is 597 clips with 6,611 fish, all counted in full by the second annotator.</p>
+          <p>We score counters with three numbers from CFC26. <b>nMAE</b> counts every missed or extra fish, in each direction, as a fraction of the true fish.
+            <b>nMNE</b> is the error in net upstream passage, the number managers care about, and it lets opposite errors cancel. A negative value means too few upstream fish. nMANE removes the cancellation between clips.</p>
+
+          <section class="subsection" id="crosscount">
+            <h3>CrossCount: reading a clip as an image</h3>
+            <p>A fish in sonar has no color, texture or pose. It is a faint blob that you see mostly because it moves. So our baseline, CrossCount, does not look at frames one at a time.
+              We first turn each frame into a per-pixel probability that the pixel is a fish, using a simple background model. Then we collapse the clip into two <b>space-time images</b>.
+              The <i>xt</i> image keeps the brightest value along each column of every frame and stacks the results over time. The <i>yt</i> image does the same along rows.
+              A fish that crosses the centerline leaves a short diagonal streak in the <i>xt</i> image, and the slope of the streak gives its direction.</p>
+            <p>Two encoders read the two images and cross-attention fuses them. The model outputs an upstream and a downstream crossing density for every moment of the clip.
+              The sum of each density is the predicted count, and the count is the only thing the loss needs. Play the clip below. The yellow line shows where the video is in the two images.</p>
+
+            <figure id="fig-clip">
+              <p class="fig-title">A test clip, as the model sees it</p>
+              <p class="fig-sub">Channel sonar, June 19, 2021, 03:00. The second annotator counted 6 fish upstream and 3 downstream.</p>
+              <div class="clip">
+                <div>
+                  <div class="clip-video">
+                    <video muted playsinline preload="metadata" data-role="video">
+                      <source src="static/media/clip_CH_2021-06-19_030004.mp4" type="video/mp4">
+                    </video>
+                    <div class="vlabels"><span>sonar</span><span>fish probability</span></div>
+                  </div>
+                  <div class="clip-bar">
+                    <button class="btn" type="button" data-role="play" style="min-width:58px">Play</button>
+                    <span class="clip-clock" data-role="clock">0:00 / 9:51</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="clip-strips" data-role="strips" role="slider" tabindex="0" aria-label="Clip time" aria-valuemin="0" aria-valuemax="591" aria-valuenow="0">
+                    <div class="strip"><img src="static/media/xt_CH_2021-06-19_030004.jpg" alt="xt space-time image of the clip" style="aspect-ratio: 2364 / 330" loading="lazy"><span class="strip-name">xt image</span></div>
+                    <div class="strip"><img src="static/media/yt_CH_2021-06-19_030004.jpg" alt="yt space-time image of the clip" style="aspect-ratio: 2364 / 500" loading="lazy"><span class="strip-name">yt image</span></div>
+                    <div class="viz" data-role="viz"></div>
+                    <div class="playhead" data-role="playhead" style="left:0"></div>
+                  </div>
+                  <div class="counter">
+                    <div><b data-role="up">0.0</b>predicted upstream so far<br><small data-role="up-gt"></small></div>
+                    <div><b data-role="dn">0.0</b>predicted downstream so far<br><small data-role="dn-gt"></small></div>
+                  </div>
+                </div>
+              </div>
+              <div class="legend">
+                <span><i class="line" style="--k: var(--c-up)"></i>predicted upstream crossings</span>
+                <span><i class="line" style="--k: var(--c-dn)"></i>predicted downstream crossings</span>
+                <span><svg viewBox="0 0 12 12"><path d="M1 2 L11 2 L6 11 Z" fill="#777"/></svg>second annotator's clicks, coloured by direction</span>
+              </div>
+              <figcaption>The video plays at about four times real speed. Drag across the images to jump to a moment. The model here was trained on 574 clips with exact counts, and it never saw a click.
+                Over the whole clip it predicts 6.8 fish upstream and 2.6 downstream.</figcaption>
+            </figure>
+          </section>
+
+          <section class="subsection" id="benchmark">
+            <h3>How do existing counters do?</h3>
+            <p>We ran the counters people would reach for today. <b>Detect, track, count</b> pipelines find fish in each frame, link them into tracks and count the tracks that cross the line.
+              <b>Text-prompted</b> models are asked for the count, or for the objects, in words. <b>Space-time image</b> methods, like ours, read an image of the clip over time.
+              Some are used zero-shot, some are trained on boxes from the 2018 season, and some are trained on LADS.</p>
+
+            <figure id="fig-benchmark">
+              <p class="fig-title">Counters on the LADS test set</p>
+              <p class="fig-sub">Total error against net error. The best counter sits at the bottom, on the dashed line.</p>
+              <div class="controls">
+                <span class="ctl-label">Show</span>
+                <button class="btn is-active" type="button" data-fam="det">detect, track, count</button>
+                <button class="btn is-active" type="button" data-fam="txt">text-prompted</button>
+                <button class="btn is-active" type="button" data-fam="st">space-time images</button>
+              </div>
+              <div class="viz" data-role="viz"></div>
+              <div class="legend">
+                <span><i style="--k: var(--c-s1)"></i>detect, track, count</span>
+                <span><i style="--k: var(--c-s2)"></i>text-prompted</span>
+                <span><i style="--k: var(--c-s3)"></i>space-time images</span>
+                <span><svg viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" transform="rotate(45 6 6)" fill="#777"/></svg>zero-shot</span>
+                <span><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" fill="#777"/></svg>trained on 2018 boxes</span>
+                <span><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.2" fill="#777"/></svg>trained on LADS</span>
+              </div>
+              <details class="table-view">
+                <summary>Show the numbers as a table</summary>
+                <div class="table-wrap" data-role="table"></div>
+              </details>
+              <figcaption>nMAE is on a logarithmic axis because it spans 0.24 to 23. Bars are one standard deviation over three seeds, and points without bars are deterministic runs.
+                The ring marks how far the two human annotators disagree with each other.</figcaption>
+            </figure>
+
+            <p><b>Zero-shot models do not count here.</b> Prompted with exemplars, CountGD and CountVid either flood on speckle noise or find nothing, depending on a confidence threshold that has no good setting.
+              Prompted with text, SAM 3 and Qwen3-VL report fish in both directions in nearly every chunk of video, so their net passage is close to zero and their total error is enormous.</p>
+            <p><b>A box detector from another year counts dense traffic well and hallucinates fish in an empty river.</b> YOLOv5 with ByteTrack, trained on the 2018 boxes,
+              reads the busiest clips better than any count-trained model. But most of a season is quiet, and on quiet clips it overcounts.</p>
+            <p><b>Counts alone are enough to train a competitive counter.</b> CrossCount, trained on the agency's counts for all 10,568 training clips with TailFill counts on the <i>F</i>-cap clips,
+              is within 7% of the true net passage (nMNE 0.07) with nMAE 0.28. That is the best of the methods we tried, and still twice the disagreement between two people.</p>
+          </section>
+
+          <section class="subsection" id="supervision">
+            <h3>Many rough labels or a few exact ones?</h3>
+            <p>LADS lets us separate how many labels a counter has from how good they are. We train CrossCount on three sets drawn from the same 44 training days.
+              <b>CVe-574</b> is 574 clips with the second annotator's exact counts. <b>ADFG-574</b> is the same 574 clips with the agency's labels, TailFill counts included.
+              <b>ADFG-11k</b> is every training clip, 10,568 of them, with the agency's labels.</p>
+            <p>We also vary how much each label says. A count is the weakest. Adding the <i>time</i> of each crossing, or its time and position (<i>xyt</i>), is stronger.
+              Weaker still is training the <i>F</i>-cap clips on the TailFill band, an interval, in place of a single number.</p>
+
+            <figure id="fig-supervision">
+              <p class="fig-title">CrossCount by training set and by label type</p>
+              <p class="fig-sub" data-role="sub"></p>
+              <div class="controls">
+                <span class="ctl-label">Metric</span>
+                <span class="seg" data-role="mode">
+                  <button class="btn is-active" type="button" data-mode="nmae">nMAE</button>
+                  <button class="btn" type="button" data-mode="nmne">nMNE</button>
+                </span>
+                <span class="spacer"></span>
+                <button class="btn" type="button" data-role="replay">Replay</button>
+              </div>
+              <div class="viz" data-role="viz"></div>
+              <div class="legend">
+                <span><i class="sq" style="--k: var(--c-s1)"></i>CVe-574, exact counts</span>
+                <span><i class="sq" style="--k: var(--c-s3)"></i>ADFG-574, same clips, agency labels</span>
+                <span><i class="sq" style="--k: var(--c-s2)"></i>ADFG-11k, all clips, agency labels</span>
+              </div>
+              <figcaption>Label types are ordered from least to most supervision. Bars are the mean of three seeds, whiskers are one standard deviation, and dots are the seeds.
+                CVe-574 has no interval bar because its clips are all counted in full.</figcaption>
+            </figure>
+
+            <p><b>Many rough labels beat fewer exact ones.</b> With count labels, ADFG-11k reaches nMAE 0.28 against 0.33 for CVe-574, even though about a quarter of its labels are TailFill estimates.</p>
+            <p><b>Stronger labels help the large, weak training set, and little else.</b> On CVe-574, adding crossing times or positions changes the error by less than the spread between seeds.
+              On ADFG-11k, adding positions gives our best model, at nMAE 0.24. Training on intervals in place of counts makes the model undercount.</p>
+          </section>
+
+          <section class="subsection" id="cross-season">
+            <h3>Across years</h3>
+            <p>An agency that has labelled one season wants a model that works the next. Because CFC26 recorded the same site in 2018, we can test this in both directions.
+              We train CrossCount on one year and test it on the other.</p>
+
+            <figure id="fig-cross">
+              <p class="fig-title">Train on one year, test on another</p>
+              <p class="fig-sub">nMAE of CrossCount, with nMNE below it. Mean of three seeds.</p>
+              <div class="matrix" data-role="matrix"></div>
+              <figcaption>The 2018 data are CFC26's Kenai clips, which were cut around fish, and the 2021 data are LADS. The two years differ in how clips were selected as well as in the season,
+                and we cannot yet separate the two effects.</figcaption>
+            </figure>
+
+            <p>Within a year the counter works. Across years it does not. A counter trained on the curated 2018 clips overcounts badly on the full 2021 season,
+              and a counter trained on 2021 undercounts on 2018. Space-time image counters still transfer better than box detectors, but closing this gap is open.</p>
+          </section>
+        </section>
+
+        <!-- ================================================================== DOWNLOAD -->
+        <section aria-labelledby="get-lads">
+          <h2 id="get-lads">Get LADS</h2>
+          <p>The dataset, the code and the splits are being released together.</p>
+          <div class="cards">
+            <div class="card soon" id="card-data"><b>Dataset</b><span>All 22,534 clips with annotations and splits, hosted on Caltech DATA.</span><em>link coming soon</em></div>
+            <a class="card" href="https://github.com/suzanne-stathatos/LADS"><b>Code</b><span>CrossCount, TailFill, every baseline and every experiment of the paper.</span><em>github.com/suzanne-stathatos/LADS</em></a>
+            <div class="card soon" id="card-paper"><b>Paper</b><span>Details, ablations and a long supplement.</span><em>arXiv link coming soon</em></div>
+          </div>
+          <p>The release includes, for every clip</p>
+          <ul class="plain">
+            <li>the sonar video as mp4, and the original ARIS recordings</li>
+            <li>the fish-probability video and the <i>xt</i> and <i>yt</i> space-time images that CrossCount reads</li>
+            <li>the ADFG marks with time, range, direction and length, and the ADFG count</li>
+            <li>the TailFill count and 95% band for each <i>F</i>-cap clip</li>
+            <li>the CVe clicks, where a clip has them</li>
+            <li>the train, calibration, validation and test splits used in the paper</li>
+          </ul>
+          <p>The dataset is released under the <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0</a> license and the code under the MIT license.</p>
+        </section>
+
+        <section aria-labelledby="takeaways">
+          <h2 id="takeaways">Takeaways</h2>
+          <p>LADS moves counting in low-SNR video from curated clips with dense annotations to uncurated video with the weak labels that already exist. It sets the bar at how far two annotators disagree.</p>
+          <p>Within a season, weak counts at scale train our baseline as well as a smaller set of exact labels, and that includes clips where the annotator stopped after five fish.
+            Across seasons, no current approach transfers well. And the general-purpose models that count well in ordinary video do not yet count here at all.</p>
+          <p>Salmon sonar is one case of counting in noisy video, next to traffic, security, ecology and farming. If counts alone can train a counter, every field that keeps manual counts already has its annotations.</p>
+          <p>LADS has limits. It is one river, one year and one type of sonar. The second annotator's subset oversamples dense clips by design. And the TailFill labels come from a statistical model whose bands err slightly low.</p>
+          <p>If you use LADS, please cite the paper.</p>
+          <div class="citation">
+            <button class="btn" type="button" id="copy-bib" aria-label="Copy BibTeX citation">Copy</button>
+<pre id="bibtex">@article{lads2026,
+  title   = {{LADS}: A low-{SNR} Sonar Video Counting Dataset with Weak Inverse-Sampled Labels},
+  author  = {Authors to be added},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer>
+      <article>LADS, the LArge long-video Dataset for counting in Sonar.</article>
+    </footer>
+  </div>
+  <script src="static/data/lads-data.js?v=1"></script>
+  <script src="static/js/site.js?v=1"></script>
+</body>
+</html>
