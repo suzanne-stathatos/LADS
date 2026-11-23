@@ -73,7 +73,7 @@ code, .mono { font: 13px var(--mono); }
 .film span { display: block; margin-top: 4px; color: var(--muted); font: 10.5px var(--mono); text-align: center; }
 .camrow { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
 .camcell { position: relative; flex: 1 0 128px; min-width: 0; scroll-snap-align: start; overflow: hidden; border-radius: 3px; background: #000; }
-.camcell video { display: block; width: 100%; aspect-ratio: 400 / 880; object-fit: contain; object-position: center top; }
+.camcell video { display: block; width: 100%; aspect-ratio: 280 / 732; object-fit: contain; object-position: center top; }
 
 /* reading route */
 .route { position: sticky; top: 0; z-index: 8; height: 76px; margin: 30px 0 24px; padding: 29px 0 0; background: var(--bg); border-bottom: 1px solid var(--border); }
@@ -93,6 +93,11 @@ code, .mono { font: 13px var(--mono); }
 figure { margin: 34px 0; }
 figure img { display: block; width: 100%; height: auto; }
 figcaption { margin-top: 10px; color: var(--faint); font-size: 13px; line-height: 1.5; }
+.fig-note { margin: 10px 0 0; color: var(--faint); font-size: 13px; line-height: 1.5; }
+a.cite { font-size: .85em; text-decoration: none; }
+ol.refs { margin: 0 0 20px; padding-left: 22px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+ol.refs li { margin-bottom: 8px; }
+.camcell .teaser-tag span { display: block; }
 figcaption b { color: var(--muted); font-weight: 600; }
 .fig-title { margin: 0 0 2px; color: var(--text); font: 600 14.5px/1.4 var(--sans); }
 .fig-sub { margin: 0 0 10px; color: var(--muted); font: 12.5px/1.45 var(--sans); }

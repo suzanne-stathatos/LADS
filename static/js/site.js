@@ -218,7 +218,7 @@
       const bar = (ramp, name) => `<span>${name}<i class="sq" style="width:70px;height:9px;background:linear-gradient(90deg,${grad(ramp)})"></i></span>`;
       legend.innerHTML = bar(BLUES, 'fully annotated') + bar(REDS, 'partially annotated') + '<span>0.01 to 50 fish per minute</span>' +
         `<span><i class="sq" style="--k:#eef1f3;border:1px solid #dfe4e6"></i>no fish</span>` +
-        `<span><i class="line" style="--k:${C.muted}"></i>fish marked</span><span><i class="line" style="--k:${C.part}"></i>with TailFill</span>`;
+        `<span><i class="line" style="--k:${C.muted}"></i>fish marked</span><span><i class="line" style="--k:${C.part}"></i>with inverse-sampled counts</span>`;
     }
     function draw(W) {
       viz.querySelectorAll('svg').forEach(s => s.remove());
@@ -263,7 +263,7 @@
       const lineT = el('path', { d: seg(T.fish, v => y(Math.min(v, ymax))), fill: 'none', stroke: C.part, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
       el('path', { d: seg(T.raw, y), fill: 'none', stroke: C.muted, 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, svg);
       const iPeak = T.fish.reduce((b, v, i) => (v != null && v > T.fish[b] ? i : b), 0);
-      el('text', { x: xc(iPeak) - 8, y: y(T.fish[iPeak]) + 4, 'text-anchor': 'end', class: 'v-label-strong' }, svg, 'with TailFill');
+      el('text', { x: xc(iPeak) - 8, y: y(T.fish[iPeak]) + 4, 'text-anchor': 'end', class: 'v-label-strong' }, svg, narrow ? 'inverse-sampled' : 'with inverse-sampled counts');
       el('text', { x: xc(20), y: y(0) - 9, 'text-anchor': 'start', class: 'v-label' }, svg, 'as marked');
       if (!draw.done) { draw.done = true; const len = lineT.getTotalLength(); lineT.style.strokeDasharray = len; lineT.style.strokeDashoffset = len;
         onceVisible(fig, () => animate(1400, p => { lineT.style.strokeDashoffset = len * (1 - p); }, () => { lineT.style.strokeDasharray = 'none'; })); }
@@ -279,10 +279,10 @@
         if (r >= 0) {
           const c = S.cams[codes[r]];
           out += c.n[i]
-            ? row(c.name, `${c.n[i]} clips`) + row('fish, with TailFill', fmt(c.fish[i])) + row('fish per minute', (c.fish[i] / c.mins[i]).toFixed(2)) + row('partially annotated', `${c.cap[i]} clips`)
+            ? row(c.name, `${c.n[i]} clips`) + row('fish, inverse-sampled', fmt(c.fish[i])) + row('fish per minute', (c.fish[i] / c.mins[i]).toFixed(2)) + row('partially annotated', `${c.cap[i]} clips`)
             : row(c.name, 'no reviewed video');
         } else if (T.fish[i] != null) {
-          out += row('fish, with TailFill', fmt(T.fish[i])) + row('95% band', `${fmt(T.lo[i])} to ${fmt(T.hi[i])}`) + row('fish as marked', fmt(T.raw[i]));
+          out += row('fish, inverse-sampled', fmt(T.fish[i])) + row('95% band', `${fmt(T.lo[i])} to ${fmt(T.hi[i])}`) + row('fish as marked', fmt(T.raw[i]));
         } else out += row('all sonars', 'no reviewed video');
         if (S.bucket[i]) out += row('split', SPLIT[S.bucket[i]][1]);
         tip.show(out, (px / W) * box.width, (py / W) * box.width);
@@ -305,7 +305,7 @@
     });
   })();
 
-  // ------------------------------------------------------------------ figure: five sonars, one hour
+  // ------------------------------------------------------------------ figure: five sonars, one day
   (function cameras() {
     const fig = document.getElementById('fig-cameras'), M = window.LADS_MEDIA;
     if (!fig || !M || !M.cameras) return;
@@ -319,7 +319,7 @@
       v.poster = 'static/media/' + c.poster; v.src = 'static/media/' + c.file;
       v.setAttribute('aria-label', `${NAMES[c.code]} sonar clip`);
       const n = c.adfg_up + c.adfg_dn, tag = html('div', 'teaser-tag', cell);
-      tag.innerHTML = `<b>${NAMES[c.code]}</b><span>${n} fish marked</span>`;
+      tag.innerHTML = `<b>${NAMES[c.code]}, ${c.start.slice(11)}</b><span>ADFG ${n}${c.fcap ? ' (stopped)' : ''} · CVe ${c.cve}</span>`;
       if (io) io.observe(v); else v.controls = true;
     });
   })();
@@ -332,14 +332,14 @@
     const tip = tooltip(viz), t = v => Math.log10(1 + v);
     let mode = 'raw', mix = 0, stop = () => {}, apply = () => {};
     const TEXT = {
-      raw: '<b>As marked.</b> Fully annotated clips follow the diagonal. Partially annotated clips stay near five fish, even when the second annotator counted hundreds.',
-      corr: '<b>With TailFill.</b> The partially annotated clips move to the diagonal. Their bands cover the second annotator’s count on 91% of clips.',
+      raw: '<b>As marked.</b> Fully annotated clips follow the diagonal. Partially annotated clips stay near five fish, even when the CVe annotator counted hundreds.',
+      corr: '<b>Inverse-sampled.</b> Each partially annotated clip gets a count for the full clip, estimated from how quickly the annotator reached five fish. The clips move to the diagonal, and their bands cover the CVe annotator’s count on 91% of clips.',
     };
     function draw(W) {
       viz.querySelectorAll('svg').forEach(s => s.remove());
       const ML = 44, MR = 10, MT = 8, MB = 38, H = Math.round(Math.min(W * 0.78, 430)), XM = 3.05, YM = 3.5;
       const x = v => ML + t(v) / XM * (W - ML - MR), y = v => H - MB - t(v) / YM * (H - MB - MT);
-      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Scatter plot of the agency count against the second annotator’s count for each clip.' }, viz);
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Scatter plot of the agency count against the CVe annotator’s count for each clip.' }, viz);
       viz.insertBefore(svg, viz.firstChild);
       [0, 1, 10, 100, 1000].forEach(v => {
         el('line', { x1: x(v), x2: x(v), y1: MT, y2: H - MB, class: 'v-grid' }, svg);
@@ -348,8 +348,8 @@
         el('text', { x: ML - 7, y: y(v) + 3.5, 'text-anchor': 'end', class: 'v-tick' }, svg, fmt(v));
       });
       el('line', { x1: x(0), y1: y(0), x2: x(1100), y2: y(1100), stroke: '#aab3b8', 'stroke-dasharray': '4 4' }, svg);
-      el('text', { x: (ML + W - MR) / 2, y: H - 5, 'text-anchor': 'middle', class: 'v-axis-title' }, svg, 'fish counted by the second annotator (CVe)');
-      el('text', { x: 12, y: (MT + H - MB) / 2, 'text-anchor': 'middle', class: 'v-axis-title', transform: `rotate(-90 12 ${(MT + H - MB) / 2})` }, svg, 'fish counted by ADFG');
+      el('text', { x: (ML + W - MR) / 2, y: H - 5, 'text-anchor': 'middle', class: 'v-axis-title' }, svg, 'fish counted by the CVe annotator');
+      el('text', { x: 12, y: (MT + H - MB) / 2, 'text-anchor': 'middle', class: 'v-axis-title', transform: `rotate(-90 12 ${(MT + H - MB) / 2})` }, svg, 'fish counted by the ADFG annotator');
       const gBars = el('g', { stroke: C.part, 'stroke-width': 1, opacity: 0 }, svg);
       A.noncap.forEach(([cv, raw, n]) => el('circle', { cx: x(cv), cy: y(raw), r: Math.min(11, 2.2 + Math.sqrt(n) * 0.55), fill: C.full, 'fill-opacity': 0.55, stroke: '#fff', 'stroke-width': 1 }, svg));
       const bars = A.cap.map(([cv, , , lo, hi]) => el('line', { x1: x(cv), x2: x(cv), y1: y(lo), y2: y(hi) }, gBars));
@@ -374,8 +374,8 @@
         if (!best) { tip.hide(); return; }
         const p = best.p;
         const out = best.cap
-          ? `<b><span class="key" style="--k:${C.part}"></span>Partially annotated clip</b>` + row('second annotator', fmt(p[0])) + row('ADFG, as marked', fmt(p[1])) + row('with TailFill', fmt(p[2])) + row('95% band', `${fmt(p[3])} to ${fmt(p[4])}`)
-          : `<b><span class="key" style="--k:${C.full}"></span>Fully annotated</b>` + row('clips', fmt(p[2])) + row('second annotator', fmt(p[0])) + row('ADFG', fmt(p[1]));
+          ? `<b><span class="key" style="--k:${C.part}"></span>Partially annotated clip</b>` + row('CVe annotator', fmt(p[0])) + row('ADFG, as marked', fmt(p[1])) + row('inverse-sampled', fmt(p[2])) + row('95% band', `${fmt(p[3])} to ${fmt(p[4])}`)
+          : `<b><span class="key" style="--k:${C.full}"></span>Fully annotated</b>` + row('clips', fmt(p[2])) + row('CVe annotator', fmt(p[0])) + row('ADFG', fmt(p[1]));
         tip.show(out, px / k, py / k);
       }
       hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
@@ -425,7 +425,7 @@
       q('band').textContent = `${fmt(e.lo)} to ${fmt(e.hi)}`;
       const near = clips.filter(c => Math.abs(c.tf - tf) <= 0.25).map(c => c.cve).sort((a, b) => a - b);
       q('cve').textContent = near.length ? fmt(near[Math.floor(near.length / 2)]) : '–';
-      q('cve-label').textContent = near.length ? `second annotator, median of ${near.length} nearby clip${near.length > 1 ? 's' : ''}` : 'no real clip stopped near here';
+      q('cve-label').textContent = near.length ? `CVe annotator, median of ${near.length} nearby clip${near.length > 1 ? 's' : ''}` : 'no real clip stopped near here';
       // schematic clip bar: five marks, then one draw of the group model for the tail
       bar.innerHTML = '';
       const pct = s => (s / T * 100).toFixed(2) + '%';
@@ -447,7 +447,7 @@
       const ML = 44, MR = 10, MT = 10, MB = 36, H = W < 520 ? 230 : 270, LO = Math.log10(4), HI = Math.log10(4000);
       const x = v => ML + v / TMIN * (W - ML - MR), y = v => H - MB - (Math.log10(Math.max(v, 4)) - LO) / (HI - LO) * (H - MB - MT);
       xOf = x;
-      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'TailFill count and 95% band against the time of the fifth mark, with the second annotator’s counts of real clips.' }, viz);
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'TailFill count and 95% band against the time of the fifth mark, with the CVe annotator’s counts of real clips.' }, viz);
       [5, 10, 100, 1000].forEach(v => {
         el('line', { x1: ML, x2: W - MR, y1: y(v), y2: y(v), class: 'v-grid' }, svg);
         el('text', { x: ML - 7, y: y(v) + 3.5, 'text-anchor': 'end', class: 'v-tick' }, svg, fmt(v));
@@ -482,8 +482,8 @@
     const n = K.up.length, DUR = n / K.model_fps;                       // clip seconds
     const cumU = new Float32Array(n + 1), cumD = new Float32Array(n + 1);
     for (let i = 0; i < n; i++) { cumU[i + 1] = cumU[i] + K.up[i]; cumD[i + 1] = cumD[i] + K.dn[i]; }
-    q('up-gt').textContent = `annotator counted ${K.cve_up}`;
-    q('dn-gt').textContent = `annotator counted ${K.cve_dn}`;
+    q('up-gt').textContent = `CVe annotator counted ${K.cve_up}`;
+    q('dn-gt').textContent = `CVe annotator counted ${K.cve_dn}`;
     let frac = 0;
     function show() {
       head.style.left = (frac * 100).toFixed(3) + '%';
@@ -630,7 +630,7 @@
     let mode = 'nmae', grow = 0, apply = () => {}, stop = () => {}, redraw = () => {};
     function draw(W) {
       viz.querySelectorAll('svg').forEach(s => s.remove());
-      const narrow = W < 520, ML = 40, MR = 6, MT = 14, MB = 30, H = narrow ? 270 : 300;
+      const narrow = W < 520, ML = 40, MR = 6, MT = 14, MB = 52, H = narrow ? 292 : 322;
       const [Y0, Y1] = mode === 'nmae' ? [0, 0.65] : [-0.5, 0.25];
       const y = v => H - MB - (v - Y0) / (Y1 - Y0) * (H - MB - MT);
       const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Bar chart of CrossCount error by label type and training set.' }, viz);
@@ -659,6 +659,11 @@
           items.push({ rect, extra, bx, v, r, s });
         });
       });
+      const ay = H - 11, ax0 = ML + bw * 0.5, ax1 = ML + bw * (BLOCKS.length - 0.5), amid = (ax0 + ax1) / 2, half = narrow ? 68 : 74;
+      el('line', { x1: ax0, x2: amid - half, y1: ay, y2: ay, class: 'v-axis' }, svg);
+      el('line', { x1: amid + half, x2: ax1 - 6, y1: ay, y2: ay, class: 'v-axis' }, svg);
+      el('path', { d: `M${ax1} ${ay} l-8 -4 v8 Z`, fill: C.muted }, svg);
+      el('text', { x: amid, y: ay + 4, 'text-anchor': 'middle', class: 'v-axis-title' }, svg, 'increasing supervision');
       apply = () => items.forEach(it => {
         const y0 = y(0), y1 = y(it.v * grow), top = Math.min(y0, y1), h = Math.max(0.5, Math.abs(y1 - y0)), rr = Math.min(4, h, barW / 2), up = it.v >= 0;
         it.rect.setAttribute('d', up
