@@ -547,12 +547,14 @@
     let redraw = () => {};
     function draw(W) {
       viz.querySelectorAll('svg').forEach(s => s.remove());
-      const narrow = W < 520, ML = 44, MR = 12, MT = 12, MB = 38, H = narrow ? 350 : 400;
-      const X0 = -1.3, X1 = 0.8, L0 = Math.log10(0.1), L1 = Math.log10(32);
-      const x = v => ML + (v - X0) / (X1 - X0) * (W - ML - MR), y = v => H - MB - (Math.log10(v) - L0) / (L1 - L0) * (H - MB - MT);
+      const narrow = W < 520, ML = 44, MR = 12, MT = 12, MB = 38, H = narrow ? 380 : 440;
+      const X0 = -1.3, X1 = 0.8, L0 = Math.log10(0.1), LB = Math.log10(0.5), L1 = Math.log10(32), FB = 0.5;
+      // log axis in two pieces: 0.1 to 0.5 takes the lower half of the plot, so the trained counters separate
+      const yf = v => { const l = Math.log10(v); return l <= LB ? (l - L0) / (LB - L0) * FB : FB + (l - LB) / (L1 - LB) * (1 - FB); };
+      const x = v => ML + (v - X0) / (X1 - X0) * (W - ML - MR), y = v => H - MB - yf(v) * (H - MB - MT);
       const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Scatter plot of nMAE against nMNE for each counter on the LADS test set. The table below the figure lists the same numbers.' }, viz);
       viz.insertBefore(svg, viz.firstChild);
-      [0.1, 0.2, 0.5, 1, 2, 5, 10, 20].forEach(v => {
+      [0.1, 0.2, 0.3, 0.5, 1, 2, 5, 10, 20].forEach(v => {
         el('line', { x1: ML, x2: W - MR, y1: y(v), y2: y(v), class: 'v-grid' }, svg);
         el('text', { x: ML - 7, y: y(v) + 3.5, 'text-anchor': 'end', class: 'v-tick' }, svg, String(v));
       });
@@ -561,7 +563,7 @@
         el('text', { x: x(v), y: H - MB + 15, 'text-anchor': 'middle', class: 'v-tick' }, svg, v === 0 ? '0' : signed(v, 1));
       });
       el('text', { x: (ML + W - MR) / 2, y: H - 5, 'text-anchor': 'middle', class: 'v-axis-title' }, svg, narrow ? 'nMNE (net error, negative = undercount)' : 'nMNE, error in net upstream passage (negative = undercount)');
-      el('text', { x: 12, y: (MT + H - MB) / 2, 'text-anchor': 'middle', class: 'v-axis-title', transform: `rotate(-90 12 ${(MT + H - MB) / 2})` }, svg, 'nMAE, total error (log scale)');
+      el('text', { x: 12, y: (MT + H - MB) / 2, 'text-anchor': 'middle', class: 'v-axis-title', transform: `rotate(-90 12 ${(MT + H - MB) / 2})` }, svg, 'nMAE, total error (log scale, stretched below 0.5)');
       el('text', { x: x(0) + 6, y: MT + 10, class: 'v-label' }, svg, 'no net error');
       // human agreement reference
       el('circle', { cx: x(HUMAN.nmne), cy: y(HUMAN.nmae), r: 6.5, fill: 'none', stroke: C.ink, 'stroke-width': 1.6 }, svg);

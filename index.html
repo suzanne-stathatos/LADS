@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/site.css?v=3">
+  <link rel="stylesheet" href="static/css/site.css?v=4">
 </head>
 <body>
   <div class="wrap">
@@ -58,20 +58,20 @@
         <figure class="teaser" id="teaser">
           <div class="teaser-grid">
             <div class="teaser-cell">
-              <video muted loop playsinline preload="metadata" poster="static/media/teaser_sparse.jpg?v=3" data-autoplay>
-                <source src="static/media/teaser_sparse.mp4?v=3" type="video/mp4">
+              <video muted loop playsinline preload="metadata" poster="static/media/teaser_sparse.jpg?v=4" data-autoplay>
+                <source src="static/media/teaser_sparse.mp4?v=4" type="video/mp4">
               </video>
               <div class="teaser-tag"><b>May 30</b><span>2 fish in ten minutes</span></div>
             </div>
             <div class="teaser-cell">
-              <video muted loop playsinline preload="metadata" poster="static/media/teaser_dense.jpg?v=3" data-autoplay>
-                <source src="static/media/teaser_dense.mp4?v=3" type="video/mp4">
+              <video muted loop playsinline preload="metadata" poster="static/media/teaser_dense.jpg?v=4" data-autoplay>
+                <source src="static/media/teaser_dense.mp4?v=4" type="video/mp4">
               </video>
               <div class="teaser-tag"><b>August 2</b><span>920 fish in ten minutes</span></div>
             </div>
             <div class="teaser-cell">
-              <video muted loop playsinline preload="metadata" poster="static/media/teaser_inverse.jpg?v=3" data-autoplay>
-                <source src="static/media/teaser_inverse.mp4?v=3" type="video/mp4">
+              <video muted loop playsinline preload="metadata" poster="static/media/teaser_inverse.jpg?v=4" data-autoplay>
+                <source src="static/media/teaser_inverse.mp4?v=4" type="video/mp4">
               </video>
               <div class="teaser-tag"><b>June 28</b><span>annotator stops after 5 fish</span></div>
             </div>
@@ -170,7 +170,7 @@
             </figure>
 
             <p>CFC22 <a class="cite" href="#ref-cfc22">[1]</a> and CFC26 <a class="cite" href="#ref-cfc26">[2]</a>, the two earlier sonar counting datasets, recorded the same site and sonars in 2018. That makes it possible to test labels and models across years.
-              What LADS gives up is boxes. What it gains is scale and a whole season.</p>
+              What LADS gives up is boxes. It gains scale.</p>
 
             <div class="table-wrap">
               <table class="data">
@@ -197,7 +197,7 @@
               After the first <i>F</i> = 5 small fish, the annotator stops marking small fish and keeps marking only the large ones.
               We call these <b><i>F</i>-cap clips</b>. They are 21% of the dataset, 4,767 clips, and they hold the densest part of the season. Their raw counts are known to be too low.</p>
             <p>To measure how much, a computer-vision annotator clicked every crossing fish in 1,752 clips, sampled across the weeks of the season and across count levels.
-              We call this second set <b>CVe</b>. It has no cap. It lets us ask how far two people disagree, and it gives the benchmark a test set with exact counts.</p>
+              We call this second set <b>CVe</b>. It has no cap. It lets us ask how far two human annotators disagree, and it gives the benchmark a test set with exact counts.</p>
 
             <figure id="fig-agreement">
               <p class="fig-title">One clip, two annotators</p>
@@ -219,25 +219,25 @@
               <figcaption>Both axes are compressed so that clips with 0, 10 and 1,000 fish fit on one plot. The diagonal is perfect agreement. With the inverse-sampled counts switched on, the bars are the 95% band of each estimate.</figcaption>
             </figure>
 
-            <p>On clips that ADFG annotated in full, the two annotators agree closely. Their counts match exactly on 71% of clips and are within two fish on 92%.
-              Summed over clips, they differ by 14% of the fish (nMAE 0.14). We treat this as the target for a model. <b>A counter should agree with an annotator as well as two annotators agree with each other.</b></p>
-            <p>The <i>F</i>-cap clips are a different story. As marked, they sit in a flat band near five fish no matter how many fish the CVe annotator saw.
-              A partially annotated clip still needs a count that covers the full clip. We estimate one with an inverse sampling process, which the next section introduces. Switch the figure to <i>inverse-sampled</i> to see its effect.</p>
+            <ul class="plain">
+              <li><b>The two annotators agree closely on fully annotated clips.</b> Summed over clips, they differ by 14% of the fish (nMAE 0.14).</li>
+              <li><b>A counting model should agree with an annotator as well as two annotators agree with each other.</b> We treat nMAE 0.14 as the target.</li>
+              <li><b>The <i>F</i>-cap clips tell a different story.</b> As marked, they sit near five fish whatever the CVe annotator saw. With an inverse-sampled count they agree far better, but with much more noise.
+                Switch the figure to <i>inverse-sampled</i> to see this effect.</li>
+            </ul>
           </section>
 
           <section class="subsection" id="tailfill">
             <h3>TailFill: a stopping time becomes a count</h3>
-            <p><b>TailFill</b> is our method for giving a partially annotated clip a count that covers the full clip. The annotator marked the start of the clip and left its tail unmarked.
-              TailFill estimates how many fish crossed in that tail and adds them to the marked ones.</p>
-            <p>An <i>F</i>-cap clip still carries count information. The number of marked small fish is fixed at five, so what varies is the time <i>t<sub>F</sub></i> at which the fifth fish was marked.
-              If five fish cross in the first twenty seconds, the river is busy. If they take nine minutes, it is not. Estimating a count from the time it takes to reach a fixed number is called
-              <b>inverse sampling</b>. TailFill is an inverse-sampling estimator, and the inverse-sampled counts in the figures above are TailFill counts.</p>
-            <p>To extrapolate we need a model of how fish cross. They do not cross independently. Across all CVe clicks, 73% of fish have another fish within two seconds,
-              and a test for evenly spread crossings fails on 41% of clips. So we model crossings as groups. Group centers fall uniformly in time, each group holds a geometric number of fish,
-              and each fish crosses a few seconds from its group's center. We fit the model to the fully clicked CVe clips, and it puts about 76% of fish in a group with at least one other fish.</p>
-            <p>TailFill works in two steps. First it finds the crossing rates that are consistent with the observed <i>t<sub>F</sub></i>, by simulating 13 million clips over a wide range of rates and keeping
-              those whose fifth fish arrives at that time. Then, for each kept rate, it simulates the unmarked tail of the clip and counts the fish. The mean of those simulated totals is the clip's
-              count label, and their 95% range is its band. Move the slider to change when the annotator stopped.</p>
+            <p><b>TailFill</b> gives a partially annotated clip a count that covers the full clip. It keeps the <i>F</i> = 5 marked fish and estimates how many crossed in the unmarked tail.</p>
+            <p>The idea is <b>inverse sampling</b>. The number of marked fish is fixed, so the information is in the time <i>t<sub>F</sub></i> of the fifth mark. An early <i>t<sub>F</sub></i> means a busy river.
+              TailFill first infers the clip's crossing rate <i>λ</i> from <i>t<sub>F</sub></i>, by simulation.</p>
+            <div class="eq"><math display="inline"><mi>p</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>λ</mi><mo stretchy="false" lspace="0.12em" rspace="0.12em">|</mo><msub><mi>t</mi><mi>F</mi></msub><mo stretchy="false" lspace="0" rspace="0">)</mo><mo>∝</mo><mi>p</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><msub><mi>t</mi><mi>F</mi></msub><mo stretchy="false" lspace="0.12em" rspace="0.12em">|</mo><mi>λ</mi><mo stretchy="false" lspace="0" rspace="0">)</mo><mspace width="0.15em"/><mi>p</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>λ</mi><mo stretchy="false" lspace="0" rspace="0">)</mo></math></div>
+            <p>It then fills the remaining <i>T</i> − <i>t<sub>F</sub></i> seconds of the clip. Fish cross in groups, so the tail is drawn from a geometric cluster model <a class="cite" href="#ref-neyman">[3]</a>
+              with <i>C</i> groups of <i>K<sub>i</sub></i> fish each.</p>
+            <div class="eq"><math display="inline"><mi>N</mi><mo>=</mo><mi>F</mi><mo>+</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>C</mi></munderover><msub><mi>K</mi><mi>i</mi></msub></math><math display="inline"><mi>C</mi><mo>∼</mo><mtext>Poisson</mtext><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>κ</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>T</mi><mo>−</mo><msub><mi>t</mi><mi>F</mi></msub><mo stretchy="false" lspace="0" rspace="0">)</mo><mo stretchy="false" lspace="0" rspace="0">)</mo></math><math display="inline"><msub><mi>K</mi><mi>i</mi></msub><mo>∼</mo><mtext>Geom</mtext><mo stretchy="false" lspace="0" rspace="0">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="false" lspace="0" rspace="0">)</mo></math></div>
+            <p>Groups arrive at rate <i>κ</i> = <i>λ</i>(1 − <i>q</i>). We fit <i>q</i> to the CVe clicks, where about 76% of fish cross with a group-mate.
+              The mean of the simulated totals <i>N</i> is the clip's <b>TailFill count</b>, and their 95% range is its band. Move the slider to change when the annotator stopped.</p>
 
             <figure id="fig-tailfill">
               <p class="fig-title">How many fish are in a clip whose annotator stopped at <i>t<sub>F</sub></i>?</p>
@@ -264,8 +264,10 @@
                 The numbers and the plot come from the real clips. The line and band are running medians, and a few clips sit well above them.</figcaption>
             </figure>
 
-            <p>On the 259 <i>F</i>-cap clips that also have CVe clicks, the TailFill band covers the CVe annotator's count 91% of the time.
-              The TailFill counts sum to 12% more fish than the CVe annotator counted. Rough, but far closer than a flat five, and each label comes with an honest statement of how uncertain it is.</p>
+            <ul class="plain">
+              <li><b>The band is honest.</b> It covers the CVe annotator's count on 91% of the 259 <i>F</i>-cap clips that have CVe clicks.</li>
+              <li><b>The count is rough but usable.</b> TailFill counts sum to 12% more fish than the CVe annotator counted, against a flat five as marked.</li>
+            </ul>
           </section>
         </section>
 
@@ -274,8 +276,15 @@
           <h2 id="counting-heading">Learning to count from counts</h2>
           <p>With labels on every clip, we can ask what it takes to count in this video. We split the season by day, so no day appears in two splits, and
             every split covers the whole season. Training uses 44 days, validation 9 and test 31. The test set is 597 clips with 6,611 fish, all counted in full by the CVe annotator.</p>
-          <p>We score counters with three numbers from CFC26. <b>nMAE</b> counts every missed or extra fish, in each direction, as a fraction of the true fish.
-            <b>nMNE</b> is the error in net upstream passage, the number managers care about, and it lets opposite errors cancel. A negative value means too few upstream fish. nMANE removes the cancellation between clips.</p>
+          <p>We score counters with the three metrics of CFC26 <a class="cite" href="#ref-cfc26">[2]</a>. For clip <i>i</i>, let <math><msubsup><mi>z</mi><mi>i</mi><mtext>up</mtext></msubsup></math> and <math><msubsup><mi>z</mi><mi>i</mi><mtext>dn</mtext></msubsup></math> be the true upstream and downstream crossings and <math><msubsup><mover><mi>z</mi><mo>^</mo></mover><mi>i</mi><mtext>up</mtext></msubsup></math>, <math><msubsup><mover><mi>z</mi><mo>^</mo></mover><mi>i</mi><mtext>dn</mtext></msubsup></math> the predicted ones.
+            Let <math><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>z</mi><mi>i</mi><mtext>up</mtext></msubsup><mo>+</mo><msubsup><mi>z</mi><mi>i</mi><mtext>dn</mtext></msubsup></math> be the clip's total and <math><msub><mi>n</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>z</mi><mi>i</mi><mtext>up</mtext></msubsup><mo>−</mo><msubsup><mi>z</mi><mi>i</mi><mtext>dn</mtext></msubsup></math> its net upstream passage.</p>
+          <div class="eq"><math display="inline"><msub><mi>E</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false" lspace="0.12em" rspace="0.12em">|</mo><msubsup><mover><mi>z</mi><mo>^</mo></mover><mi>i</mi><mtext>up</mtext></msubsup><mo>−</mo><msubsup><mi>z</mi><mi>i</mi><mtext>up</mtext></msubsup><mo stretchy="false" lspace="0.12em" rspace="0.12em">|</mo><mo>+</mo><mo stretchy="false" lspace="0.12em" rspace="0.12em">|</mo><msubsup><mover><mi>z</mi><mo>^</mo></mover><mi>i</mi><mtext>dn</mtext></msubsup><mo>−</mo><msubsup><mi>z</mi><mi>i</mi><mtext>dn</mtext></msubsup><mo stretchy="false" lspace="0.12em" rspace="0.12em">|</mo></math><math display="inline"><msub><mi>D</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false" lspace="0" rspace="0">(</mo><msubsup><mover><mi>z</mi><mo>^</mo></mover><mi>i</mi><mtext>up</mtext></msubsup><mo>−</mo><msubsup><mi>z</mi><mi>i</mi><mtext>up</mtext></msubsup><mo stretchy="false" lspace="0" rspace="0">)</mo><mo>−</mo><mo stretchy="false" lspace="0" rspace="0">(</mo><msubsup><mover><mi>z</mi><mo>^</mo></mover><mi>i</mi><mtext>dn</mtext></msubsup><mo>−</mo><msubsup><mi>z</mi><mi>i</mi><mtext>dn</mtext></msubsup><mo stretchy="false" lspace="0" rspace="0">)</mo></math></div>
+          <div class="eq"><math display="inline"><mtext>nMAE</mtext><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>E</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>s</mi><mi>i</mi></msub></mrow></mfrac></math><math display="inline"><mtext>nMNE</mtext><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>D</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>n</mi><mi>i</mi></msub></mrow></mfrac></math><math display="inline"><mtext>nMANE</mtext><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><mtext>sign</mtext><mo stretchy="false" lspace="0" rspace="0">(</mo><msub><mi>n</mi><mi>i</mi></msub><mo stretchy="false" lspace="0" rspace="0">)</mo><mspace width="0.15em"/><msub><mi>D</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false" lspace="0.12em" rspace="0.12em">|</mo><msub><mi>n</mi><mi>i</mi></msub><mo stretchy="false" lspace="0.12em" rspace="0.12em">|</mo></mrow></mfrac></math></div>
+          <ul class="plain">
+            <li><b>nMAE</b> counts every missed or extra fish, in each direction, as a fraction of the true fish.</li>
+            <li><b>nMNE</b> is the error in net upstream passage, the number managers care about. Opposite errors cancel, and a negative value means too few upstream fish.</li>
+            <li><b>nMANE</b> removes the cancellation between clips.</li>
+          </ul>
 
           <section class="subsection" id="crosscount">
             <h3>CrossCount: reading a clip as an image</h3>
@@ -293,7 +302,7 @@
                 <div>
                   <div class="clip-video">
                     <video muted playsinline preload="metadata" data-role="video">
-                      <source src="static/media/clip_LN_2021-06-22_100004.mp4?v=3" type="video/mp4">
+                      <source src="static/media/clip_LN_2021-06-22_100004.mp4?v=4" type="video/mp4">
                     </video>
                     <div class="vlabels"><span>sonar</span><span>fish probability</span></div>
                   </div>
@@ -304,8 +313,8 @@
                 </div>
                 <div>
                   <div class="clip-strips" data-role="strips" role="slider" tabindex="0" aria-label="Clip time" aria-valuemin="0" aria-valuemax="581" aria-valuenow="0">
-                    <div class="strip"><img src="static/media/xt_LN_2021-06-22_100004.jpg?v=3" alt="xt space-time image of the clip" style="aspect-ratio: 2320 / 463" loading="lazy"><span class="strip-name">xt image</span></div>
-                    <div class="strip"><img src="static/media/yt_LN_2021-06-22_100004.jpg?v=3" alt="yt space-time image of the clip" style="aspect-ratio: 2320 / 700" loading="lazy"><span class="strip-name">yt image</span></div>
+                    <div class="strip"><img src="static/media/xt_LN_2021-06-22_100004.jpg?v=4" alt="xt space-time image of the clip" style="aspect-ratio: 2320 / 463" loading="lazy"><span class="strip-name">xt image</span></div>
+                    <div class="strip"><img src="static/media/yt_LN_2021-06-22_100004.jpg?v=4" alt="yt space-time image of the clip" style="aspect-ratio: 2320 / 700" loading="lazy"><span class="strip-name">yt image</span></div>
                     <div class="viz" data-role="viz"></div>
                     <div class="playhead" data-role="playhead" style="left:0"></div>
                   </div>
@@ -318,9 +327,11 @@
               <div class="legend">
                 <span><i class="line" style="--k: var(--c-up)"></i>predicted upstream crossings</span>
                 <span><i class="line" style="--k: var(--c-dn)"></i>predicted downstream crossings</span>
-                <span><svg viewBox="0 0 12 12"><path d="M1 2 L11 2 L6 11 Z" fill="#777"/></svg>CVe annotator's clicks, coloured by direction</span>
+                <span><svg viewBox="0 0 12 12"><path d="M1 2 L11 2 L6 11 Z" fill="#777"/></svg>CVe annotator's clicks on the time axis</span>
+                <span><svg viewBox="0 0 12 12"><path d="M2 2 L10 10 M10 2 L2 10" stroke="#eb6834" stroke-width="2.4" stroke-linecap="round"/></svg>upstream click in the video</span>
+                <span><svg viewBox="0 0 12 12"><path d="M2 2 L10 10 M10 2 L2 10" stroke="#6250d6" stroke-width="2.4" stroke-linecap="round"/></svg>downstream click in the video</span>
               </div>
-              <figcaption>The video plays at about four times real speed. Drag across the images to jump to a moment. The curves are CrossCount's output, and the triangles above them are the CVe annotator's clicks.
+              <figcaption>The video plays at about four times real speed. Drag across the images to jump to a moment. The curves are CrossCount's output. The x marks in the video and the triangles above the curves are the CVe annotator's clicks, orange for upstream and purple for downstream.
                 This CrossCount model was trained on 574 clips with the CVe annotator's counts. It never saw a click, and it never saw this clip.
                 Over the whole clip it predicts 17.9 fish upstream and 0.8 downstream. Nine of the fish cross within thirteen seconds near 8:15, and the predicted density piles up there.</figcaption>
             </figure>
@@ -354,7 +365,7 @@
                 <summary>Show the numbers as a table</summary>
                 <div class="table-wrap" data-role="table"></div>
               </details>
-              <figcaption>nMAE is on a logarithmic axis because it spans 0.24 to 23. Bars are one standard deviation over three seeds, and points without bars are deterministic runs.
+              <figcaption>nMAE is on a logarithmic axis because it spans 0.24 to 23, and the part below 0.5 is stretched so that the trained counters separate. Bars are one standard deviation over three seeds, and points without bars are deterministic runs.
                 The ring marks how far the two human annotators disagree with each other.</figcaption>
             </figure>
 
@@ -466,6 +477,7 @@
               <a href="https://arxiv.org/abs/2207.09295">The Caltech Fish Counting Dataset: A Benchmark for Multiple-Object Tracking and Counting</a>. ECCV, 2022.</li>
             <li id="ref-cfc26">M. Van Horn, S. Stathatos, S. Brodjian, J. Kay, K. Van Brunt, E. Young, S. Beery, P. Perona and M. Hobley.
               <span id="link-cfc26">CFC26: Building Evaluations for Deployment in Sonar-Based Fish Counting</span>. NeurIPS, 2026.</li>
+            <li id="ref-neyman">J. Neyman and E. L. Scott. <a href="https://doi.org/10.1111/j.2517-6161.1958.tb00272.x">Statistical approach to problems of cosmology</a>. Journal of the Royal Statistical Society, Series B, 20(1), 1958.</li>
           </ol>
         </section>
       </article>
@@ -474,8 +486,8 @@
       <article>LADS, the LArge long-video Dataset for counting in Sonar.</article>
     </footer>
   </div>
-  <script src="static/data/lads-data.js?v=3"></script>
-  <script src="static/data/lads-media.js?v=3"></script>
-  <script src="static/js/site.js?v=3"></script>
+  <script src="static/data/lads-data.js?v=4"></script>
+  <script src="static/data/lads-media.js?v=4"></script>
+  <script src="static/js/site.js?v=4"></script>
 </body>
 </html>

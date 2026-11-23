@@ -93,6 +93,8 @@ code, .mono { font: 13px var(--mono); }
 figure { margin: 34px 0; }
 figure img { display: block; width: 100%; height: auto; }
 figcaption { margin-top: 10px; color: var(--faint); font-size: 13px; line-height: 1.5; }
+.eq { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 2em; margin: 4px 0 18px; }
+.eq math { font-size: 1.08em; }
 .fig-note { margin: 10px 0 0; color: var(--faint); font-size: 13px; line-height: 1.5; }
 a.cite { font-size: .85em; text-decoration: none; }
 ol.refs { margin: 0 0 20px; padding-left: 22px; color: var(--muted); font-size: 14px; line-height: 1.5; }
@@ -158,7 +160,8 @@ table.data td.ours, table.data th.ours { color: var(--text); font-weight: 600; b
 table.data .dim { color: var(--faint); }
 
 /* clip viewer */
-.clip { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 14px; align-items: start; }
+.clip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.clip > div:first-child { width: 100%; max-width: 600px; margin: 0 auto; }
 .clip-video { position: relative; background: #000; border-radius: 3px; overflow: hidden; }
 .clip-video video { display: block; width: 100%; height: auto; }
 .clip-video .vlabels { position: absolute; top: 5px; left: 0; right: 0; display: grid; grid-template-columns: 1fr 1fr; color: #e8eaeb; font: 10px var(--mono); text-align: center; pointer-events: none; text-shadow: 0 1px 2px #000; }
@@ -217,7 +220,6 @@ details.table-view table.data { margin-top: 8px; font-size: 12.5px; }
 
 @media (max-width: 720px) {
   .clip { grid-template-columns: 1fr; }
-  .clip-video { max-width: 300px; margin: 0 auto; }
 }
 @media (max-width: 620px) {
   .wrap { padding: 40px 18px 60px; }
