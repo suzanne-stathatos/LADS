@@ -478,7 +478,7 @@
     const fig = document.getElementById('fig-clip');
     if (!fig || !D) return;
     const K = D.clip, q = r => fig.querySelector(`[data-role="${r}"]`);
-    const video = q('video'), strips = q('strips'), head = q('playhead'), viz = q('viz'), play = q('play');
+    const video = q('video'), strips = q('strips'), head = q('playhead'), viz = q('viz'), play = q('play'), scrub = q('scrub');
     const n = K.up.length, DUR = n / K.model_fps;                       // clip seconds
     const cumU = new Float32Array(n + 1), cumD = new Float32Array(n + 1);
     for (let i = 0; i < n; i++) { cumU[i + 1] = cumU[i] + K.up[i]; cumD[i + 1] = cumD[i] + K.dn[i]; }
@@ -492,6 +492,7 @@
       q('clock').textContent = `${clock(frac * DUR)} / ${clock(DUR)}`;
       strips.setAttribute('aria-valuenow', Math.round(frac * DUR));
       strips.setAttribute('aria-valuetext', clock(frac * DUR));
+      if (scrub) { scrub.value = Math.round(frac * 1000); scrub.setAttribute('aria-valuetext', clock(frac * DUR)); }
     }
     function draw(W) {
       viz.querySelectorAll('svg').forEach(s => s.remove());
@@ -509,18 +510,37 @@
     }
     responsive(viz, draw);
     let raf = 0;
-    const loop = () => { if (video.duration) { frac = video.currentTime / video.duration; show(); } if (!video.paused) raf = requestAnimationFrame(loop); };
+    const loop = () => { if (video.duration && !scrubbing && !dragging) { frac = video.currentTime / video.duration; show(); } if (!video.paused) raf = requestAnimationFrame(loop); };
     video.addEventListener('play', () => { play.textContent = 'Pause'; cancelAnimationFrame(raf); loop(); });
     video.addEventListener('pause', () => { play.textContent = 'Play'; });
     video.addEventListener('ended', () => { play.textContent = 'Replay'; });
-    video.addEventListener('seeked', () => { if (video.paused && video.duration) { frac = video.currentTime / video.duration; show(); } });
-    play.addEventListener('click', () => { if (video.paused) { if (video.ended) video.currentTime = 0; video.play(); } else video.pause(); });
+    video.addEventListener('seeked', () => { if (video.paused && video.duration && !scrubbing && !dragging) { frac = video.currentTime / video.duration; show(); } });
+    play.addEventListener('click', () => { if (!video.paused) { video.pause(); return; } whole().then(() => { if (video.ended) video.currentTime = 0; video.play(); }); });
     video.addEventListener('click', () => play.click());
     function seek(f) {
       frac = Math.max(0, Math.min(1, f)); show();
-      if (video.readyState === 0) { video.addEventListener('loadedmetadata', () => { video.currentTime = frac * video.duration; }, { once: true }); video.load(); }
-      else if (video.duration) video.currentTime = frac * video.duration;
+      whole().then(() => { if (video.duration) video.currentTime = frac * video.duration; });
     }
+    // Seeking needs the whole clip. Some hosts do not serve byte ranges, and then the browser cannot seek a streamed
+    // video at all, so the clip is fetched once into memory and played from there.
+    let inMemory = null;
+    function whole() {
+      if (!inMemory) inMemory = fetch(video.currentSrc || video.querySelector('source').src)
+        .then(r => r.ok ? r.blob() : Promise.reject(new Error('clip not loaded')))
+        .then(b => new Promise(done => { video.addEventListener('loadedmetadata', done, { once: true }); video.src = URL.createObjectURL(b); video.load(); }))
+        .catch(() => {});
+      return inMemory;
+    }
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { whole(); io.disconnect(); } }, { rootMargin: '800px' });
+      io.observe(fig);
+    }
+    let scrubbing = false;
+    if (scrub) {
+      scrub.addEventListener('pointerdown', () => { scrubbing = true; });
+      ['pointerup', 'pointercancel', 'change'].forEach(t => scrub.addEventListener(t, () => { scrubbing = false; }));
+    }
+    if (scrub) scrub.addEventListener('input', () => seek(scrub.value / 1000));
     let dragging = false;
     const fromEvent = ev => { const b = strips.getBoundingClientRect(); seek((ev.clientX - b.left) / b.width); };
     strips.addEventListener('pointerdown', ev => { dragging = true; strips.setPointerCapture(ev.pointerId); fromEvent(ev); });
@@ -567,7 +587,12 @@
       el('text', { x: x(0) + 6, y: MT + 10, class: 'v-label' }, svg, 'no net error');
       // human agreement reference
       el('circle', { cx: x(HUMAN.nmne), cy: y(HUMAN.nmae), r: 6.5, fill: 'none', stroke: C.ink, 'stroke-width': 1.6 }, svg);
-      el('text', { x: x(HUMAN.nmne) - 11, y: y(HUMAN.nmae) + 4, 'text-anchor': 'end', class: 'v-label-strong' }, svg, narrow ? 'two annotators' : 'two human annotators');
+      el('text', { x: x(HUMAN.nmne) - 11, y: y(HUMAN.nmae) + 4, 'text-anchor': 'end', class: 'v-label-strong' }, svg, narrow ? 'annotator disagreement' : 'annotator-to-annotator disagreement');
+      // ideal counter: no net error and no total error. nMAE 0 is off the log axis, so the star sits on its floor
+      { const sx = x(0), sy = H - MB - 3; let d = '';
+        for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 3.4 : 8; d += (i ? 'L' : 'M') + (sx + q * Math.cos(a)).toFixed(1) + ' ' + (sy + q * Math.sin(a)).toFixed(1); }
+        el('path', { d: d + 'Z', fill: '#ffd728', stroke: C.ink, 'stroke-width': 1, 'stroke-linejoin': 'round' }, svg);
+        el('text', { x: sx + 13, y: sy + 2, class: 'v-label-strong' }, svg, 'ideal (0, 0)'); }
       const pts = [];
       B.forEach(b => {
         if (!shown[b.fam]) return;
@@ -598,7 +623,7 @@
         let best = null, bd = 20 * 20;
         pts.forEach(p => { const d = (p.cx - px) ** 2 + (p.cy - py) ** 2; if (d < bd) { bd = d; best = p; } });
         if ((x(HUMAN.nmne) - px) ** 2 + (y(HUMAN.nmae) - py) ** 2 < bd) {
-          tip.show('<b>Two human annotators</b>' + row('nMNE', signed(HUMAN.nmne)) + row('nMAE', HUMAN.nmae.toFixed(2)) + '<div>ADFG against CVe on clips both counted in full</div>', px / k, py / k); return;
+          tip.show('<b>Annotator-to-annotator disagreement</b>' + row('nMNE', signed(HUMAN.nmne)) + row('nMAE', HUMAN.nmae.toFixed(2)) + '<div>ADFG against CVe on clips both counted in full</div>', px / k, py / k); return;
         }
         if (!best) { tip.hide(); return; }
         const b = best.b, pm = (v, sd, s) => (s ? signed(v) : v.toFixed(2)) + (b.seeds > 1 ? ` ± ${sd.toFixed(2)}` : '');
@@ -617,7 +642,7 @@
     const pm = (v, sd, n, s) => (s ? signed(v) : v.toFixed(2)) + (n > 1 ? ` ± ${sd.toFixed(2)}` : '');
     fig.querySelector('[data-role="table"]').innerHTML = '<table class="data"><thead><tr><th>Counter</th><th>Trained on</th><th>nMNE</th><th>nMAE</th></tr></thead><tbody>' +
       B.map(b => `<tr><td>${b.name}${b.ours && b.sup !== 'count' ? ', ' + b.sup : ''} <span class="dim">(${FAM[b.fam][1].toLowerCase()})</span></td><td>${trainText(b)}</td><td>${pm(b.nmne, b.nmne_sd, b.seeds, true)}</td><td>${pm(b.nmae, b.nmae_sd, b.seeds, false)}</td></tr>`).join('') +
-      `<tr><td>Two human annotators</td><td>–</td><td>${signed(HUMAN.nmne)}</td><td>${HUMAN.nmae.toFixed(2)}</td></tr></tbody></table>`;
+      `<tr><td>Annotator-to-annotator disagreement</td><td>–</td><td>${signed(HUMAN.nmne)}</td><td>${HUMAN.nmae.toFixed(2)}</td></tr></tbody></table>`;
   })();
 
   // ------------------------------------------------------------------ figure: supervision
