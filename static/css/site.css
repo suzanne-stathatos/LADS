@@ -46,8 +46,12 @@ code, .mono { font: 13px var(--mono); }
 
 /* header */
 .meta { margin-bottom: 26px; }
-.authors { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 15.5px; font-weight: 500; }
-.authors a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+.authors { display: flex; flex-direction: column; gap: 14px; font-size: 15px; font-weight: 500; }
+.author-row { display: flex; flex-wrap: wrap; gap: 14px 22px; }
+.authors a, .authors .author { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
+.authors img, .authors .avatar { width: 48px; height: 48px; flex: none; border: 1px solid var(--border); border-radius: 50%; object-fit: cover; }
+.authors .avatar { display: inline-flex; align-items: center; justify-content: center; background: var(--surface); color: var(--muted); font: 500 15px var(--mono); }
+.authors a .author-name { text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
 .authors a:hover { color: var(--accent); }
 .authors sup { margin-left: 1px; font-size: 11px; color: var(--muted); }
 .affil { margin: 8px 0 0; color: var(--muted); font-size: 13.5px; }

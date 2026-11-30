@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/site.css?v=7">
+  <link rel="stylesheet" href="static/css/site.css?v=8">
 </head>
 <body>
   <div class="wrap">
@@ -32,14 +32,23 @@
         <header>
           <h1><span class="h1-name">LADS</span>A low-SNR Sonar Video Counting Dataset with Weak Inverse-Sampled Labels</h1>
           <div class="meta">
-            <!-- AUTHORS: filled in before the page goes live -->
+            <!-- AUTHORS: photo in static/people/<name>.jpg (square), initials circle where there is no photo yet -->
             <div class="authors" aria-label="Authors" id="authors">
-              <span>Authors to be added</span>
+              <div class="author-row">
+                <a href="https://www.linkedin.com/in/suzanne-stathatos-b2209a64/"><img src="static/people/suzanne.jpg" alt="" width="48" height="48"><span class="author-name">Suzanne Stathatos</span></a>
+                <a href="https://mahobley.github.io/"><img src="static/people/michael.jpg" alt="" width="48" height="48"><span class="author-name">Michael Hobley</span></a>
+                <span class="author"><img src="static/people/henry.jpg" alt="" width="48" height="48"><span class="author-name">Henry Gaston</span></span>
+              </div>
+              <div class="author-row">
+                <span class="author"><img src="static/people/erik.jpg" alt="" width="48" height="48"><span class="author-name">Erik Young</span></span>
+                <a href="https://beerys.github.io/"><img src="static/people/sara.jpg" alt="" width="48" height="48"><span class="author-name">Sara Beery</span></a>
+                <a href="https://www.vision.caltech.edu/"><img src="static/people/pietro.jpg" alt="" width="48" height="48"><span class="author-name">Pietro Perona</span></a>
+              </div>
             </div>
             <p class="affil" id="affiliations"></p>
             <div class="links" aria-label="Paper, code, data and the FishEye project">
               <span class="soon" id="link-paper">Paper <small>arXiv soon</small></span>
-              <a href="https://github.com/suzanne-stathatos/LADS">Code</a>
+              <span class="soon" id="link-code">Code <small>GitHub soon</small></span>
               <span class="soon" id="link-data">Dataset <small>Caltech DATA soon</small></span>
               <a href="https://fisheye-sonar.github.io/">FishEye project</a>
             </div>
@@ -456,7 +465,7 @@
           <p>The dataset, the code and the splits are being released together.</p>
           <div class="cards">
             <div class="card soon" id="card-data"><b>Dataset</b><span>All 22,534 clips with annotations and splits, hosted on Caltech DATA.</span><em>link coming soon</em></div>
-            <a class="card" href="https://github.com/suzanne-stathatos/LADS"><b>Code</b><em>github.com/suzanne-stathatos/LADS</em></a>
+            <div class="card soon" id="card-code"><b>Code</b><em>GitHub link coming soon</em></div>
             <div class="card soon" id="card-paper"><b>Paper</b><em>arXiv link coming soon</em></div>
           </div>
           <p>The release includes, for every clip</p>
@@ -487,7 +496,7 @@
             <button class="btn" type="button" id="copy-bib" aria-label="Copy BibTeX citation">Copy</button>
 <pre id="bibtex">@article{lads2026,
   title   = {{LADS}: A low-{SNR} Sonar Video Counting Dataset with Weak Inverse-Sampled Labels},
-  author  = {Authors to be added},
+  author  = {Stathatos, Suzanne and Hobley, Michael and Gaston, Henry and Young, Erik and Beery, Sara and Perona, Pietro},
   journal = {arXiv preprint},
   year    = {2026}
 }</pre>
