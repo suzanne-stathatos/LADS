@@ -194,7 +194,7 @@
     }
     const SPLIT = { train: [C.s1, 'train'], val: [C.s3, 'validation'], test: [C.s2, 'test'], cal: ['#9aa0a4', 'calibration'] };
     const SUBS = {
-      rate: 'Fish per minute of reviewed video, for each sonar and day, coloured by how most of the day’s clips were annotated.',
+      rate: 'Fish per minute of reviewed video, for each sonar and day, colored by how most of the day’s clips were annotated.',
       split: 'Which split each day belongs to. No day is shared between splits.',
     };
     function cellColor(code, i) {

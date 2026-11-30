@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/site.css?v=6">
+  <link rel="stylesheet" href="static/css/site.css?v=7">
 </head>
 <body>
   <div class="wrap">
@@ -107,7 +107,21 @@
         <section aria-labelledby="dataset-heading">
           <h2 id="dataset-heading">A dataset the way the field records it</h2>
           <p>Fisheries across the Pacific Northwest count migrating salmon with sonar, which works in turbid water and at night. On the Kenai River the Alaska Department of Fish and Game (ADFG) runs five ARIS sonars at River Mile 13.7, on the two banks and a side channel. A technician reviews the video in ten-minute clips and marks each fish that crosses the centerline, with its direction and its length.</p>
-          <p>Existing sonar benchmarks, <a href="https://arxiv.org/abs/2207.09295">CFC22</a> <a class="cite" href="#ref-cfc22">[1]</a> and CFC26 <a class="cite" href="#ref-cfc26">[2]</a>, are short clips cut around fish, with a box around every fish in every frame. <b>A sonar left running records hours with nothing to count, bursts of fish denser than any curated clip, and counts in place of boxes.</b> LADS keeps the data in that form.</p>
+
+          <figure id="fig-site">
+            <div class="site-grid">
+              <div>
+                <img src="static/figures/kenai_setup.png" width="988" height="1230" loading="lazy" alt="Satellite view of the Kenai River at River Mile 13.7 with the five sonars marked, and a diagram of the fan of beams of one sonar looking across the river flow.">
+                <p class="site-cap"><b>Where the sonars sit.</b> (a) A near and a far sonar on each bank (LN and LO on the left, RN and RO on the right) and one in the side channel (CH). (b) Each sonar looks across the current, so fish cross its fan of beams sideways.</p>
+              </div>
+              <div>
+                <img src="static/figures/crossings.png" width="666" height="753" loading="lazy" alt="Four sketches of a fish path through the sonar view. Paths that cross the centerline are measured. Paths that stop short of it or turn back are excluded.">
+                <p class="site-cap"><b>What counts as a fish.</b> A fish is marked when it crosses the centerline of the sonar view. A fish that stops short of the line, or turns back the way it came, is not counted.</p>
+              </div>
+            </div>
+            <figcaption>Both diagrams follow the ADFG operational plan for this site <a class="cite" href="#ref-riverplan">[4]</a>.</figcaption>
+          </figure>
+          <p>Existing sonar benchmarks, <a href="https://arxiv.org/abs/2207.09295">CFC22</a> <a class="cite" href="#ref-cfc22">[1]</a> and CFC26 <a class="cite" href="#ref-cfc26">[2]</a>, are short clips cut around fish, with a box around every fish in every frame. <b>A sonar left running records hours with nothing to count and minutes with very dense fish bursts. The annotations are counts or points for crossing fish rather than boxes on every fish.</b> LADS keeps the data in that form.</p>
 
           <div class="stats" aria-label="LADS in numbers">
             <div class="stat"><b>22,534</b><span>ten-minute clips, every one recorded in the 2021 season</span></div>
@@ -120,13 +134,13 @@
 
           <section class="subsection" id="season">
             <h3>A full season</h3>
-            <p>Over three months the fish and the river both change. The run starts with a few fish per day and peaks in late July and August with hundreds in a single ten-minute clip. The riverbed, the water level and the sonar settings drift too. Each column below is one day and each row is one sonar. Tap or hover a day to see what it holds.</p>
+            <p>Over three months the fish and the river both change. The run starts with a few fish per day and peaks in late July and August. The riverbed, the water level and the sonar settings drift too. Each column below is one day and each row is one sonar. Tap or hover a day to see what it holds.</p>
 
             <figure id="fig-season">
               <p class="fig-title">The 2021 Kenai run, day by day</p>
               <p class="fig-sub" data-role="sub">Fish per minute of reviewed video, for each sonar and day.</p>
               <div class="controls">
-                <span class="ctl-label">Colour by</span>
+                <span class="ctl-label">Color by</span>
                 <span class="seg" data-role="mode">
                   <button class="btn is-active" type="button" data-mode="rate">annotation and fish per minute</button>
                   <button class="btn" type="button" data-mode="split">split</button>
@@ -219,7 +233,7 @@
           <section class="subsection" id="tailfill">
             <h3>TailFill: a stopping time becomes a count</h3>
             <p><b>TailFill</b> gives a partially annotated clip a count that covers the full clip. It keeps the <i>F</i> = 5 marked fish and estimates how many crossed in the unmarked tail.</p>
-            <p>The idea is <b>time-to-<i>F</i> inverse sampling</b>. The number of small marked fish is fixed (<i>F</i>), so the information is in the time <i>t<sub>F</sub></i> of the fifth mark. An early <i>t<sub>F</sub></i> means a busy river.
+            <p>The idea is <b>time-to-<i>F</i> inverse sampling</b>. The number of small marked fish is fixed (<i>F</i>), so the information is in the time <i>t<sub>F</sub></i> of the fifth mark. An early <i>t<sub>F</sub></i> implies a busy river.
               TailFill first infers the clip's crossing rate <i>λ</i> from <i>t<sub>F</sub></i>, by simulation.</p>
             <div class="eq"><math display="inline"><mi>p</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>λ</mi><mo stretchy="false" lspace="0.12em" rspace="0.12em">|</mo><msub><mi>t</mi><mi>F</mi></msub><mo stretchy="false" lspace="0" rspace="0">)</mo><mo>∝</mo><mi>p</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><msub><mi>t</mi><mi>F</mi></msub><mo stretchy="false" lspace="0.12em" rspace="0.12em">|</mo><mi>λ</mi><mo stretchy="false" lspace="0" rspace="0">)</mo><mspace width="0.15em"/><mi>p</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>λ</mi><mo stretchy="false" lspace="0" rspace="0">)</mo></math></div>
             <p>It then fills the remaining <i>T</i> − <i>t<sub>F</sub></i> seconds of the clip. Fish cross in groups, so the tail is drawn from a geometric cluster model <a class="cite" href="#ref-neyman">[3]</a>
@@ -259,8 +273,8 @@
             </ul>
 
             <h4 id="open-labels">An open problem: a better label from <i>t<sub>F</sub></i></h4>
-            <p>TailFill is one way to turn a stopping time into a label, and we do not think it is the last. We tried four.
-              Each was checked against the CVe annotator's count on the same 259 <i>F</i>-cap clips, and then used to train CrossCount on ADFG-11k.</p>
+            <p>TailFill is one way to turn a stopping time into a label. We tried four.
+              Each was checked against the CVe annotator's count on the same 259 <i>F</i>-cap clips, and then used to train our counting method (CrossCount) on ADFG-11k.</p>
             <div class="table-wrap">
               <table class="data">
                 <thead><tr><th>Label for an <i>F</i>-cap clip</th><th>Band holds CVe count</th><th>Median band width</th><th>Test nMAE when trained on it</th></tr></thead>
@@ -375,7 +389,7 @@
             </figure>
 
             <ul class="plain">
-              <li><b>Zero-shot models do not count here.</b> With exemplar prompts, CountGD and CountVid either flood on speckle noise or find nothing, depending on a confidence threshold that has no good setting. With text prompts, SAM 3 and Qwen3-VL report fish in both directions in nearly every chunk of video, so their net passage is close to zero and their total error is enormous.</li>
+              <li><b>Zero-shot models fail to count in this setting.</b> With exemplar prompts, CountGD and CountVid either flood on speckle noise or find nothing, depending on a confidence threshold that has no good setting. With text prompts, SAM 3 and Qwen3-VL report fish in both directions in nearly every chunk of video, so their net passage is close to zero and their total error is enormous.</li>
               <li><b>A box detector from another year counts dense traffic well and hallucinates fish in an empty river.</b> YOLOv5 with ByteTrack, trained on the 2018 boxes, reads the busiest clips better than any count-trained model. But most of a season is quiet, and on quiet clips it overcounts.</li>
               <li><b>Counts alone are enough to train a competitive counter.</b> CrossCount, trained on the agency's counts for all 10,568 training clips with TailFill counts on the <i>F</i>-cap clips, is within 7% of the true net passage (nMNE 0.07) with nMAE 0.28. That is the best of the methods we tried, and still twice the disagreement between two people.</li>
             </ul>
@@ -422,7 +436,7 @@
 
           <section class="subsection" id="cross-season">
             <h3>Across years</h3>
-            <p>An agency that has labelled one season wants a model that works the next. CFC26 recorded the same site in 2018, so we train CrossCount on one year and test it on the other, in both directions.</p>
+            <p>An agency that has labeled one season wants a model that works the next. CFC26 recorded the same site in 2018, so we train CrossCount on one year and test it on the other, in both directions.</p>
 
             <figure id="fig-cross">
               <p class="fig-title">Train on one year, test on another</p>
@@ -465,9 +479,8 @@
             <li><b>The bar is human agreement, and no counter reaches it.</b> Two annotators differ by 14% of the fish. Our best counter is at 24%.</li>
             <li><b>General-purpose counters do not count here.</b> Models that count well in ordinary video fail in low-SNR sonar.</li>
             <li><b>Nothing transfers across seasons yet.</b> A counter trained on one year miscounts the other.</li>
-            <li><b>The labels are an open problem too.</b> TailFill is one way to turn a stopping time into a count. <a href="#open-labels">Tighter bands and better counts</a> are there to be found.</li>
-            <li><b>The idea is wider than salmon.</b> Traffic, security, ecology and farming all count in noisy video. If counts alone can train a counter, every field that keeps manual counts already has its annotations.</li>
-            <li><b>LADS has limits.</b> It is one river, one year and one type of sonar. The CVe subset oversamples dense clips by design. And the TailFill bands err slightly low.</li>
+            <li><b>The training labels are an open problem too.</b> TailFill is one way to turn a stopping time into a count. <a href="#open-labels">Tighter bands and better counts</a> are there to be found.</li>
+            <li><b>The idea goes beyond counting salmon.</b> Traffic, security, ecology and farming all count in noisy video. If counts alone can train a counter, every field that keeps manual counts already has its annotations.</li>
           </ul>
           <p>If you use LADS, please cite the paper.</p>
           <div class="citation">
@@ -479,6 +492,7 @@
   year    = {2026}
 }</pre>
           </div>
+          <p class="fig-note">This website was created from the template of the <a href="https://glab-caltech.github.io/expertlens/">ExpertLens</a> project page.</p>
         </section>
 
         <section aria-labelledby="references">
@@ -489,6 +503,7 @@
             <li id="ref-cfc26">M. Van Horn, S. Stathatos, S. Brodjian, J. Kay, K. Van Brunt, E. Young, S. Beery, P. Perona and M. Hobley.
               <span id="link-cfc26">CFC26: Building Evaluations for Deployment in Sonar-Based Fish Counting</span>. NeurIPS, 2026.</li>
             <li id="ref-neyman">J. Neyman and E. L. Scott. <a href="https://doi.org/10.1111/j.2517-6161.1958.tb00272.x">Statistical approach to problems of cosmology</a>. Journal of the Royal Statistical Society, Series B, 20(1), 1958.</li>
+            <li id="ref-riverplan">B. Key, J. D. Miller and J. Huang. <a href="https://www.adfg.alaska.gov/FedAidPDFs/ROP.SF.2A.2020.11.pdf">Operational Plan: Kenai River Chinook Salmon Sonar Assessment at River Mile 13.7, 2020–2022</a>. Alaska Department of Fish and Game, Regional Operational Plan ROP.SF.2A.2020.11, 2020.</li>
           </ol>
         </section>
       </article>

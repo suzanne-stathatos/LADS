@@ -12,7 +12,7 @@
   --visual: #2c5d73;          /* controls, route, focus */
   --sans: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  /* data colours (validated for colour-vision deficiency, see the dataviz notes in the README) */
+  /* data colors (validated for color-vision deficiency, see the dataviz notes in the README) */
   --c-full: #2a78d6;          /* fully annotated */
   --c-part: #e34948;          /* partially annotated (F-cap) */
   --c-cve: #008300;           /* second annotator (CVe) */
@@ -173,7 +173,7 @@ table.data .dim { color: var(--faint); }
 .playhead { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1.5px solid #ffd21f; pointer-events: none; }
 .playhead::before { content: ''; position: absolute; top: -4px; left: -5px; border: 4px solid transparent; border-top-color: #ffd21f; border-bottom: 0; }
 .clip-bar { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-.clip-scrub { display: block; width: calc(100% + 16px); margin: 14px -8px 6px; }   /* wider by one thumb, so the thumb centre lines up with the playhead */
+.clip-scrub { display: block; width: calc(100% + 16px); margin: 14px -8px 6px; }   /* wider by one thumb, so the thumb center lines up with the playhead */
 .clip-clock { color: var(--faint); font: 11px var(--mono); white-space: nowrap; }
 .counter { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; margin-top: 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--border); overflow: hidden; }
 .counter div { padding: 8px 12px; background: var(--bg); color: var(--muted); font-size: 12.5px; }
@@ -237,3 +237,10 @@ details.table-view table.data { margin-top: 8px; font-size: 12.5px; }
   .tf-read b, .counter b { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+/* site and counting protocol diagrams */
+.site-grid { display: grid; grid-template-columns: 1.12fr 1fr; gap: 22px; align-items: start; }
+.site-grid img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.site-cap { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.site-cap b { color: var(--text); font-weight: 600; }
+@media (max-width: 560px) { .site-grid { grid-template-columns: 1fr; } .site-grid > div:last-child img { max-width: 260px; margin: 0 auto; } }

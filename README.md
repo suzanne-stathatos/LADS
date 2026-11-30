@@ -34,5 +34,5 @@ Search `index.html` for these and fill them in:
 
 Every interactive figure reads `static/data/lads-data.js`. The file is generated from the same data tables as the
 paper's figures, so the page and the paper cannot drift apart silently. Regenerate it after a number in the paper
-changes. Chart colours were checked for colour-vision deficiency. Marker shape, direct labels and a table view carry
-the same information where two colours are close.
+changes. Chart colors were checked for color-vision deficiency. Marker shape, direct labels and a table view carry
+the same information where two colors are close.
