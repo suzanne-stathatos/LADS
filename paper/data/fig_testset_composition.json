@@ -1,0 +1,73 @@
+{
+  "n_test_days": 31,
+  "small": {
+    "n_clips": 597,
+    "n_fish": 6611,
+    "kind": {
+      "clips": [
+        597,
+        0,
+        0
+      ],
+      "fish": [
+        6611,
+        0,
+        0
+      ]
+    },
+    "bucket": {
+      "clips": [
+        224,
+        200,
+        113,
+        46,
+        14
+      ],
+      "fish": [
+        0,
+        439,
+        1587,
+        1958,
+        2627
+      ]
+    }
+  },
+  "large": {
+    "n_clips": 7143,
+    "n_fish": 77018,
+    "kind": {
+      "clips": [
+        597,
+        4181,
+        2365
+      ],
+      "fish": [
+        6611,
+        2738,
+        67669
+      ]
+    },
+    "bucket": {
+      "clips": [
+        3168,
+        2345,
+        1088,
+        354,
+        188
+      ],
+      "fish": [
+        0,
+        4949,
+        12640,
+        18319,
+        41110
+      ]
+    },
+    "floor_only": {
+      "note": "inside the ADFG, extrapolated wedge: a floor with no ceiling, so no symmetric error can be scored against it",
+      "n_clips": 925,
+      "n_fish": 2212
+    }
+  },
+  "print_scale": 1.03
+}

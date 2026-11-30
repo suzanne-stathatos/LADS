@@ -1,0 +1,90 @@
+%% fig:crosscount -- CrossCount architecture, drawn for one column (\linewidth).
+%% Replaces the Google-Slides export figures/CrossCount2.pdf (copy in figures/tikz/previous/).
+%% Inputs (figures/tikz/data/crosscount_arch_*): written by
+%%   figures/code/tikz_export/export_crosscount_arch.py
+%% The clip is CH_2021-06-19_030004 (test split), the curves are the per-frame output of one CVe-574 seed.
+%% All coordinates are in units of \linewidth/237, i.e. printed points at column width.
+\begingroup
+\ifdefined\ccu\else\newlength{\ccu}\fi\setlength{\ccu}{\dimexpr\linewidth/237\relax}
+\definecolor{ccEnc}{HTML}{C9DAF8}
+\definecolor{ccAttn}{HTML}{D9D2E9}
+\definecolor{ccDec}{HTML}{D9EAD3}
+\definecolor{ccEdge}{HTML}{434343}
+\definecolor{ccZoom}{HTML}{CFCFCF}
+\definecolor{ccUp}{HTML}{FF7F0E}
+\definecolor{ccDn}{HTML}{C43BD6}   % downstream: the purple of the Fig. 1 arrows
+\begin{tikzpicture}[x=\ccu, y=\ccu, >=latex,
+    lbl/.style={font=\scriptsize, inner sep=0pt},
+    blk/.style={draw=ccEdge, line width=0.4pt, line join=round},
+    flow/.style={->, draw=ccEdge, line width=0.5pt},
+    tarrow/.style={->, draw=black, line width=0.4pt}]
+  \useasboundingbox (0,0) rectangle (237,91);
+
+  %% ---- enlarged xt image (top) and the zoom wedge down to the xt input
+  \fill[ccZoom] (9,69) -- (237,69) -- (237,64) -- (60,64) -- (53,58.5) -- (9,58.5) -- cycle;
+  \node[inner sep=0pt, anchor=south west] at (9,69)
+    {\includegraphics[width=228\ccu, height=22\ccu]{\tikzdatadir/crosscount_arch_xt.png}};
+  \node[lbl, rotate=90] at (4,80) {$x$-max};
+
+  %% ---- the two inputs, labelled as in Fig. 1
+  \node[inner sep=0pt, anchor=south west] (xt) at (9,38.5)
+    {\includegraphics[width=44\ccu, height=20\ccu]{\tikzdatadir/crosscount_arch_xt.png}};
+  \node[inner sep=0pt, anchor=south west] (yt) at (9,10)
+    {\includegraphics[width=44\ccu, height=24\ccu]{\tikzdatadir/crosscount_arch_yt.png}};
+  \node[lbl, rotate=90] at (4,48.5) {$x$-max};
+  \node[lbl, rotate=90] at (4,22) {$y$-max};
+  \node[lbl] (tin) at (31,3.5) {time $T$};
+  \draw[line width=0.4pt] (9,3.5) -- ($(tin.west)+(-1.5,0)$);
+  \draw[tarrow] ($(tin.east)+(1.5,0)$) -- (53,3.5);
+
+  %% ---- encoders
+  \draw[blk, fill=ccEnc] (59,55.5) -- (88,52.5) -- (88,44.5) -- (59,41.5) -- cycle;
+  \node[lbl] at (73.5,48.5) {Encoder};
+  \draw[blk, fill=ccEnc] (59,29) -- (88,26) -- (88,18) -- (59,15) -- cycle;
+  \node[lbl] at (73.5,22) {Encoder};
+  \draw[flow] (53,48.5) -- (59,48.5);
+  \draw[flow] (53,22) -- (59,22);
+
+  %% ---- cross-attention
+  \draw[blk, fill=ccAttn] (95,9) rectangle (106,61);
+  \node[lbl, rotate=90] at (100.5,35) {Cross-attention};
+  \draw[flow] (88,48.5) -- (95,48.5);
+  \draw[flow] (88,22) -- (95,22);
+
+  %% ---- decoder
+  \draw[blk, fill=ccDec] (112,43) -- (141,56) -- (141,14) -- (112,27) -- cycle;
+  \node[lbl] at (127,35) {Decoder};
+  \draw[flow] (106,35) -- (112,35);
+
+  %% ---- per-frame output, upstream (orange) and downstream (blue)
+  \draw[flow] (141,45.5) -- (147,45.5);
+  \draw[flow] (141,20.5) -- (147,20.5);
+  \begin{axis}[at={(147\ccu,38.5\ccu)}, anchor=south west, scale only axis, width=44\ccu, height=14\ccu,
+      hide axis, xmin=0, xmax=9.846, ymin=0, ymax=1.02, clip=false]
+    \addplot[ccUp, line width=0.6pt, line join=round] table[x=t_min, y=up] {\tikzdatadir/crosscount_arch_density.dat};
+  \end{axis}
+  \begin{axis}[at={(147\ccu,13.5\ccu)}, anchor=south west, scale only axis, width=44\ccu, height=14\ccu,
+      hide axis, xmin=0, xmax=9.846, ymin=0, ymax=1.02, clip=false]
+    \addplot[ccDn, line width=0.6pt, line join=round] table[x=t_min, y=dn] {\tikzdatadir/crosscount_arch_density.dat};
+  \end{axis}
+  \draw[line width=0.4pt] (147,52.5) -- (147,38.5) -- (191,38.5);
+  \draw[line width=0.4pt] (147,27.5) -- (147,13.5) -- (191,13.5);
+  \node[lbl, anchor=base west] at (150,55.5) {$d_{\text{up}}(t)$};
+  \node[lbl, anchor=base west] at (150,30.5) {$d_{\text{down}}(t)$};
+  \node[lbl] (tout) at (169,3.5) {time $T$};
+  \draw[line width=0.4pt] (147,3.5) -- ($(tout.west)+(-1.5,0)$);
+  \draw[tarrow] ($(tout.east)+(1.5,0)$) -- (191,3.5);
+
+  %% ---- sum over time, predicted counts, loss against the count labels
+  \draw[flow] (194,45.5) -- node[lbl, above=1.2pt] {$\Sigma_t$} (206,45.5);
+  \draw[flow] (194,20.5) -- node[lbl, above=1.2pt] {$\Sigma_t$} (206,20.5);
+  \node[lbl, anchor=base] (cu) at (216,44) {$\hat{c}_{\text{up}}$};
+  \node[lbl, anchor=base] (cd) at (216,19) {$\hat{c}_{\text{down}}$};
+  \node[lbl, anchor=base] (gu) at (216,29.5) {$c_{\text{up}}$};
+  \node[lbl, anchor=base] (gd) at (216,4.5) {$c_{\text{down}}$};
+  \draw[red, line width=0.7pt, dash pattern=on 1.6pt off 1.2pt] (216,41) -- (216,35.4);
+  \draw[red, line width=0.7pt, dash pattern=on 1.6pt off 1.2pt] (216,16) -- (216,10.4);
+  \node[lbl, text=red, anchor=west] at (218.5,38.2) {$\mathcal{L}$};
+  \node[lbl, text=red, anchor=west] at (218.5,13.2) {$\mathcal{L}$};
+\end{tikzpicture}
+\endgroup

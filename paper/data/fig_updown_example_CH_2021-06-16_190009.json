@@ -1,0 +1,206 @@
+{
+ "camera": "Channel",
+ "frame_rate": 8.0,
+ "fcap_hit": false,
+ "cve_up": 2,
+ "cve_down": 6,
+ "seeds": {
+  "0": {
+   "run_dir": "results/training_runs/kymograph_density_scaleup_574train_246val_120epochs_3e-04lr_v3_cve574_count_prior_seed0",
+   "checkpoint_epoch": 66,
+   "pixel_meter_size_model": 0.007251126098632812,
+   "pred_up": 2.2897682189941406,
+   "pred_dn": 1.3080658912658691
+  },
+  "1": {
+   "run_dir": "results/training_runs/kymograph_density_scaleup_574train_246val_120epochs_3e-04lr_v3_cve574_count_prior_seed1",
+   "checkpoint_epoch": 56,
+   "pixel_meter_size_model": 0.007251126098632812,
+   "pred_up": 2.1847116947174072,
+   "pred_dn": 5.02359676361084
+  },
+  "2": {
+   "run_dir": "results/training_runs/kymograph_density_scaleup_574train_246val_120epochs_3e-04lr_v3_cve574_count_prior_seed2",
+   "checkpoint_epoch": 117,
+   "pixel_meter_size_model": 0.007251126098632812,
+   "pred_up": 4.029420852661133,
+   "pred_dn": 0.2724824547767639
+  }
+ },
+ "split": {
+  "v3": [
+   "cal"
+  ],
+  "arm": [
+   "cal"
+  ]
+ },
+ "effective_fps": 4.0,
+ "n_frames_model": 2360,
+ "duration_s": 590.0,
+ "clip": "CH_2021-06-16_190009",
+ "arm": "cve574_count_prior",
+ "checkpoint": "model_best_nMAE.pt",
+ "plot_seed": 1,
+ "bumps_plot_seed": {
+  "up": [
+   {
+    "t_s": 10.294750851837383,
+    "count": 0.678657054901123,
+    "width_s": 4.25,
+    "peak": 0.3344765305519104
+   },
+   {
+    "t_s": 163.44804861886055,
+    "count": 0.048913031816482544,
+    "width_s": 1.5,
+    "peak": 0.056665074080228806
+   },
+   {
+    "t_s": 212.23396935959852,
+    "count": 1.3798060417175293,
+    "width_s": 6.25,
+    "peak": 0.6025635004043579
+   },
+   {
+    "t_s": 362.22759020376407,
+    "count": 0.029262028634548187,
+    "width_s": 1.0,
+    "peak": 0.05713232234120369
+   }
+  ],
+  "dn": [
+   {
+    "t_s": 163.20445557293883,
+    "count": 0.7808828949928284,
+    "width_s": 1.25,
+    "peak": 0.9114837050437927
+   },
+   {
+    "t_s": 361.43358356918196,
+    "count": 1.7389999628067017,
+    "width_s": 2.25,
+    "peak": 0.9992570281028748
+   },
+   {
+    "t_s": 494.74997564002047,
+    "count": 0.7496464848518372,
+    "width_s": 0.75,
+    "peak": 0.9996935129165649
+   },
+   {
+    "t_s": 535.2687850808006,
+    "count": 1.6917634010314941,
+    "width_s": 2.0,
+    "peak": 0.9971428513526917
+   }
+  ]
+ },
+ "cve_click_times_s": {
+  "up": [
+   10.875,
+   213.0
+  ],
+  "dn": [
+   164.375,
+   362.0,
+   362.75,
+   496.25,
+   536.0,
+   536.0
+  ]
+ },
+ "images": {
+  "xt": {
+   "size_px": [
+    4719,
+    220
+   ],
+   "frame_dim_px": 219,
+   "minute_bar_columns": 480
+  },
+  "yt": {
+   "size_px": [
+    4719,
+    492
+   ],
+   "frame_dim_px": 491,
+   "minute_bar_columns": 480
+  },
+  "clicks": [
+   {
+    "frame": 87,
+    "t_s": 10.875,
+    "x_px": 108.0,
+    "y_px": 340.0,
+    "direction": "up"
+   },
+   {
+    "frame": 1315,
+    "t_s": 164.375,
+    "x_px": 113.0,
+    "y_px": 358.0,
+    "direction": "dn"
+   },
+   {
+    "frame": 1704,
+    "t_s": 213.0,
+    "x_px": 112.0,
+    "y_px": 353.0,
+    "direction": "up"
+   },
+   {
+    "frame": 2896,
+    "t_s": 362.0,
+    "x_px": 113.0,
+    "y_px": 420.0,
+    "direction": "dn"
+   },
+   {
+    "frame": 2902,
+    "t_s": 362.75,
+    "x_px": 110.0,
+    "y_px": 472.0,
+    "direction": "dn"
+   },
+   {
+    "frame": 3970,
+    "t_s": 496.25,
+    "x_px": 106.0,
+    "y_px": 322.0,
+    "direction": "dn"
+   },
+   {
+    "frame": 4288,
+    "t_s": 536.0,
+    "x_px": 110.0,
+    "y_px": 397.0,
+    "direction": "dn"
+   },
+   {
+    "frame": 4288,
+    "t_s": 536.0,
+    "x_px": 111.0,
+    "y_px": 463.0,
+    "direction": "dn"
+   }
+  ]
+ },
+ "plots": {
+  "sigma_s": 4.0,
+  "files": [
+   "CH_2021-06-16_190009_prob_up.pdf/.png",
+   "CH_2021-06-16_190009_prob_dn.pdf/.png",
+   "CH_2021-06-16_190009_prob_updn.pdf/.png",
+   "CH_2021-06-16_190009_prob_gauss_up.pdf/.png",
+   "CH_2021-06-16_190009_prob_gauss_dn.pdf/.png",
+   "CH_2021-06-16_190009_prob_gauss_updn.pdf/.png"
+  ],
+  "prob_ymax": 1.0,
+  "prob_gauss_ymax": 0.18576364576632654,
+  "count_from_gauss": {
+   "up": 2.1847116572489536,
+   "dn": 5.02359681060625
+  }
+ }
+}

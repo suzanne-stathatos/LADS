@@ -1,0 +1,71 @@
+{
+  "n_clips": 259,
+  "n_cve_zero": 0,
+  "cov95": {
+    "n_inside": 235,
+    "pct_inside": 90.7,
+    "n_outside": 24,
+    "n_above": 22,
+    "n_below": 2,
+    "median_width": 48.0
+  },
+  "cov9999": {
+    "n_inside": 251,
+    "pct_inside": 96.9,
+    "n_outside": 8,
+    "n_above": 7,
+    "n_below": 1,
+    "median_width": 129.0
+  },
+  "old_nb95": {
+    "n_inside": 189,
+    "pct_inside": 73.0,
+    "n_outside": 70,
+    "n_above": 64,
+    "n_below": 6
+  },
+  "sums": {
+    "cve": 19053.0,
+    "clust_mean": 21360.282942741575,
+    "clust_median": 17455.0,
+    "point_extrapolation": 17132.0,
+    "raw_expert": 1342.0
+  },
+  "ratio_cve_over_clust_mean": {
+    "median": 0.9555704800416635,
+    "q25": 0.6695832346431421,
+    "q75": 1.410068685335858
+  },
+  "ratio_cve_over_point": {
+    "median": 1.1428571428571428
+  },
+  "mae_vs_cve": {
+    "clust_mean": 41.447619209600205,
+    "clust_median": 37.45945945945946,
+    "point_extrapolation": 39.53281853281853
+  },
+  "bias_vs_cve_mean_error": {
+    "clust_mean": 8.90842835035356,
+    "clust_median": -6.1698841698841695,
+    "point_extrapolation": -7.416988416988417
+  },
+  "closer_to_cve_in_aggregate": "median",
+  "closer_to_cve_by_mae": "median",
+  "range": {
+    "cve": [
+      3.0,
+      920.0
+    ],
+    "clust_mean": [
+      5.0,
+      939.7226025043732
+    ],
+    "clust_hi95_max": 2518.0
+  },
+  "print_scale_tight_bbox": 1.01,
+  "pdf_page_in": [
+    3.251,
+    3.546
+  ],
+  "print_scale": 1.0
+}

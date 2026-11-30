@@ -1,0 +1,28 @@
+{
+  "asof": "2026-11-03T07:36:35-08:00",
+  "arms": {
+    "adfg11k_count_to_tf": {
+      "running": [],
+      "queued": [],
+      "failed": [
+        1,
+        2
+      ]
+    },
+    "adfg11k_interval_clustered_cal0": {
+      "running": [],
+      "queued": [],
+      "failed": [
+        3,
+        4
+      ]
+    },
+    "adfg11k_interval_flat_clustered9999": {
+      "running": [],
+      "queued": [],
+      "failed": [
+        2
+      ]
+    }
+  }
+}

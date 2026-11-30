@@ -1,0 +1,88 @@
+{
+ "direction": "dn",
+ "camera": "LeftNear",
+ "tile": 800,
+ "n_isolated_clicks": 20,
+ "n_candidates": 10,
+ "rejected": {
+  "no_component": 0,
+  "far": 0,
+  "edge": 7,
+  "band": 0,
+  "size": 1,
+  "same_clip": 2
+ },
+ "exemplars": [
+  {
+   "stem": "LN_2021-05-30_170004",
+   "frame": 3959,
+   "box_xt": [
+    3946,
+    216,
+    3980,
+    457
+   ],
+   "H": 678,
+   "area": 2833,
+   "contrast": 71.7,
+   "dist": 0.0,
+   "angle": 84.3,
+   "score": 71.7,
+   "flipped_from": null
+  },
+  {
+   "stem": "LN_2021-06-02_140004",
+   "frame": 375,
+   "box_xt": [
+    324,
+    368,
+    387,
+    450
+   ],
+   "H": 800,
+   "area": 1944,
+   "contrast": 63.2,
+   "dist": 0.0,
+   "angle": 44.8,
+   "score": 63.2,
+   "flipped_from": null
+  },
+  {
+   "stem": "LN_2021-06-07_090004",
+   "frame": 2915,
+   "box_xt": [
+    2908,
+    433,
+    2923,
+    552
+   ],
+   "H": 864,
+   "area": 655,
+   "contrast": 61.8,
+   "dist": 0.0,
+   "angle": 88.7,
+   "score": 61.8,
+   "flipped_from": null
+  }
+ ],
+ "boxes_tile": [
+  [
+   406,
+   216,
+   440,
+   457
+  ],
+  [
+   12,
+   12,
+   75,
+   94
+  ],
+  [
+   156,
+   12,
+   171,
+   131
+  ]
+ ]
+}

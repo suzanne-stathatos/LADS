@@ -1,0 +1,9 @@
+row cell nmane nmae seed
+0 cve574_count 0.0154367 0.354732 1
+1 adfg574_count -0.129264 0.400046 1
+2 adfg11k_count 0.00569419 0.316351 1
+3 cve574_count_time 0.0147407 0.373633 1
+4 adfg574_count_time -0.157871 0.44676 1
+5 adfg11k_count_time -0.187443 0.360183 1
+6 adfg574_interval -0.110893 0.413685 1
+7 adfg11k_interval -0.330922 0.502807 1

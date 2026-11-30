@@ -1,0 +1,139 @@
+{
+ "camera": "LeftNear",
+ "bucket": "near",
+ "click_window_s": 2.0,
+ "kymo_pooled_columns": 1440,
+ "mean_extent": "native",
+ "panels": {
+  "a": {
+   "clip": "LN_2021-05-18_130004",
+   "start": "2021-05-18T13:00:04",
+   "role": "sparse",
+   "cve_up": 1,
+   "cve_down": 0,
+   "cve_total": 1,
+   "adfg_up": null,
+   "adfg_down": null,
+   "fcap_hit": false,
+   "n_frames": 5954,
+   "frame_rate": 10.0,
+   "duration_min": 9.923333333333334,
+   "frame_shown": 4037,
+   "frame_shown_time_s": 403.7,
+   "clicks_within_window": 1,
+   "frame_px": [
+    676,
+    1068
+   ],
+   "window_m": [
+    2.4983065128326416,
+    10.197080373764038
+   ],
+   "xt_rows": 676
+  },
+  "b": {
+   "clip": "LN_2021-08-02_150004",
+   "start": "2021-08-02T15:00:04",
+   "role": "dense",
+   "cve_up": 920,
+   "cve_down": 0,
+   "cve_total": 920,
+   "adfg_up": 5,
+   "adfg_down": 0,
+   "fcap_hit": true,
+   "n_frames": 4186,
+   "frame_rate": 7.195383548736572,
+   "duration_min": 9.696031656146657,
+   "frame_shown": 1328,
+   "frame_shown_time_s": 184.56278126176912,
+   "clicks_within_window": 7,
+   "frame_px": [
+    946,
+    1634
+   ],
+   "window_m": [
+    2.5296082496643066,
+    14.502695560455322
+   ],
+   "xt_rows": 946
+  },
+  "c": {
+   "clip": "LN_2021-05-18_130004",
+   "start": "2021-05-18T13:00:04",
+   "role": "first clip of the near window",
+   "n_frames_averaged": 5954,
+   "mean_png": "figures/paper/first_middle_last_mean_by_setting/mean_cache/LN_2021-05-18_130004_mean5954f.png",
+   "frame_px": [
+    675,
+    1068
+   ],
+   "window_m": [
+    2.4983065128326416,
+    10.197080373764038
+   ],
+   "pixel_m": 0.007273869300090219,
+   "crop_px": null,
+   "shown_px": [
+    676,
+    1068
+   ]
+  },
+  "d": {
+   "clip": "LN_2021-07-04_180004",
+   "start": "2021-07-04T18:00:04",
+   "role": "middle clip of the near window",
+   "n_frames_averaged": 4109,
+   "mean_png": "figures/paper/first_middle_last_mean_by_setting/mean_cache/LN_2021-07-04_180004_mean4109f.png",
+   "frame_px": [
+    1056,
+    1860
+   ],
+   "window_m": [
+    2.5073328018188477,
+    15.997201919555664
+   ],
+   "pixel_m": 0.007293857226867928,
+   "crop_px": null,
+   "shown_px": [
+    1056,
+    1860
+   ]
+  },
+  "e": {
+   "clip": "LN_2021-08-20_230004",
+   "start": "2021-08-20T23:00:04",
+   "role": "last clip of the near window",
+   "n_frames_averaged": 4189,
+   "mean_png": "figures/paper/first_middle_last_mean_by_setting/mean_cache/LN_2021-08-20_230004_mean4189f.png",
+   "frame_px": [
+    952,
+    1643
+   ],
+   "window_m": [
+    2.5294408798217773,
+    14.502175331115723
+   ],
+   "pixel_m": 0.007337089678149056,
+   "crop_px": null,
+   "shown_px": [
+    952,
+    1644
+   ]
+  }
+ },
+ "common_window_m": {
+  "x": [
+   -2.4660065650050744,
+   2.4438552125558233
+  ],
+  "range": [
+   2.452332891505572,
+   10.197629540419726
+  ]
+ },
+ "drawn_in": [
+  6.875,
+  3.876193181818182
+ ],
+ "print_scale": 1.0337482248767853
+}

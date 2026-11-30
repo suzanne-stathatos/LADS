@@ -1,0 +1,105 @@
+{
+  "source": "paper/data/ladder_supervision.csv",
+  "scales": [
+    "clip",
+    "day",
+    "week",
+    "month",
+    "season"
+  ],
+  "groups": {
+    "clip": 597,
+    "day": 31,
+    "week": 13,
+    "month": 4,
+    "season": 1
+  },
+  "cells": {
+    "CVe-574 | count": {
+      "arm": "cve574_count",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "CVe-574 | count+time": {
+      "arm": "cve574_count_time",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "CVe-574 | count+$xyt$": {
+      "arm": "cve574_count_xyt",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "ADFG-574 | count": {
+      "arm": "adfg574_count_ttf",
+      "seeds": [
+        0,
+        1,
+        4
+      ]
+    },
+    "ADFG-574 | count+time": {
+      "arm": "adfg574_count_time_ttf",
+      "seeds": [
+        0
+      ]
+    },
+    "ADFG-574 | count+$xyt$": {
+      "arm": "adfg574_count_xyt_ttf",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "ADFG-574 | count+interval": {
+      "arm": "adfg574_interval_conformal",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "ADFG-11k | count": {
+      "arm": "adfg11k_count_ttf",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "ADFG-11k | count+time": {
+      "arm": "adfg11k_count_time_ttf",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "ADFG-11k | count+$xyt$": {
+      "arm": "adfg11k_count_xyt_ttf",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "ADFG-11k | count+interval": {
+      "arm": "adfg11k_interval_conformal",
+      "seeds": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

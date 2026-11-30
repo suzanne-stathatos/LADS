@@ -1,0 +1,40 @@
+{
+  "CVe-574": {
+    "n_clips": 574,
+    "n_fish": 9183,
+    "clips": [
+      199,
+      208,
+      104,
+      46,
+      17
+    ],
+    "fish": [
+      0,
+      451,
+      1331,
+      1947,
+      5454
+    ]
+  },
+  "ADFG-11k": {
+    "n_clips": 10568,
+    "n_fish": 187141,
+    "clips": [
+      4399,
+      3483,
+      1608,
+      625,
+      453
+    ],
+    "fish": [
+      0,
+      7607,
+      18011,
+      33065,
+      128458
+    ]
+  },
+  "print_scale": 0.956,
+  "note": "counts are each clip's own training label; the empty bucket is therefore not the 'empty' tier (4,515 clips of ADFG-11k have no expert marks at all)"
+}

@@ -1,0 +1,9 @@
+# Python dependencies for training and figures. Install PyTorch separately for your CUDA version.
+numpy==1.26.4
+scipy==1.15.3
+matplotlib==3.10.3
+pillow==11.3.0
+opencv-python-headless<5
+tqdm
+pandas
+pytest

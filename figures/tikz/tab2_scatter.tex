@@ -1,0 +1,109 @@
+%% Table 2 as a plot (fig:baselines). Net error (nMNE, x) against total error (nMAE, y); the star marks the
+%% perfect counter (0, 0) and the arrows in the axis labels point toward it. Circle = CrossCount, square = any other method.
+%% LADS-trained counters are filled in Figure 5's training-set colours (green / purple / pink), zero-shot
+%% counters in the colour of their family. Bars = +-1 s.d. over three seeds on both axes (single runs have none).
+%% The four zero-shot counters that coincide near (-1, 1) are drawn slightly apart (SC_JITTER in the data script).
+%% One panel. Since 2026-11-15 the nMAE axis is logarithmic from 0.1 (compressed above 1) with a broken linear piece
+%% from 0 to 0.1 for the ideal counter (pre-transformed, column nmae_t; sc_t in the data script). Before that it was
+%% linear up to 1 and logarithmic above. (Until 2026-11-13 a second panel enlarged the region near the star; removed on request.)
+%% Numbers and label positions: figures/tikz/make_baselines_data.py -> \tikzdatadir/baselines_sc_*.
+\begin{tikzpicture}[font=\scriptsize]
+  \input{\tikzdatadir/baselines_sc_meta}
+  \definecolor{blScdet}{HTML}{FF7F0E}\definecolor{blScdetText}{HTML}{D9690A}   % orange (bars darker); was light purple until 2026-11-14
+  \definecolor{blSctxt}{HTML}{8C564B}\definecolor{blSctxtText}{HTML}{6F4339}   % brown; was bright pink until 2026-11-14
+  \definecolor{blScst}{HTML}{12357F}\definecolor{blScstText}{HTML}{12357F}     % dark blue
+  % ---- geometry
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{25pt}\def\MB{21pt}\def\LB{44pt}\def\PH{165pt}
+  \pgfmathsetlengthmacro{\PW}{\W-\ML-2pt}
+  \pgfmathsetlengthmacro{\H}{\MB+\PH+\LB}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  % ---- styles
+  \tikzset{
+    blSc label/.style={inner sep=4pt, font=\scriptsize},
+    blSc leader/.style={line width=0.3pt, shorten <=3.4pt, shorten >=1pt},
+    % encoding (2026-11-13, user): circle = CrossCount, square = every other method.
+    % Trained on LADS: fill = Figure 5's colour of the training set, black edge. Zero-shot (no training set): family colour.
+    blSc other/.style={mark=square*, mark size=2.9pt},
+    blSc ours/.style={mark=*, mark size=3.6pt},
+    % 2026-11-15: all markers and the star enlarged by about a third (were 2.1 / 2.7 / 3.3 pt, star 10 pt)
+    % 2026-11-14: diamond = CrossCount with the extra xyt (point) supervision term; colour = training set as before
+    blSc oursxyt/.style={mark=diamond*, mark size=4.4pt},
+    blSc edge/.style={draw=white, line width=0.45pt},
+    blSc better/.style={-{Stealth[length=4.5pt, width=4pt]}, line width=0.9pt, black!60},
+  }
+  \pgfplotsset{
+    blSc axis/.style={lads axis, clip mode=individual, axis x line*=bottom, axis y line*=left,
+      axis line style={line width=0.4pt, black!70}, tick style={line width=0.4pt, black!70},
+      grid=major, major grid style={line width=0.4pt, #1}, axis on top=false},
+  }
+  % zero-shot counters: #1 = family, #2 = data file key (ex = exemplars, none = a text prompt or no training)
+  \def\blScZsBars#1#2{%
+    \addplot[draw=none, mark=none, forget plot,
+             error bars/.cd, x dir=both, x explicit, y dir=both, y explicit,
+             error bar style={blSc#1Text, opacity=0.55, line width=0.7pt, line cap=round}, error mark=none]
+      table[x=nmne, y=nmae_t, x error=nmne_sd, y error minus=t_lo, y error plus=t_hi]{\tikzdatadir/baselines_sc_#1_#2.dat};}
+  \def\blScZsPts#1#2{%
+    \addplot[only marks, blSc other, color=blSc#1, mark options={fill=blSc#1, blSc edge}]
+      table[x=nmne, y=nmae_t]{\tikzdatadir/baselines_sc_#1_#2.dat};}
+  \def\blScZs#1{#1{det}{ex}#1{det}{none}#1{txt}{none}#1{st}{ex}}
+  % LADS-trained counters: #1 = marker style, #2 = data file (st = the other methods, ours), #3 = training set,
+  % #4 = Figure 5's colour of that training set
+  \def\blScTrBars#1#2#3#4{%
+    \addplot[draw=none, mark=none, forget plot,
+             error bars/.cd, x dir=both, x explicit, y dir=both, y explicit,
+             error bar style={#4!75!black, line width=0.7pt, line cap=round}, error mark=none]
+      table[x=nmne, y=nmae_t, x error=nmne_sd, y error minus=t_lo, y error plus=t_hi]{\tikzdatadir/baselines_sc_#2_#3.dat};}
+  \def\blScTrPts#1#2#3#4{%
+    \addplot[only marks, blSc #1, color=black, mark options={fill=#4, draw=black, line width=0.4pt}]
+      table[x=nmne, y=nmae_t]{\tikzdatadir/baselines_sc_#2_#3.dat};}
+  \def\blScTr#1#2#3{#1{#2}{#3}{cve574}{tzCVe574}#1{#2}{#3}{adfg574}{tzADFG574}#1{#2}{#3}{adfg11k}{tzADFG11k}}
+  % the CFC26-trained counters (files *_det_cfc, *_st_cfc: YOLOv5, CFC26 echogram, TaRDIS) are left out since 2026-11-13
+  % ---- the plot
+  \begin{axis}[blSc axis=black!10, at={(\ML,\MB)}, width=\PW, height=\PH,
+               name=blScAx, xmin=-1.2, xmax=0.32, xtick={-1,-0.5,0}, xticklabels={$-$1,$-$0.5,0},
+               ymin=-0.07, ymax=\blScYmax, ytick/.expanded={\blScYticks}, yticklabels/.expanded={\blScYticklabels}]
+    \draw[black!45, line width=0.5pt, dashed] ({axis cs:0,0}|-{rel axis cs:0,0}) -- ({axis cs:0,0}|-{rel axis cs:0,1});
+    \draw[black!45, line width=0.5pt, dashed] ({rel axis cs:0,0}|-{axis cs:0,0}) -- ({rel axis cs:1,0}|-{axis cs:0,0});
+    % axis break between 0 and 0.1: two short strokes across the y axis
+    \coordinate (blScBrk) at ({rel axis cs:0,0}|-{axis cs:0,\blScYbreak});
+    \fill[white] ([xshift=-1pt,yshift=-1.3pt]blScBrk) rectangle ([xshift=1pt,yshift=1.3pt]blScBrk);
+    \draw[black!70, line width=0.4pt] ([xshift=-3pt,yshift=-2.5pt]blScBrk) -- ([xshift=3pt,yshift=-0.1pt]blScBrk);
+    \draw[black!70, line width=0.4pt] ([xshift=-3pt,yshift=0.1pt]blScBrk) -- ([xshift=3pt,yshift=2.5pt]blScBrk);
+    \blScZs\blScZsBars
+    \blScTr\blScTrBars{other}{st}\blScTr\blScTrBars{ours}{ours}
+    \blScZs\blScZsPts
+    \blScTr\blScTrPts{other}{st}
+    \blScTr\blScTrPts{ours}{ours}
+    \blScTrBars{oursxyt}{oursxyt}{adfg11k}{tzADFG11k}
+    \blScTrPts{oursxyt}{oursxyt}{adfg11k}{tzADFG11k}
+    \node[star, star points=5, star point ratio=2.4, fill=yellow!80!orange, draw=black!80, line width=0.35pt,
+          minimum size=13pt, inner sep=0pt] at (axis cs:0,0) {};
+    \node[blSc label, anchor=south west, inner sep=4.5pt] at (axis cs:0,0) {ideal};
+  \end{axis}
+  % axis labels; the arrows in them say which way is better (toward 0)
+  \node[anchor=base, font=\footnotesize] at ({\ML+0.5*\PW},{\MB-18pt}) {nMNE ($\rightarrow|\leftarrow$)};
+  \node[rotate=90, anchor=base, font=\footnotesize] at (6pt,{\MB+0.5*\PH}) {nMAE ($\downarrow$)};
+  % ---- legend, three columns with a header each: zero-shot families | LADS training sets | marker = method
+  \def\blScHd#1#2{\node[anchor=base west, inner sep=0pt, text=black!60, font=\scriptsize\itshape]
+      at ({\ML+#1*\PW-5.2pt},{\H-7pt}) {#2};}
+  \def\blScSw#1#2#3#4#5{% #1 = column, #2 = row, #3 = fill, #4 = edge, #5 = text
+    \draw[fill=#3, draw=#4, line width=0.4pt] ({\ML+#1*\PW-5pt},{\H-18.8pt-#2*9.5pt}) rectangle +(4.8pt,4.8pt);
+    \node[anchor=base west, inner sep=0pt] at ({\ML+#1*\PW+4pt},{\H-18.9pt-#2*9.5pt}) {#5};}
+  \def\blScMk#1#2#3#4{% #1 = column, #2 = row, #3 = marker, #4 = text
+    \draw[black, fill=white, line width=0.4pt] plot[only marks, blSc #3, mark options={scale=0.9}]
+      coordinates {({\ML+#1*\PW-2.6pt},{\H-16.4pt-#2*9.5pt})};
+    \node[anchor=base west, inner sep=0pt] at ({\ML+#1*\PW+4pt},{\H-18.9pt-#2*9.5pt}) {#4};}
+  \blScHd{0.02}{zero-shot}
+  \blScSw{0.02}{0}{blScdet}{blScdet}{detect, track, count}
+  \blScSw{0.02}{1}{blSctxt}{blSctxt}{text-prompted}
+  \blScSw{0.02}{2}{blScst}{blScst}{space-time image}
+  \blScHd{0.41}{trained on \Dataset}
+  \blScSw{0.41}{0}{tzCVe574}{black}{CVe-574}
+  \blScSw{0.41}{1}{tzADFG574}{black}{ADFG-574}
+  \blScSw{0.41}{2}{tzADFG11k}{black}{ADFG-11k}
+  \blScHd{0.76}{method}
+  \blScMk{0.76}{0}{ours}{\Method}
+  \blScMk{0.76}{1}{oursxyt}{+ $xyt$ points}
+  \blScMk{0.76}{2}{other}{others}
+\end{tikzpicture}%

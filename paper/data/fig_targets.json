@@ -1,0 +1,188 @@
+{
+  "clip_abc": {
+    "camera": "Channel",
+    "stem": "CH_2021-06-20_170004",
+    "fps": 8.0,
+    "n_frames": 4103,
+    "expert_up_dn": [
+      11,
+      3
+    ],
+    "cve_up_dn": [
+      10,
+      4
+    ],
+    "fcap": 0
+  },
+  "clip_d": {
+    "camera": "LeftNear",
+    "stem": "LN_2021-06-28_160004",
+    "fps": 7.9962897300720215,
+    "n_frames": 4661,
+    "expert_up_dn": [
+      5,
+      0
+    ],
+    "extrap_up_dn": [
+      7,
+      0
+    ],
+    "cve_up_dn": [
+      9,
+      0
+    ],
+    "F": 5,
+    "fcap": 1,
+    "split": "v2_tier_cve_ciband_median.json"
+  },
+  "panels": {
+    "interval": {
+      "lo": 5.0,
+      "hi": 16.0,
+      "median": NaN,
+      "gauss_sd": 2.806,
+      "F_recorded": 5,
+      "mark_times_s": [
+        6.0,
+        7.0,
+        122.0,
+        235.0,
+        400.0
+      ],
+      "prefix_end_s": 402.5,
+      "point_label": 7,
+      "cve_recount": 9,
+      "mle9999_band": [
+        null,
+        null
+      ],
+      "conformal_wide_band": [
+        null,
+        null
+      ],
+      "thomas95_band": [
+        5.0,
+        16.0
+      ],
+      "fcap_cal95": [
+        2.49,
+        19.65
+      ],
+      "formula": "$U_{\\mathrm{gt}} + D_{\\mathrm{gt}} \\in [L, H]$  vs  $\\hat{U} + \\hat{D}$"
+    },
+    "point": {
+      "U": 11,
+      "D": 3,
+      "formula": "$U_{\\mathrm{gt}}$, $D_{\\mathrm{gt}}$  vs  $\\hat{U}$, $\\hat{D}$"
+    },
+    "point_frame": {
+      "n_clicks_up": 10,
+      "n_clicks_dn": 4,
+      "sigma_s": 1.0,
+      "formula": "$U_{\\mathrm{gt}}[t_0, t_1, \\ldots, t_n]$, $D_{\\mathrm{gt}}[t_0, \\ldots, t_m]$\nvs $\\hat{U}[t'_0, t'_1, \\ldots, t'_j]$, $\\hat{D}[t'_0, \\ldots, t'_k]$"
+    },
+    "point_frame_spatial": {
+      "clicks": [
+        {
+          "t": 247,
+          "t_s": 30.88,
+          "x": 104,
+          "y": 250,
+          "up": false
+        },
+        {
+          "t": 251,
+          "t_s": 31.38,
+          "x": 105,
+          "y": 189,
+          "up": false
+        },
+        {
+          "t": 677,
+          "t_s": 84.62,
+          "x": 108,
+          "y": 200,
+          "up": false
+        },
+        {
+          "t": 996,
+          "t_s": 124.5,
+          "x": 190,
+          "y": 20,
+          "up": true
+        },
+        {
+          "t": 996,
+          "t_s": 124.5,
+          "x": 110,
+          "y": 130,
+          "up": true
+        },
+        {
+          "t": 1711,
+          "t_s": 213.88,
+          "x": 111,
+          "y": 236,
+          "up": false
+        },
+        {
+          "t": 1919,
+          "t_s": 239.88,
+          "x": 108,
+          "y": 152,
+          "up": true
+        },
+        {
+          "t": 2407,
+          "t_s": 300.88,
+          "x": 147,
+          "y": 287,
+          "up": true
+        },
+        {
+          "t": 2608,
+          "t_s": 326.0,
+          "x": 150,
+          "y": 126,
+          "up": true
+        },
+        {
+          "t": 2681,
+          "t_s": 335.12,
+          "x": 102,
+          "y": 292,
+          "up": true
+        },
+        {
+          "t": 2673,
+          "t_s": 334.12,
+          "x": 132,
+          "y": 396,
+          "up": true
+        },
+        {
+          "t": 2698,
+          "t_s": 337.25,
+          "x": 138,
+          "y": 304,
+          "up": true
+        },
+        {
+          "t": 2723,
+          "t_s": 340.38,
+          "x": 163,
+          "y": 257,
+          "up": true
+        },
+        {
+          "t": 2993,
+          "t_s": 374.12,
+          "x": 123,
+          "y": 449,
+          "up": true
+        }
+      ],
+      "formula": "$U_{\\mathrm{gt}}[xyt_0, xyt_1, \\ldots, xyt_n]$,\n$D_{\\mathrm{gt}}[xyt_0, \\ldots, xyt_m]$\nvs $\\hat{U}[xyt'_0, xyt'_1, \\ldots, xyt'_j]$,\n$\\hat{D}[xyt'_0, \\ldots, xyt'_k]$"
+    }
+  }
+}

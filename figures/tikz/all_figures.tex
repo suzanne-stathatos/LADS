@@ -1,0 +1,198 @@
+% Every TikZ figure of the paper, one per page, at the size it prints in the paper
+% (column 237.13 pt, text width 496.85 pt). Build from this directory:  pdflatex all_figures.tex
+% The figures read their numbers from data/, which the exporters in figures/code/ write.
+\documentclass[10pt,letterpaper]{article}
+\usepackage[textwidth=496.85pt,top=0.7in,bottom=0.7in]{geometry}
+\usepackage{times}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{amsmath,amssymb,graphicx,xspace,booktabs}
+\newcommand{\tikzdatadir}{data}
+\input{tikzstyle}
+\newcommand{\Dataset}{LADS\xspace}
+\newcommand{\Method}{CrossCount\xspace}
+\newcommand{\Correction}{TailFill\xspace}
+\setlength{\parindent}{0pt}
+\newlength{\colw}\setlength{\colw}{237.13pt}
+\newcommand{\figtag}[1]{{\small\bfseries #1}\par\vspace{6pt}}
+\pagestyle{plain}
+\begin{document}
+\figtag{fcap\_figure\_panel \quad (fig:fcap-correction-effect)}
+\begin{minipage}{\colw}\centering
+\input{fcap_figure_panel}
+\end{minipage}
+\clearpage
+
+\figtag{crosscount\_arch \quad (fig:crosscount)}
+\begin{minipage}{\colw}\centering
+\input{crosscount_arch}
+\end{minipage}
+\clearpage
+
+\figtag{tab2\_scatter \quad (fig:baselines)}
+\begin{minipage}{\colw}\centering
+\input{tab2_scatter}
+\end{minipage}
+\clearpage
+
+\figtag{v3\_arm\_subset \quad (fig:v3\_exps)}
+\begin{minipage}{\colw}\centering
+\input{arm_subset}
+\end{minipage}
+\clearpage
+
+\figtag{dataset\_overview\_combined \quad (fig:data\_overview)}
+\begin{minipage}{\textwidth}\centering
+\input{dataset_overview_combined}
+\end{minipage}
+\clearpage
+
+\figtag{hungarian\_matching \quad (fig:hungarian)}
+\begin{minipage}{\colw}\centering
+\input{hungarian_matching}
+\end{minipage}
+\clearpage
+
+\figtag{annotator\_agreement\_by\_count \quad (fig:annot-agreement-by-count)}
+\begin{minipage}{\textwidth}\centering
+\input{annotator_agreement_by_count}
+\end{minipage}
+\clearpage
+
+\figtag{cve\_annotation\_sampling \quad (fig:sampling)}
+\begin{minipage}{\textwidth}\centering
+\input{cve_annotation_sampling}
+\end{minipage}
+\clearpage
+
+\figtag{cve\_vs\_expert\_agreement\_panel \quad (fig:acceptable\_variance)}
+\begin{minipage}{\textwidth}\centering
+\input{cve_vs_expert_agreement_panel}
+\end{minipage}
+\clearpage
+
+\figtag{ks\_example \quad (fig:ks-example)}
+\begin{minipage}{\colw}\centering
+\input{ks_example}
+\end{minipage}
+\clearpage
+
+\figtag{uniformity\_ks \quad (fig:uniformity)}
+\begin{minipage}{\colw}\centering
+\input{uniformity_ks}
+\end{minipage}
+\clearpage
+
+\figtag{fcap\_daily\_by\_camera \quad (fig:fcap-daily-by-camera)}
+\begin{minipage}{\colw}\centering
+\input{fcap_daily_by_camera}
+\end{minipage}
+\clearpage
+
+\figtag{fcap\_band\_clustered \quad (fig:fcap-error-bars-calibration)}
+\begin{minipage}{\colw}\centering
+\input{fcap_band_clustered}
+\end{minipage}
+\clearpage
+
+\figtag{presence\_dispersion\_clustering \quad (fig:dispersion)}
+\begin{minipage}{\colw}\centering
+\input{presence_dispersion_clustering}
+\end{minipage}
+\clearpage
+
+\figtag{pi\_variation \quad (fig:pi-variation)}
+\begin{minipage}{\textwidth}\centering
+\input{pi_variation}
+\end{minipage}
+\clearpage
+
+\figtag{ci\_approaches\_bands \quad (fig:ci\_approaches\_bands)}
+\begin{minipage}{\textwidth}\centering
+\input{ci_approaches_bands}
+\end{minipage}
+\clearpage
+
+\figtag{ci\_approaches\_training \quad (fig:ci\_approaches\_training)}
+\begin{minipage}{\textwidth}\centering
+\input{ci_approaches_training}
+\end{minipage}
+\clearpage
+
+\figtag{sp\_v3\_camera\_date \quad (fig:splits\_camera\_date)}
+\begin{minipage}{\textwidth}\centering
+\input{sp_camera_date}
+\end{minipage}
+\clearpage
+
+\figtag{trainset\_counts \quad (fig:trainset-counts)}
+\begin{minipage}{\colw}\centering
+\input{trainset_counts}
+\end{minipage}
+\clearpage
+
+\figtag{testset\_composition \quad (fig:testset-composition)}
+\begin{minipage}{\colw}\centering
+\input{testset_composition}
+\end{minipage}
+\clearpage
+
+\figtag{v3\_ladder\_supervision \quad (fig:ladder-supervision)}
+\begin{minipage}{\textwidth}\centering
+\input{ladder_supervision}
+\end{minipage}
+\clearpage
+
+\figtag{v3\_per\_frame\_sup \quad (fig:per\_frame\_sup)}
+\begin{minipage}{\textwidth}\centering
+\input{per_frame_sup}
+\end{minipage}
+\clearpage
+
+\figtag{v3\_spt\_sup \quad (fig:spt\_sup)}
+\begin{minipage}{\textwidth}\centering
+\input{spt_sup}
+\end{minipage}
+\clearpage
+
+\figtag{v3\_interval\_direction \quad (fig:interval\_direction)}
+\begin{minipage}{\textwidth}\centering
+\input{interval_direction}
+\end{minipage}
+\clearpage
+
+\figtag{v3\_backbone\_ablation \quad (fig:backbone\_ablation)}
+\begin{minipage}{\textwidth}\centering
+\input{backbone_ablation}
+\end{minipage}
+\clearpage
+
+\figtag{v3\_cross\_season\_matrix \quad (fig:cross\_season)}
+\begin{minipage}{\colw}\centering
+\input{cross_season_matrix}
+\end{minipage}
+\clearpage
+
+\figtag{v3\_boxes\_vs\_counter\_by\_test \quad (fig:box\_budget)}
+\begin{minipage}{\textwidth}\centering
+\input{boxes_vs_counter_by_test}
+\end{minipage}
+\clearpage
+
+\figtag{cfc26\_density\_match \quad (fig:cfc26\_density\_match)}
+\begin{minipage}{\textwidth}\centering
+\input{cfc26_density_match}
+\end{minipage}
+\clearpage
+
+\figtag{v3\_label\_budget\_pair \quad (fig:label\_budget)}
+\begin{minipage}{\textwidth}\centering
+\input{label_budget_pair}
+\end{minipage}
+\clearpage
+
+\figtag{v3\_calibration\_budget \quad (fig:calibration\_budget)}
+\begin{minipage}{\textwidth}\centering
+\input{calibration_budget}
+\end{minipage}
+\clearpage
+\end{document}

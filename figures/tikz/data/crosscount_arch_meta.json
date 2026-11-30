@@ -1,0 +1,13 @@
+{
+ "clip": "CH_2021-06-19_030004",
+ "arm": "cve574_count_prior",
+ "seed": 1,
+ "fps_model": 4.0,
+ "duration_min": 9.845833333333333,
+ "pred_up": 6.76920299185349,
+ "pred_dn": 2.6230499377334127,
+ "cve_up": 6,
+ "cve_dn": 3,
+ "rows_written": 132,
+ "rows_total": 2364
+}

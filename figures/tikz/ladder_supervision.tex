@@ -1,0 +1,81 @@
+%% Supplement figure fig:ladder-supervision: nMANE and nMAE of CrossCount re-scored at five time scales, one column
+%% per supervision, one line per training set.
+%% TikZ version of figures/ladder_supervision.pdf (figures/code/fig_ladder_supervision.py).
+%% Numbers: \tikzdatadir/ladder_supervision_<set>.dat, <set> = cve574 / adfg574 / adfg11k, one row per scale
+%% (x = 0..4 clip, day, week, month, season; xd = x with the line's sideways dodge), columns
+%% <metric>_<sup> and <metric>_<sup>_sd (mean and s.d. over three seeds), metric = nmane / nmae,
+%% sup = count / time / xyt / interval. Written by figures/code/tikz_export/export_ladder_supervision.py
+%% from paper/data/ladder_supervision.csv. CVe-574 has no interval arm (nan columns, not plotted).
+%% Deliberate differences from the matplotlib figure:
+%%   * ADFG-574 is the light green of Figure 5 (tzADFG574), not the blue 1F77B4 this one figure used. Markers are
+%%     unchanged (circle / square / triangle). To go back to blue, change the \colorlet below.
+%%   * The y labels say nMANE / nMAE (the old ones said "test nMANE" / "test nMAE"), ticks are on the left column only.
+%%   * The x tick labels are spelled out (week, month, season).
+%%   * Legend in one row. The two ADFG entries say "with inverse-sampled counts" (author, 2026-11-11).
+\begin{tikzpicture}[font=\footnotesize]
+  \colorlet{ladADFG574}{tzADFG574}               % matplotlib figure: 1F77B4
+  \definecolor{ladShade}{HTML}{E9EBEF}           % season column, where nMANE = nMNE (matplotlib: F2F3F5)
+  % ---- geometry
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{33pt}                                  % left margin: y label + tick labels
+  \def\GX{7pt}                                   % gap between columns
+  \def\PH{70pt}                                  % panel height
+  \def\TT{12pt}                                  % title band above the top row
+  \def\TM{17pt}                                  % band between the rows: top row's ticks + bottom row's titles
+  \def\XB{12pt}                                  % x tick labels
+  \def\LEG{15pt}                                 % legend row
+  \pgfmathsetlengthmacro{\AW}{(\W-\ML-1pt-3*\GX)/4}
+  \pgfmathsetlengthmacro{\yBot}{\LEG+\XB}
+  \pgfmathsetlengthmacro{\yTop}{\yBot+\PH+\TM}
+  \pgfmathsetlengthmacro{\H}{\yTop+\PH+\TT}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  % ---- styles
+  \pgfplotsset{
+    lad axis/.style={lads axis, width=\AW, height=\PH, xmin=-0.5, xmax=4.5, xtick={0,1,2,3,4},
+                     xticklabels=\empty, yticklabels=\empty, title style={yshift=-4pt}},
+    lad line/.style={draw=#1, line width=0.8pt, mark size=1.5pt,
+                     mark options={solid, fill=#1, draw=#1, line width=0.3pt},
+                     error bars/.cd, y dir=both, y explicit,
+                     error bar style={#1, line width=0.5pt},
+                     error mark options={#1, rotate=90, mark size=1.5pt, line width=0.5pt}},
+  }
+  % one training set's line in one panel: \ladline{colour}{mark}{set}{metric}{supervision}
+  \def\ladline#1#2#3#4#5{\addplot[mark=#2, lad line=#1]
+        table[x=xd, y=#4_#5, y error=#4_#5_sd]{\tikzdatadir/ladder_supervision_#3.dat};}
+  \def\ladadfg#1#2{\ladline{ladADFG574}{square*}{adfg574}{#1}{#2}\ladline{tzADFG11k}{triangle*}{adfg11k}{#1}{#2}}
+  \def\ladall#1#2{\ladline{tzCVe574}{*}{cve574}{#1}{#2}\ladadfg{#1}{#2}}
+  \def\ladzero{\draw[black, line width=0.4pt] (axis cs:-0.5,0) -- (axis cs:4.5,0);}
+  \def\ladref#1{\draw[tzRef, line width=0.4pt, dash pattern=on 2.4pt off 1.8pt] (axis cs:-0.5,#1) -- (axis cs:4.5,#1);}
+  \def\ladshade{\fill[ladShade] ({axis cs:3.5,0}|-{rel axis cs:0,0}) rectangle ({axis cs:4.5,0}|-{rel axis cs:0,1});}
+  % the two panels of one column: \ladcolumn{column 0..3}{supervision}{top title}{bottom title}{plots macro}
+  \def\ladcolumn#1#2#3#4#5{%
+    \pgfmathsetlengthmacro{\xa}{\ML+#1*(\AW+\GX)}
+    \ifnum#1=0 % y tick labels on the left column only
+      \pgfplotsset{lad top/.style={yticklabels={$-$0.3,$-$0.2,$-$0.1,0.0,0.1}},
+                   lad bottom/.style={yticklabels={0.0,0.1,0.2,0.3,0.4,0.5}}}
+    \else
+      \pgfplotsset{lad top/.style={}, lad bottom/.style={}}
+    \fi
+    \begin{axis}[lad axis, at={(\xa,\yTop)}, ymin=-0.39, ymax=0.13, ytick={-0.3,-0.2,-0.1,0,0.1}, title={#3},
+                 lad top]
+      \ladshade\ladzero\ladref{-0.1}\ladref{0.1}#5{nmane}{#2}
+    \end{axis}
+    \begin{axis}[lad axis, at={(\xa,\yBot)}, ymin=0, ymax=0.56, ytick={0,0.1,0.2,0.3,0.4,0.5}, title={#4},
+                 xticklabels={clip,day,week,month,season},
+                 xticklabel style={text height=5pt, text depth=1.5pt}, lad bottom]
+      #5{nmae}{#2}
+    \end{axis}}
+  \ladcolumn{0}{count}{(a) count}{(e)}{\ladall}
+  \ladcolumn{1}{time}{(b) count+time}{(f)}{\ladall}
+  \ladcolumn{2}{xyt}{(c) count+$xyt$}{(g)}{\ladall}
+  \ladcolumn{3}{interval}{(d) count+interval}{(h)}{\ladadfg}
+  \node[rotate=90, anchor=base] at (7pt,{\yTop+0.5*\PH}) {nMANE};
+  \node[rotate=90, anchor=base] at (7pt,{\yBot+0.5*\PH}) {nMAE};
+  % ---- legend: the three training sets
+  \def\sw#1#2{\tikz[baseline=-0.6ex]{\draw[#1, line width=0.8pt] (0pt,0pt) -- (12pt,0pt);
+      \path plot[mark=#2, mark size=1.5pt, mark options={fill=#1, draw=#1}] coordinates {(6pt,0pt)};}\hspace{2.5pt}}
+  \node[anchor=south, inner sep=2pt, draw=black!30, line width=0.3pt, font=\scriptsize] at ({0.5*\W},0.5pt)
+    {\sw{tzCVe574}{*}CVe-574 --- exact counts, 574 clips\hspace{9pt}%
+     \sw{ladADFG574}{square*}ADFG-574 with inverse-sampled counts, same 574 clips\hspace{9pt}%
+     \sw{tzADFG11k}{triangle*}ADFG-11k with inverse-sampled counts, 10,568 clips};
+\end{tikzpicture}%

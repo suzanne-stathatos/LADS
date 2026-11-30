@@ -1,0 +1,83 @@
+%% Supplement figure fig:backbone_ablation: backbone and fusion ablation of CrossCount, (a) nMANE and (b) nMAE.
+%% TikZ version of figures/backbone_ablation.pdf (figures/code/fig_backbone_ablation.py).
+%% Numbers (figures/code/tikz_export/export_backbone_ablation.py), in \tikzdatadir/:
+%%   backbone_ablation_<variant>.dat   one row per (training set, supervision) cell: row (0 = top), nmane, nmae;
+%%                                        <variant> = cnn / vit1m / vit21m / dino / cnx21m / concat / early
+%%   backbone_ablation_cnn_range.dat   the CNN's min and max over its kept seeds per cell (the grey band)
+%%   backbone_ablation_meta.tex        the row labels and the rules between supervision forms
+%% Differences from the matplotlib figure: the legend is one block of 4 x 2 entries under both panels and also
+%% names the grey band; the + and x markers are plain strokes without the white rim.
+\begin{tikzpicture}[font=\footnotesize]
+  \input{\tikzdatadir/backbone_ablation_meta.tex}
+  % ---- geometry
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{112pt}                                  % left margin: row labels
+  \def\MR{4pt}
+  \def\GS{9pt}                                    % gap between the panels
+  \def\RH{13pt}                                   % one row
+  \def\yA{48pt}                                   % bottom edge of the panels (tick labels, x label, legend below)
+  \pgfmathsetlengthmacro{\PH}{\backboneRowCount*\RH}
+  \pgfmathsetlengthmacro{\PW}{(\W-\ML-\MR-\GS)/2}
+  \pgfmathsetlengthmacro{\H}{\yA+\PH+12pt}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  % ---- colours (fig_backbone_ablation.VARIANTS) and markers
+  \definecolor{bbViT1M}{HTML}{2A78D6}
+  \definecolor{bbViTS}{HTML}{EB6834}
+  \definecolor{bbDINO}{HTML}{1BAF7A}
+  \definecolor{bbCNX}{HTML}{EDA100}
+  \definecolor{bbConcat}{HTML}{E87BA4}
+  \definecolor{bbEarly}{HTML}{008300}
+  \definecolor{bbBand}{gray}{0.75}
+  \tikzset{
+    bb rim/.style={draw=white, line width=0.4pt},
+    bb cnn/.style={only marks, mark=diamond*, mark size=3.1pt, mark options={bb rim, fill=black}},
+    bb vit1m/.style={only marks, mark=*, mark size=2.1pt, mark options={bb rim, fill=bbViT1M}},
+    bb vit21m/.style={only marks, mark=square*, mark size=1.9pt, mark options={bb rim, fill=bbViTS}},
+    bb dino/.style={only marks, mark=triangle*, mark size=2.5pt, mark options={bb rim, fill=bbDINO}},
+    bb cnx21m/.style={only marks, mark=triangle*, mark size=2.5pt, mark options={bb rim, fill=bbCNX, rotate=180}},
+    bb concat/.style={only marks, mark=+, mark size=2.4pt, mark options={draw=bbConcat, line width=1.1pt}},
+    bb early/.style={only marks, mark=x, mark size=2.2pt, mark options={draw=bbEarly, line width=1.1pt}},
+  }
+  \pgfplotsset{
+    bb axis/.style={lads axis, width=\PW, height=\PH, y dir=reverse, ymin=-0.5, ymax=\backboneRowCount-0.5,
+                    ytick={0,...,\backboneRowCount}, enlarge x limits=0.045, clip mode=individual},
+  }
+  % one panel: #1 = column (nmane / nmae). No \foreach inside an axis.
+  \def\backbonerule#1{\draw[black!15, line width=0.4pt] ({rel axis cs:0,0}|-{axis cs:0,#1}) -- ({rel axis cs:1,0}|-{axis cs:0,#1});}
+  \def\bbpanel#1{%
+    \backboneBlockRules
+    \addplot[bbBand, line width=4.5pt, empty line=jump, mark=none] table[x=#1, y=row]{\tikzdatadir/backbone_ablation_cnn_range.dat};
+    \addplot[bb vit1m]  table[x=#1, y=row]{\tikzdatadir/backbone_ablation_vit1m.dat};
+    \addplot[bb vit21m] table[x=#1, y=row]{\tikzdatadir/backbone_ablation_vit21m.dat};
+    \addplot[bb dino]   table[x=#1, y=row]{\tikzdatadir/backbone_ablation_dino.dat};
+    \addplot[bb cnx21m] table[x=#1, y=row]{\tikzdatadir/backbone_ablation_cnx21m.dat};
+    \addplot[bb concat] table[x=#1, y=row]{\tikzdatadir/backbone_ablation_concat.dat};
+    \addplot[bb early]  table[x=#1, y=row]{\tikzdatadir/backbone_ablation_early.dat};
+    \addplot[bb cnn]    table[x=#1, y=row]{\tikzdatadir/backbone_ablation_cnn.dat};}
+  % ---- (a) nMANE
+  \begin{axis}[bb axis, at={(\ML,\yA)}, yticklabels/.expanded={\backboneRowLabels}, xlabel={nMANE},
+               xtick={-0.4,-0.2,0,0.2}, xticklabels={$-$0.4,$-$0.2,0.0,0.2}]
+    \draw[black!70, line width=0.4pt] ({axis cs:0,0}|-{rel axis cs:0,0}) -- ({axis cs:0,0}|-{rel axis cs:0,1});
+    \bbpanel{nmane}
+  \end{axis}
+  % ---- (b) nMAE
+  \begin{axis}[bb axis, at={(\ML+\PW+\GS,\yA)}, yticklabels={}, xlabel={nMAE},
+               xtick={0.2,0.4,0.6,0.8}, xticklabels={0.2,0.4,0.6,0.8}]
+    \bbpanel{nmae}
+  \end{axis}
+  \node[anchor=base] at ({\ML+0.5*\PW},{\yA+\PH+4pt}) {(a) nMANE};
+  \node[anchor=base] at ({\ML+1.5*\PW+\GS},{\yA+\PH+4pt}) {(b) nMAE};
+  % ---- legend: 4 x 2 under both panels
+  \def\bblegend#1#2#3#4{% column, row, mark style, text
+    \path plot[#3] coordinates {({8pt+#1*0.25*(\W-8pt)},{15.5pt-#2*10pt})};
+    \node[anchor=base west, inner sep=0pt, font=\scriptsize] at ({15pt+#1*0.25*(\W-8pt)},{13pt-#2*10pt}) {#4};}
+  \bblegend{0}{0}{bb cnn}{CNN (paper) 0.8M, scratch}
+  \bblegend{0}{1}{bb vit1m}{ViT 1M, scratch}
+  \bblegend{1}{0}{bb vit21m}{ViT-S 22M, scratch}
+  \bblegend{1}{1}{bb dino}{ViT-S 22M, DINOv2 pretrained}
+  \bblegend{2}{0}{bb cnx21m}{ConvNeXt 22M, scratch}
+  \bblegend{2}{1}{bb concat}{CNN, concat fusion}
+  \bblegend{3}{0}{bb early}{CNN, height-stacked fusion}
+  \draw[bbBand, line width=4.5pt] ({3pt+3*0.25*(\W-8pt)},5.5pt) -- ++(10pt,0pt);
+  \node[anchor=base west, inner sep=0pt, font=\scriptsize] at ({15pt+3*0.25*(\W-8pt)},3pt) {CNN, min--max over seeds};
+\end{tikzpicture}%

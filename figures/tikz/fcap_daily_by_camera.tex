@@ -1,0 +1,66 @@
+%% Supp. figure (fig:fcap-daily-by-camera): daily ADFG counts per camera, (a) raw and (b) TailFill with its band.
+%% TikZ version of figures/fcap_daily_by_camera.pdf (panel_ab() of figures/code/fig8_fcap_effect.py).
+%% Numbers (\tikzdatadir/), written by figures/code/tikz_export/export_fcap_daily_by_camera.py, all over the
+%% 22,511 ADFG-annotated clips, one pair of files per camera <cam> = ln / lo / ch / rn / ro:
+%%   fcap_daily_by_camera_<cam>.dat        daily totals (day = days since May 1; nan = no annotated clip that day)
+%%   fcap_daily_by_camera_<cam>_band.dat   the approx. 95 % band of the daily TailFill total, as closed polygons
+%%   fcap_daily_by_camera_meta.tex         season totals and the x range
+%% The y axis is matplotlib's symlog with linthresh 10 (linear below 10, log above): the *_t columns hold the
+%% transformed counts and the ticks 0 / 10 / 100 / 1,000 / 10,000 sit at 0 / 1.1111 / 2.1111 / 3.1111 / 4.1111.
+%% Colours are the camera colours of the matplotlib figure (paper_style.CAMERA_COLORS), not the red / orange / green
+%% of Figure 3: here a line is a camera, and both panels draw ADFG counts.
+%% Deliberate differences from the matplotlib figure: the two panels share one y axis; the camera legend is one
+%% row under the panels with the band swatch (it was a five-row box inside (a) and a band box inside (b)); the y axis
+%% stops just above the highest band edge (it ran to 86,534 to make room for the legend box).
+\begin{tikzpicture}[font=\footnotesize]
+  \input{\tikzdatadir/fcap_daily_by_camera_meta.tex}
+  \definecolor{fdcLN}{HTML}{1F77B4}  \definecolor{fdcLO}{HTML}{AEC7E8}  \definecolor{fdcCH}{HTML}{2CA02C}
+  \definecolor{fdcRN}{HTML}{D62728}  \definecolor{fdcRO}{HTML}{FF9896}
+  % ---- geometry
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{33pt}  \def\MR{2pt}  \def\GS{6pt}
+  \def\HP{68pt}                                   % panel height
+  \def\yP{23pt}                                   % bottom edge of the panels (tick labels and legend row below)
+  \pgfmathsetlengthmacro{\WP}{(\W-\ML-\MR-\GS)/2}
+  \pgfmathsetlengthmacro{\H}{\yP+\HP+11pt}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  \pgfplotsset{
+    cam axis/.style={lads axis, width=\WP, height=\HP,
+      xmin=\fcapcamxmin, xmax=\fcapcamxmax, ymin=0, ymax=4.42,
+      xtick={31,61,92}, xticklabels={Jun 1,Jul 1,Aug 1}, minor xtick={45,75,106},
+      ytick={0,1.1111,2.1111,3.1111,4.1111},
+      unbounded coords=jump},
+  }
+  \tikzset{
+    cam line/.style={#1, line width=0.6pt, line join=round},
+    cam band/.style 2 args={draw=none, fill=#1, fill opacity=#2},
+  }
+  \newcommand{\camline}[3]{\addplot[cam line=#1] table[x=day, y=#3]{\tikzdatadir/fcap_daily_by_camera_#2.dat};}
+  \newcommand{\camband}[3]{\addplot[cam band={#1}{#3}, empty line=jump] table[x=day, y=y_t]{\tikzdatadir/fcap_daily_by_camera_#2_band.dat};}
+  \newcommand{\camtotal}[1]{\node[anchor=south east, inner sep=1.5pt, font=\scriptsize, fill=white, fill opacity=0.85,
+                                  text opacity=1] at (rel axis cs:0.985,0.03) {season total #1};}
+  % ---- (a) raw
+  \begin{axis}[cam axis, at={(\ML,\yP)}, yticklabels={0,10,100,{1,000},{10,000}}]
+    \camline{fdcLN}{ln}{raw_t} \camline{fdcLO}{lo}{raw_t} \camline{fdcCH}{ch}{raw_t}
+    \camline{fdcRN}{rn}{raw_t} \camline{fdcRO}{ro}{raw_t}
+    \camtotal{\fcapcamrawtotal}
+  \end{axis}
+  % ---- (b) TailFill mean with the per-camera approx. 95 % band
+  \begin{axis}[cam axis, at={(\ML+\WP+\GS,\yP)}, yticklabels={}]
+    \camband{fdcLN}{ln}{0.25} \camband{fdcLO}{lo}{0.35} \camband{fdcCH}{ch}{0.25}
+    \camband{fdcRN}{rn}{0.25} \camband{fdcRO}{ro}{0.35}
+    \camline{fdcLN}{ln}{corr_t} \camline{fdcLO}{lo}{corr_t} \camline{fdcCH}{ch}{corr_t}
+    \camline{fdcRN}{rn}{corr_t} \camline{fdcRO}{ro}{corr_t}
+    \camtotal{\fcapcamcorrtotal}
+  \end{axis}
+  \node[anchor=base] at ({\ML+0.5*\WP},{\yP+\HP+3.5pt}) {\textbf{(a)} ADFG raw};
+  \node[anchor=base] at ({\ML+1.5*\WP+\GS},{\yP+\HP+3.5pt}) {\textbf{(b)} ADFG \Correction};
+  \node[rotate=90, anchor=base] at (7pt,{\yP+0.5*\HP}) {fish / day};
+  % ---- legend row: the five cameras, then the band swatch
+  \newcommand{\camkey}[3]{\draw[cam line=#2, line width=1pt] (#1,3.5pt) -- ++(9pt,0pt);
+                          \node[anchor=base west, inner sep=0pt, font=\scriptsize] at ({#1+11pt},1pt) {#3};}
+  \camkey{\ML}{fdcLN}{LN} \camkey{\ML+27pt}{fdcLO}{LO} \camkey{\ML+54pt}{fdcCH}{CH}
+  \camkey{\ML+81pt}{fdcRN}{RN} \camkey{\ML+108pt}{fdcRO}{RO}
+  \fill[black, fill opacity=0.3] ({\ML+138pt},1.3pt) rectangle ++(9pt,4.4pt);
+  \node[anchor=base west, inner sep=0pt, font=\scriptsize] at ({\ML+149pt},1pt) {approx.\ 95\% band};
+\end{tikzpicture}%

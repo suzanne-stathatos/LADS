@@ -1,0 +1,79 @@
+{
+  "n_clips": 259,
+  "y_max": 6789.6,
+  "fcap-band-clustered-by-cve": {
+    "n": 259,
+    "cov95": 90.7,
+    "n95": 235,
+    "width95": 48.0,
+    "above95": 22,
+    "below95": 2,
+    "sum_mean": 21360,
+    "sum_cve": 19053,
+    "mean_over_cve_pct": 12.1,
+    "cov9999": 96.9,
+    "n9999": 251,
+    "width9999": 129.0,
+    "above9999": 7,
+    "below9999": 1,
+    "print_scale": 1.003,
+    "sort_keys": [
+      "cve",
+      "clust_mean"
+    ]
+  },
+  "fcap-band-clustered-by-timeleft_minute_rank": {
+    "0": 0,
+    "1": 19,
+    "2": 38,
+    "3": 58,
+    "4": 71,
+    "5": 92,
+    "6": 112,
+    "7": 129,
+    "8": 154,
+    "9": 198
+  },
+  "fcap-band-clustered-by-timeleft_tau_zero_clips": 6,
+  "fcap-band-clustered-by-timeleft": {
+    "n": 259,
+    "cov95": 90.7,
+    "n95": 235,
+    "width95": 48.0,
+    "above95": 22,
+    "below95": 2,
+    "sum_mean": 21360,
+    "sum_cve": 19053,
+    "mean_over_cve_pct": 12.1,
+    "cov9999": 96.9,
+    "n9999": 251,
+    "width9999": 129.0,
+    "above9999": 7,
+    "below9999": 1,
+    "print_scale": 1.003,
+    "sort_keys": [
+      "tau",
+      "clust_mean"
+    ]
+  },
+  "fcap-band-clustered-vs-timeleft": {
+    "n": 259,
+    "cov95": 90.7,
+    "n95": 235,
+    "width95": 48.0,
+    "above95": 22,
+    "below95": 2,
+    "sum_mean": 21360,
+    "sum_cve": 19053,
+    "mean_over_cve_pct": 12.1,
+    "cov9999": 96.9,
+    "n9999": 251,
+    "width9999": 129.0,
+    "above9999": 7,
+    "below9999": 1,
+    "x_axis": "minutes left after the 5th mark (tau / 60)",
+    "x_max_min": 9.82,
+    "clips_same_second": 58,
+    "print_scale": 1.003
+  }
+}

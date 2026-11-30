@@ -1,0 +1,134 @@
+%% Supplement figure fig:acceptable_variance: CVe vs. ADFG (TailFill on cap-hit clips) per clip and summed per
+%% camera-day, -week, -month, -season.
+%% TikZ version of figures/cve_vs_expert_agreement_panel.pdf (figures/code/fig9_cve_vs_expert_agreement.py).
+%% Numbers (\tikzdatadir/, written by figures/code/tikz_export/export_cve_vs_expert_agreement_panel.py):
+%%   cve_vs_expert_agreement_panel_a_in.dat / _a_out.dat   (a) cap-hit clips with the CVe count inside / outside the band
+%%   cve_vs_expert_agreement_panel_a_bars.dat              (a) the 95 % band of every cap-hit clip (segments)
+%%   cve_vs_expert_agreement_panel_b.dat                   (b) 10-fish bins of CVe - TailFill mean, inside / outside
+%%   cve_vs_expert_agreement_panel_{c,d,e,f}.dat           one row per (period, camera): sums, marker radius r (pt)
+%%   cve_vs_expert_agreement_panel_{c,d,e,f}_bars.dat      their approx. 95 % bands (segments)
+%%   cve_vs_expert_agreement_panel_meta.tex                axis limits, median of (b)
+%% All scatter axes are log-log and square with equal ranges, so y = x is the diagonal. Marker area in (c)-(f) grows
+%% with the number of clips summed (matplotlib: 8 + 0.6 clips pt^2), as before.
+%% Deliberate differences from the matplotlib figure: "ADFG / expert clustered mean / F-cap-corrected" are written
+%% ADFG with TailFill; panel titles are one line; the y label of (c)-(f) is printed on (c) and (d) only; the legend
+%% under the figure is two rows across the full width and says which panels each symbol belongs to.
+\begin{tikzpicture}[font=\footnotesize]
+  \input{\tikzdatadir/cve_vs_expert_agreement_panel_meta.tex}
+  \definecolor{svIn}{HTML}{333333}     % CVe inside the 95 % band
+  \definecolor{svOut}{HTML}{17BECF}    % CVe outside the 95 % band
+  \definecolor{svMed}{HTML}{FF7F0E}    % median of (b)
+  \definecolor{svTol}{HTML}{4D4D4D}    % +-10/20/30 fish shading of (b)
+  \definecolor{svLN}{HTML}{1F77B4}     % cameras (paper_style.CAMERA_COLORS)
+  \definecolor{svLO}{HTML}{AEC7E8}
+  \definecolor{svCH}{HTML}{2CA02C}
+  \definecolor{svRN}{HTML}{D62728}
+  \definecolor{svRO}{HTML}{FF9896}
+  % ---- geometry
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{33pt}                                   % left of a panel: y label + tick labels
+  \def\MR{4pt}
+  \def\S{126pt}                                   % side of the square panels
+  \pgfmathsetlengthmacro{\GS}{(\W-\ML-\MR-3*\S)/2}   % gap between panels of a row
+  \def\yD{45pt}                                   % bottom edge of (d)-(f): x labels and the two legend rows below
+  \pgfmathsetlengthmacro{\yA}{\yD+\S+38pt}        % bottom edge of (a)-(c)
+  \pgfmathsetlengthmacro{\xB}{\ML+\S+\GS}
+  \pgfmathsetlengthmacro{\xC}{\ML+2*\S+2*\GS}
+  \pgfmathsetlengthmacro{\H}{\yA+\S+11pt}
+  \pgfmathsetmacro{\legx}{(0.5*\W-\xB)/\S}        % legend centred under the figure, in units of axis (e)
+  \pgfmathsetmacro{\legy}{-25pt/\S}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  \tikzset{sv cam/.style={mark=*, fill=#1, draw=black, line width=0.25pt},                      % scatter class
+           sv cam legend/.style={mark=*, mark options={fill=#1, draw=black, line width=0.25pt}}}  % its legend sample
+  \pgfplotsset{
+    sv axis/.style={lads axis, width=\S, height=\S},
+    % square log-log axis from #1 to #2 on both x and y, with the diagonal
+    sv loglog/.style 2 args={sv axis, xmin=#1, xmax=#2, ymin=#1, ymax=#2,
+      execute at begin axis={\draw[black, opacity=0.6, line width=0.4pt, dash pattern=on 2pt off 1.5pt]
+                               (axis cs:#1,#1) -- (axis cs:#2,#2);}},
+    sv band/.style={tzBand, line width=#1, empty line=jump, mark=none},
+    sv caps/.style={mark=-, mark size=1.6pt, mark options={line width=0.6pt, solid}},
+    sv in/.style={only marks, mark=*, mark size=1.1pt, svIn, mark options={line width=0pt}},
+    sv out/.style={only marks, mark=diamond*, mark size=1.9pt, mark options={fill=svOut, draw=black, line width=0.25pt}},
+    % camera-coloured markers whose radius is the table column r
+    sv points/.style={scatter, only marks, fill opacity=0.75, draw opacity=1, scatter src=explicit symbolic,
+      scatter/classes={ln={sv cam=svLN}, lo={sv cam=svLO}, ch={sv cam=svCH}, rn={sv cam=svRN}, ro={sv cam=svRO}},
+      visualization depends on={\thisrow{r} \as \svr},
+      scatter/@pre marker code/.append code={\tikzset{mark size=\svr pt}}},
+  }
+  % one aggregate panel: #1 left edge, #2 bottom edge, #3 panel letter (c..f), #4 axis min, #5 axis max, #6 band style
+  \def\aggpanel#1#2#3#4#5#6{%
+    \begin{axis}[xmode=log, ymode=log, sv loglog={#4}{#5}, at={(#1,#2)}, xlabel={CVe, summed}]
+      #6{#3}
+    \end{axis}}
+  \def\densebars#1{% bars behind the markers, thin and faint
+    \addplot[forget plot, sv band=0.4pt, opacity=0.45] table[x=x, y=y]{\tikzdatadir/cve_vs_expert_agreement_panel_#1_bars.dat};
+    \addplot[forget plot, sv points] table[x=cve, y=adfg, meta=cam]{\tikzdatadir/cve_vs_expert_agreement_panel_#1.dat};}
+  \def\sparsebars#1{% bars with caps over the markers, so no bar is hidden
+    \addplot[forget plot, sv points] table[x=cve, y=adfg, meta=cam]{\tikzdatadir/cve_vs_expert_agreement_panel_#1.dat};
+    \addplot[forget plot, sv band=0.6pt, opacity=0.85, sv caps] table[x=x, y=y]{\tikzdatadir/cve_vs_expert_agreement_panel_#1_bars.dat};}
+  \def\paneltitle#1#2#3{\node[anchor=base] at ({#1+0.5*\S},{#2+\S+4pt}) {#3};}
+  \def\ylab#1#2#3{\node[rotate=90, anchor=base] at ({#1-\ML+6.5pt},{#2+0.5*\S}) {#3};}
+  % ---- (a) per clip, cap-hit clips
+  \begin{axis}[xmode=log, ymode=log, sv loglog={\svLoA}{\svHiA}, at={(\ML,\yA)}, xlabel={CVe, per clip}]
+    \addplot[sv band=0.45pt, opacity=0.5] table[x=x, y=y]{\tikzdatadir/cve_vs_expert_agreement_panel_a_bars.dat};
+    \addplot[sv in] table[x=cve, y=adfg]{\tikzdatadir/cve_vs_expert_agreement_panel_a_in.dat};
+    \addplot[sv in] table[x=cve, y=adfg]{\tikzdatadir/cve_vs_expert_agreement_panel_a_out.dat};   % outside the band: same black dots since 2026-11-11
+  \end{axis}
+  \ylab{\ML}{\yA}{ADFG with \Correction, per clip}
+  \paneltitle{\ML}{\yA}{\textbf{(a)} Per clip, cap-hit clips}
+  % ---- (b) per clip, cap-hit clips: difference (clipped to +-200)
+  \begin{axis}[sv axis, at={(\xB,\yA)}, xmin=-200, xmax=200, ymin=0, ymax=\svYmaxB,
+               xtick={-200,-100,0,100,200}, xlabel={CVe $-$ ADFG with \Correction},
+               ybar stacked, bar width=9.2, bar shift=0pt]
+    \fill[svTol, opacity=0.075] (axis cs:-30,0) rectangle (axis cs:30,\svYmaxB);
+    \fill[svTol, opacity=0.075] (axis cs:-20,0) rectangle (axis cs:20,\svYmaxB);
+    \fill[svTol, opacity=0.075] (axis cs:-10,0) rectangle (axis cs:10,\svYmaxB);
+    \addplot[draw=none, fill=svIn] table[x=centre, y=inside]{\tikzdatadir/cve_vs_expert_agreement_panel_b.dat};
+    \addplot[draw=none, fill=svIn] table[x=centre, y=outside]{\tikzdatadir/cve_vs_expert_agreement_panel_b.dat};
+    \draw[svMed, line width=0.9pt] (axis cs:\svMedB,0) -- (axis cs:\svMedB,\svYmaxB);
+  \end{axis}
+  \ylab{\xB}{\yA}{clips}
+  \paneltitle{\xB}{\yA}{\textbf{(b)} Per clip, difference}
+  % ---- (c)-(f) summed per camera and day / ISO week / month / season
+  \aggpanel{\xC}{\yA}{c}{\svLoC}{\svHiC}{\densebars}
+  \ylab{\xC}{\yA}{ADFG with \Correction, summed}
+  \paneltitle{\xC}{\yA}{\textbf{(c)} Per day $\times$ camera}
+  \aggpanel{\ML}{\yD}{d}{\svLoD}{\svHiD}{\sparsebars}
+  \ylab{\ML}{\yD}{ADFG with \Correction, summed}
+  \paneltitle{\ML}{\yD}{\textbf{(d)} Per ISO week $\times$ camera}
+  % (e) carries the legend of the whole figure, centred under the three columns
+  \begin{axis}[xmode=log, ymode=log, sv loglog={\svLoE}{\svHiE}, at={(\xB,\yD)}, xlabel={CVe, summed},
+               legend columns=6,
+               legend style={at={(\legx,\legy)}, anchor=north, draw=none, fill=none,
+                             /tikz/every even column/.append style={column sep=8pt}}]
+    \sparsebars{e}
+    \addlegendimage{short line legend, tzBand, opacity=0.85, line width=0.6pt}
+    \addlegendentry{approx.\ 95\% band (c--f)}
+    \addlegendimage{short line legend, tzBand, opacity=0.6, line width=1pt}
+    \addlegendentry{95\% band (a)}
+    \addlegendimage{dot legend, sv in}
+    \addlegendentry{cap-hit clip (a, b)}
+    \addlegendimage{short line legend, svMed, line width=0.9pt}
+    \addlegendentry{median (b)}
+    \addlegendimage{short line legend, black, opacity=0.6, line width=0.4pt, dash pattern=on 2pt off 1.5pt}
+    \addlegendentry{$y=x$}
+    \addlegendimage{empty legend}
+    \addlegendentry{}
+    \addlegendimage{empty legend}
+    \addlegendentry{Camera (c--f):}
+    \addlegendimage{dot legend, only marks, sv cam legend=svLN, mark size=1.8pt}
+    \addlegendentry{LeftNear}
+    \addlegendimage{dot legend, only marks, sv cam legend=svLO, mark size=1.8pt}
+    \addlegendentry{LeftFar}
+    \addlegendimage{dot legend, only marks, sv cam legend=svCH, mark size=1.8pt}
+    \addlegendentry{Channel}
+    \addlegendimage{dot legend, only marks, sv cam legend=svRN, mark size=1.8pt}
+    \addlegendentry{RightNear}
+    \addlegendimage{dot legend, only marks, sv cam legend=svRO, mark size=1.8pt}
+    \addlegendentry{RightFar}
+  \end{axis}
+  \paneltitle{\xB}{\yD}{\textbf{(e)} Per month $\times$ camera}
+  \aggpanel{\xC}{\yD}{f}{\svLoF}{\svHiF}{\sparsebars}
+  \paneltitle{\xC}{\yD}{\textbf{(f)} Per season $\times$ camera}
+\end{tikzpicture}%

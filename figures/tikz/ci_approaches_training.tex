@@ -1,0 +1,83 @@
+%% Supplement figure fig:ci_approaches_training: test nMNE (upstream, top row) and nMAE (bottom row, added
+%% 2026-11-12) of ADFG-11k counters per F-cap label.
+%% TikZ version of figures/ci-approaches-training.pdf (figures/code/fig_ci_approaches.py, draw_training).
+%% Data (\tikzdatadir/, written by figures/code/tikz_export/export_ci_approaches_training.py from
+%% paper/data/fig_ci_approaches.json):
+%%   ci_approaches_training_bars.dat    one row per F-cap label (slot 0-4): mean nMNE (all, fcap, other) and nMAE (mae_*) on all / F-capped / other clips
+%%   ci_approaches_training_seeds.dat   one row per kept seed, with the jittered x of its dot in each group
+%%   ci_approaches_training_meta.tex    y limits, clip counts of the two groups
+%% Deliberate differences: the bars have one width in both panels, so (b) is twice as wide as (a) (matplotlib:
+%% 1 : 1.12 with narrower bars in (b)); the legend is two rows in bar order; the last legend entry reads
+%% "clustered (main paper interval)" (author's wording, was "clustered (Thomas)"); about 157 pt tall (was 237 pt).
+\begin{tikzpicture}[font=\footnotesize]
+  \input{\tikzdatadir/ci_approaches_training_meta.tex}
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{34pt}\def\MR{3pt}\def\MB{13pt}\def\HA{108pt}\def\GAP{8pt}
+  \def\HB{84pt}\def\VG{7pt}                       % nMAE row height, gap between the rows
+  \pgfmathsetlengthmacro{\YA}{\MB+\HB+\VG}        % bottom of the nMNE row
+  \def\XA{5.5}\def\XB{11.3}                       % x extent of the two panels, in bar slots
+  \pgfmathsetlengthmacro{\WA}{(\W-\ML-\MR-\GAP)*\XA/(\XA+\XB)}
+  \pgfmathsetlengthmacro{\WB}{(\W-\ML-\MR-\GAP)*\XB/(\XA+\XB)}
+  \pgfmathsetlengthmacro{\H}{\YA+\HA+36pt}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  \definecolor{citNone}{HTML}{7F7F7F}
+  \definecolor{citBern}{HTML}{FF7F0E}
+  \definecolor{citConf}{HTML}{17BECF}
+  \colorlet{citClus}{tzBand}
+  \pgfplotsset{
+    cit axis/.style={lads axis, height=\HA, ymin=\citYmin, ymax=\citYmax,
+      ytick={-0.5,-0.4,...,0.21}, yticklabel style={/pgf/number format/.cd, fixed, fixed zerofill, precision=1},
+      xtick style={draw=none}, xticklabel style={font=\footnotesize}},
+    % a bar is the matplotlib colour blended 35 % to white, with the colour as its edge
+    cit bar/.style={ybar, bar width=0.7, bar shift=0pt, draw=#1, fill=#1!65!white, line width=0.5pt},
+    cit dot/.style={only marks, mark=*, mark size=1.1pt, black, mark options={line width=0pt}},
+  }
+  \tikzset{cit hatch/.style={postaction={pattern=north east lines, pattern color=#1}}}
+  % the five bars of one group: #1 column (all / fcap / other), #2 x offset of the group
+  \newcommand{\citOne}[4]{% #1 column, #2 offset, #3 slot, #4 style
+    \addplot[#4] table[x expr=\thisrow{slot}+#2, y=#1,
+      restrict expr to domain={\thisrow{slot}}{#3:#3}]{\tikzdatadir/ci_approaches_training_bars.dat};}
+  \newcommand{\citGroup}[3]{% #1 y column, #2 x offset of the group, #3 clip group of the dots' x (all / fcap / other)
+    \citOne{#1}{#2}{0}{cit bar=citNone}
+    \citOne{#1}{#2}{1}{cit bar=citClus, cit hatch=citClus}
+    \citOne{#1}{#2}{2}{cit bar=citBern}
+    \citOne{#1}{#2}{3}{cit bar=citConf}
+    \citOne{#1}{#2}{4}{cit bar=citClus}
+    \draw[black, line width=0.5pt] (axis cs:#2-0.75,0) -- (axis cs:#2+4.75,0);
+    \addplot[cit dot] table[x expr=\thisrow{x_#3}+#2, y=#1]{\tikzdatadir/ci_approaches_training_seeds.dat};}
+  % ---- top row, nMNE: (a) whole test set
+  \begin{axis}[cit axis, at={(\ML,\YA)}, width=\WA, xmin=-0.75, xmax=4.75, xtick=\empty]
+    \citGroup{all}{0}{all}
+  \end{axis}
+  % ---- (b) split by test clip
+  \begin{axis}[cit axis, at={(\ML+\WA+\GAP,\YA)}, width=\WB, xmin=-0.75, xmax=10.55, yticklabels={}, xtick=\empty]
+    \citGroup{fcap}{0}{fcap}
+    \citGroup{other}{5.8}{other}
+  \end{axis}
+  \draw[black, line width=0.5pt] (\ML,{\YA+\HA*(0-\citYmin)/(\citYmax-\citYmin)}) -- ++(\WA,0)
+                                 ++(\GAP,0) -- ++(\WB,0);
+  % ---- bottom row, nMAE of the same counters on the same clip groups
+  \pgfplotsset{cit mae axis/.style={cit axis, height=\HB, ymin=0, ymax=\citMaeYmax, ytick={0,0.2,...,1.01}}}
+  \begin{axis}[cit mae axis, at={(\ML,\MB)}, width=\WA, xmin=-0.75, xmax=4.75,
+               xtick={2}, xticklabels={all 597 test clips}]
+    \citGroup{mae_all}{0}{all}
+  \end{axis}
+  \begin{axis}[cit mae axis, at={(\ML+\WA+\GAP,\MB)}, width=\WB, xmin=-0.75, xmax=10.55, yticklabels={},
+               xtick={2,7.8}, xticklabels={\citNfcap\ $F$-capped test clips, \citNother\ other test clips}]
+    \citGroup{mae_fcap}{0}{fcap}
+    \citGroup{mae_other}{5.8}{other}
+  \end{axis}
+  \node[rotate=90, anchor=base] at (7pt,{\YA+0.5*\HA}) {test nMNE (upstream)};
+  \node[rotate=90, anchor=base] at (7pt,{\MB+0.5*\HB}) {test nMAE};
+  \node[anchor=base] at ({\ML+0.5*\WA},{\YA+\HA+3.5pt}) {(a) ADFG-11k counters, whole test set};
+  \node[anchor=base] at ({\ML+\WA+\GAP+0.5*\WB},{\YA+\HA+3.5pt}) {(b) the same counters, split by test clip};
+  % ---- legend, in bar order
+  \newcommand{\citSw}[2][]{\tikz[baseline=-0.6ex]{\path[draw=#2, fill=#2!65!white, line width=0.5pt, #1]
+                              (0pt,-2.6pt) rectangle (11pt,2.6pt);}}
+  \node[anchor=north, inner sep=2pt, draw=black!30, line width=0.3pt, font=\scriptsize, align=left]
+    at ({0.5*\W},{\H-0.3pt}) {%
+    \begin{tabular}{@{}l@{\hspace{9pt}}l@{\hspace{9pt}}l@{}}
+      \citSw{citNone}~no interval ($T/t_F$ count) & \citSw{citBern}~Bernoulli, MLE prior & \citSw{citClus}~clustered (main paper interval)\\
+      \citSw[cit hatch=citClus]{citClus}~no interval (clustered mean) & \citSw{citConf}~conformal &
+    \end{tabular}};
+\end{tikzpicture}%

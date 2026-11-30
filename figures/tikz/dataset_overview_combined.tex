@@ -1,0 +1,133 @@
+%% Supplement fig:data_overview: (a) clips per camera, (b) clips with counts, (c) fish per clip, raw vs. TailFill,
+%% (d) storage per camera, (e) frame rate. Drawn for a figure* (\linewidth = \textwidth).
+%% TikZ version of figures/dataset_overview_combined.pdf (figures/code/fig2_dataset_overview.py, build_combined()).
+%% Numbers, written by figures/code/tikz_export/export_dataset_overview_combined.py:
+%%   dataset_overview_combined_cameras.dat        (a), (d): clips and estimated TB per camera
+%%   dataset_overview_combined_counts.dat         (b): all clips / clips with an ADFG count (nhit = F-cap hit) / CVe
+%%   dataset_overview_combined_hist_raw.dat       (c): the raw histogram as one outline (below the axis between bars)
+%%   dataset_overview_combined_hist_tailfill.dat  (c): the TailFill histogram as one step outline
+%%   dataset_overview_combined_fps.dat            (e): share per camera and nearest-fps bin, with its grey
+%% (c) is in log10 units on both axes (x = log10 fish per clip, y = log10 clips) because the zero-fish clips sit
+%% on the same axis at 10^-0.5 with the tick label "0". The decade ticks are placed by hand below.
+%% Deliberate differences from the matplotlib figure: the labels say ADFG / CVe / TailFill (the old panels said
+%% ADFG and "raw expert"); the bar labels of (b) are centred on their bars; the y axis of (c) ends at 40k instead
+%% of 150k and that of (b) at 43k instead of 42k; the panels are shorter.
+\begin{tikzpicture}[font=\footnotesize]
+  \definecolor{ovLN}{HTML}{1F77B4}     % cameras, the project palette (paper_style.CAMERA_COLORS)
+  \definecolor{ovLO}{HTML}{AEC7E8}
+  \definecolor{ovCH}{HTML}{2CA02C}
+  \definecolor{ovRN}{HTML}{D62728}
+  \definecolor{ovRO}{HTML}{FF9896}
+  \definecolor{ovAll}{HTML}{7F7F7F}    % all clips
+  \definecolor{ovRaw}{HTML}{6A3D9A}    % ADFG raw count
+  \definecolor{ovFcap}{HTML}{FF7F0E}   % F-cap hit / TailFill
+  \definecolor{ovCVe}{HTML}{8C564B}    % CVe
+  % ---- geometry
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{31pt}                                   % left of each axis: y label + tick labels
+  \def\PH{86pt}                                   % axis height, both rows
+  \def\TT{12pt}                                   % title band
+  \def\XB{12pt}                                   % x tick labels
+  \def\XL{10pt}                                   % x label of (c)
+  \pgfmathsetlengthmacro{\slot}{\W/3}
+  \pgfmathsetlengthmacro{\AW}{\slot-\ML-7pt}      % axis width
+  \pgfmathsetlengthmacro{\yB}{\XB}                               % bottom row
+  \pgfmathsetlengthmacro{\yT}{\XB+\PH+\TT+5pt+\XB+\XL}           % top row
+  \pgfmathsetlengthmacro{\H}{\yT+\PH+\TT}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);  % the figure is exactly \linewidth wide
+  \pgfplotsset{
+    ov axis/.style={lads axis, width=\AW, height=\PH, scaled ticks=false,
+                   title style={at={(0.5,1)}, anchor=south, inner sep=2.5pt, yshift=-5.5pt}},
+    ov cams/.style={ov axis, xmin=-0.6, xmax=4.4, ymin=0, xtick={0,1,2,3,4}, xticklabels={LN,LO,CH,RN,RO},
+                    xtick style={draw=none}},
+    ov bar/.style={ybar, bar width=#1, bar shift=0pt, draw=none},
+  }
+  % one bar per camera in its colour, with its value on top (#1 = column, #2 = number format)
+  \def\ovcambar#1#2#3#4{\addplot[ov bar=0.7, fill=#3, restrict x to domain=#4, nodes near coords={\pgfmathprintnumber[assume math mode, #2]{\pgfplotspointmeta}},
+        nodes near coords style={font=\scriptsize, text=black, inner sep=1.5pt, anchor=south}]
+        table[x=i, y=#1]{\tikzdatadir/dataset_overview_combined_cameras.dat};}
+  \def\ovcambars#1#2{\ovcambar{#1}{#2}{ovLN}{-0.5:0.5}\ovcambar{#1}{#2}{ovLO}{0.5:1.5}\ovcambar{#1}{#2}{ovCH}{1.5:2.5}%
+        \ovcambar{#1}{#2}{ovRN}{2.5:3.5}\ovcambar{#1}{#2}{ovRO}{3.5:4.5}}
+  % ---- (a) clips per camera
+  \begin{axis}[ov cams, at={(\ML,\yT)}, ymax=8300, ytick={0,2000,4000,6000,8000}, yticklabels={0,2k,4k,6k,8k},
+               ylabel={\# clips}, title={(a) Clips per camera}]
+    \ovcambars{clips}{fixed, precision=0}
+  \end{axis}
+  % ---- (b) clips with counts
+  \begin{axis}[ov axis, at={(\slot+\ML,\yT)}, xmin=-0.75, xmax=2.75, ymin=0, ymax=43000,
+               xtick={0,1,2}, xticklabels={all clips, ADFG, CVe}, xtick style={draw=none},
+               ytick={0,10000,20000,30000,40000}, yticklabels={0,10k,20k,30k,40k},
+               ylabel={\# clips}, title={(b) Clips with counts},
+               legend columns=2, legend style={at={(0.5,0.985)}, anchor=north, /tikz/every even column/.append style={column sep=4pt}},
+               visualization depends on={value \thisrow{pct}\as\ovpct},
+               nodes near coords style={font=\scriptsize, text=black, inner sep=1.5pt, anchor=south, align=center}]
+    \def\ovcount#1#2#3{\addplot[ov bar=0.72, fill=#1, restrict x to domain=#2, short area legend, #3]
+        table[x=i, y=n]{\tikzdatadir/dataset_overview_combined_counts.dat};}
+    \ovcount{ovAll}{-0.5:0.5}{nodes near coords={\pgfmathprintnumber[assume math mode, fixed, precision=0]{\pgfplotspointmeta}\\\ovpct\%}}
+    \addlegendentry{all clips}
+    \ovcount{ovRaw}{0.5:1.5}{nodes near coords={\pgfmathprintnumber[assume math mode, fixed, precision=0]{\pgfplotspointmeta}\\\ovpct\%}}
+    \addlegendentry{ADFG count}
+    \addplot[ov bar=0.72, fill=ovFcap, restrict x to domain=0.5:1.5, short area legend]
+        table[x=i, y=nhit]{\tikzdatadir/dataset_overview_combined_counts.dat};
+    \addlegendentry{$F$-cap hit}
+    \ovcount{ovCVe}{1.5:2.5}{nodes near coords={\pgfmathprintnumber[assume math mode, fixed, precision=0]{\pgfplotspointmeta}\\\ovpct\%}}
+    \addlegendentry{CVe clicks}
+  \end{axis}
+  % ---- (c) fish per clip, log-log in log10 units, the zero-fish clips at -0.5
+  \begin{axis}[ov axis, at={(2*\slot+\ML,\yT)}, xmin=-0.7, xmax=3.65, ymin=-0.155, ymax=4.6,
+               xtick={-0.5,0,1,2,3}, xticklabels={0,1,10,100,1k},
+               minor xtick={0.301,0.477,0.602,0.699,0.778,0.845,0.903,0.954,
+                            1.301,1.477,1.602,1.699,1.778,1.845,1.903,1.954,
+                            2.301,2.477,2.602,2.699,2.778,2.845,2.903,2.954, 3.301,3.477,3.602},
+               ytick={0,1,2,3,4}, yticklabels={1,10,100,1k,10k},
+               minor ytick={0.301,0.477,0.602,0.699,0.778,0.845,0.903,0.954,
+                            1.301,1.477,1.602,1.699,1.778,1.845,1.903,1.954,
+                            2.301,2.477,2.602,2.699,2.778,2.845,2.903,2.954,
+                            3.301,3.477,3.602,3.699,3.778,3.845,3.903,3.954, 4.301,4.477},
+               xlabel={fish per clip (up + down)}, ylabel={\# clips}, title={(c) Fish per clip (log--log)},
+               legend pos=north east]
+    \addplot[draw=white, line width=0.25pt, fill=ovRaw, fill opacity=0.75, short area legend]
+        table[x=x, y=y]{\tikzdatadir/dataset_overview_combined_hist_raw.dat};
+    \addlegendentry{ADFG raw}
+    \addplot[draw=ovFcap, line width=0.9pt, line join=miter, short line legend]
+        table[x=x, y=y]{\tikzdatadir/dataset_overview_combined_hist_tailfill.dat};
+    \addlegendentry{ADFG \Correction}
+  \end{axis}
+  % ---- (d) storage per camera
+  \begin{axis}[ov cams, at={(0.5*\slot+\ML,\yB)}, ymax=2.9, ytick={0,1,2}, ylabel={TB},
+               title={(d) Storage per camera}]
+    \ovcambars{tb}{fixed, fixed zerofill, precision=2}
+  \end{axis}
+  % ---- (e) frame rate: share of each camera's clips per nearest-fps bin, grey cells with the whole percent
+  \pgfplotstableread{\tikzdatadir/dataset_overview_combined_fps.dat}\ovfps
+  \pgfplotstablegetrowsof{\ovfps}\pgfmathtruncatemacro{\ovn}{\pgfplotsretval-1}
+  \pgfmathsetlengthmacro{\ex}{1.5*\slot+\ML}
+  \pgfmathsetlengthmacro{\cw}{\AW/5}
+  \pgfmathsetlengthmacro{\ch}{\PH/4}
+  \foreach \r in {0,...,\ovn} {
+    \pgfplotstablegetelem{\r}{i}\of\ovfps     \let\i\pgfplotsretval
+    \pgfplotstablegetelem{\r}{j}\of\ovfps     \let\j\pgfplotsretval
+    \pgfplotstablegetelem{\r}{fps}\of\ovfps   \let\fps\pgfplotsretval
+    \pgfplotstablegetelem{\r}{shown}\of\ovfps \let\shown\pgfplotsretval
+    \pgfplotstablegetelem{\r}{share}\of\ovfps \let\share\pgfplotsretval
+    \pgfplotstablegetelem{\r}{r}\of\ovfps     \let\ovr\pgfplotsretval
+    \pgfplotstablegetelem{\r}{g}\of\ovfps     \let\ovg\pgfplotsretval
+    \pgfplotstablegetelem{\r}{b}\of\ovfps     \let\ovb\pgfplotsretval
+    \pgfplotstablegetelem{\r}{white}\of\ovfps \let\wh\pgfplotsretval
+    \definecolor{ovcell}{rgb}{\ovr,\ovg,\ovb}
+    \fill[ovcell] ({\ex+\j*\cw},{\yB+\i*\ch}) rectangle ++(\cw,\ch);
+    \pgfmathparse{\share>0 ? 1 : 0}
+    \ifnum\pgfmathresult=1
+      \pgfmathparse{\wh==1 ? "white" : "black"}\edef\ink{\pgfmathresult}
+      \node[font=\scriptsize, text=\ink, inner sep=0pt] at ({\ex+(\j+0.5)*\cw},{\yB+(\i+0.5)*\ch}) {\shown};
+    \fi
+    \ifnum\j=0
+      \node[font=\scriptsize, anchor=east, inner sep=0pt] at ({\ex-4.5pt},{\yB+(\i+0.5)*\ch}) {\fps};
+      \draw[line width=0.4pt] ({\ex},{\yB+(\i+0.5)*\ch}) -- ++(-2pt,0pt);
+    \fi
+  }
+  \begin{axis}[ov cams, at={(\ex,\yB)}, ymin=0, ymax=1, ytick=\empty, xmin=-0.5, xmax=4.5,
+               xtick style={draw=black}, title={(e) Frame rate (\% of clips)}]
+  \end{axis}
+  \node[rotate=90, anchor=base] at ({\ex-19pt},{\yB+0.5*\PH}) {fps};
+\end{tikzpicture}%

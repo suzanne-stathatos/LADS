@@ -1,0 +1,80 @@
+%% Supplement figure fig:cfc26_density_match: true vs. predicted fish per minute per true-density bin,
+%% (a) on the 2021 LADS test and (b) on the 2018 CFC26 Kenai test.
+%% TikZ version of figures/cfc26_density_match.pdf (figures/code/fig_cfc26_density_match.py).
+%% Numbers (figures/code/tikz_export/export_cfc26_density_match.py), in \tikzdatadir/:
+%%   cfc26_density_match_<test>_<arm>.dat   one row per bin with at least five clips: x (true fish per minute, with
+%%       the arm's small x offset), pred_rate (mean over seeds), em / ep (-+ 1 s.d.), r_pt (dot radius, area ~ clips)
+%%   <test> = lads / cfc26; <arm> = uniform / mass / density, and cfc26 (the counter trained on 2018, in both panels since 2026-11-14)
+%% Differences from the matplotlib figure: the two panels share the y axis (same limits as before), and the legend
+%% is one column to the right of the panels instead of a block underneath.
+\begin{tikzpicture}[font=\footnotesize]
+  % ---- geometry
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{32pt}                                   % left margin: y label + tick labels
+  \def\GS{10pt}                                   % gap between the panels
+  \def\LW{112pt}                                  % legend column on the right
+  \def\yA{24pt}                                   % bottom edge of the panels
+  \pgfmathsetlengthmacro{\PS}{(\W-\ML-\GS-\LW)/2} % the panels are square (equal log axes)
+  \pgfmathsetlengthmacro{\H}{\yA+\PS+12pt}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  % ---- colours (fig_cfc26_density_match.ARMS / REF_COL)
+  \definecolor{dmUniform}{HTML}{9467BD}
+  \definecolor{dmMass}{HTML}{FF7F0E}
+  \definecolor{dmDensity}{HTML}{17BECF}
+  \definecolor{dmRef}{HTML}{222222}   % near-black since 2026-11-14 (was grey 7F7F7F, hard to see)
+  \pgfplotsset{
+    dm axis/.style={lads axis, width=\PS, height=\PS,
+                    xmin=0.05, xmax=60, ymin=0.05, ymax=60,
+                    xtick={0.1,1,10}, xticklabels={0.1,1,10}, ytick={0.1,1,10},
+                    xlabel={true fish per minute}},
+    % dots with a per-row radius (column r_pt), black rim
+    dm dot/.style={only marks, mark=*, scatter, scatter src=explicit, point meta=\thisrow{r_pt},
+                   scatter/use mapped color={draw=black, fill=#1}, fill opacity=0.85, draw opacity=1,
+                   mark options={line width=0.3pt},
+                   visualization depends on={\thisrow{r_pt} \as \dmradius},
+                   scatter/@pre marker code/.append style={/tikz/mark size=\dmradius}},
+    dm whisker/.style={draw=none, mark=none,
+                   error bars/.cd, y dir=both, y explicit,
+                   error bar style={#1, line width=0.6pt},
+                   error mark options={#1, rotate=90, mark size=1.8pt, line width=0.6pt}},
+  }
+  \def\dmarm#1#2#3{% test, arm, colour
+    \addplot[dm whisker=#3] table[x=x, y=pred_rate, y error plus=ep, y error minus=em]{\tikzdatadir/cfc26_density_match_#1_#2.dat};
+    \addplot[dm dot=#3] table[x=x, y=pred_rate, meta=r_pt]{\tikzdatadir/cfc26_density_match_#1_#2.dat};}
+  \def\dmedge#1{\draw[black!18, line width=0.4pt, dash pattern=on 0.5pt off 1.2pt] (axis cs:#1,0.05) -- (axis cs:#1,60);}
+  \def\dmframe{%
+    \dmedge{0.5}\dmedge{2}\dmedge{5}\dmedge{10}\dmedge{20}
+    \draw[black, line width=0.5pt, dash pattern=on 2.4pt off 1.6pt] (axis cs:0.05,0.05) -- (axis cs:60,60);}
+  % ---- (a) 2021 test
+  \begin{loglogaxis}[dm axis, at={(\ML,\yA)}, yticklabels={0.1,1,10}]
+    \dmframe
+    \dmarm{lads}{uniform}{dmUniform}\dmarm{lads}{mass}{dmMass}\dmarm{lads}{density}{dmDensity}\dmarm{lads}{cfc26}{dmRef}
+  \end{loglogaxis}
+  % ---- (b) 2018 test
+  \begin{loglogaxis}[dm axis, at={(\ML+\PS+\GS,\yA)}, yticklabels={}]
+    \dmframe
+    \dmarm{cfc26}{uniform}{dmUniform}\dmarm{cfc26}{mass}{dmMass}\dmarm{cfc26}{density}{dmDensity}\dmarm{cfc26}{cfc26}{dmRef}
+  \end{loglogaxis}
+  \node[anchor=base] at ({\ML+0.5*\PS},{\yA+\PS+4pt}) {(a) 2021 test: \Dataset, 597 clips};
+  \node[anchor=base] at ({\ML+1.5*\PS+\GS},{\yA+\PS+4pt}) {(b) 2018 test: CFC26 Kenai, 247 clips};
+  \node[rotate=90, anchor=base] at (7pt,{\yA+0.5*\PS}) {predicted fish per minute};
+  % ---- legend, one column right of the panels. Dot radius = 0.405 * sqrt(5 + 0.32 * clips) pt, as in the exporter.
+  \pgfmathsetlengthmacro{\LX}{\ML+2*\PS+\GS+12pt}
+  \pgfmathsetlengthmacro{\LY}{\yA+\PS-8pt}
+  \def\dmkey#1#2#3{% row, colour, text
+    \path[draw=black, fill=#2, fill opacity=0.85, line width=0.3pt] (\LX,{\LY-#1*11pt}) circle[radius=2.4pt];
+    \node[anchor=base west, inner sep=0pt, font=\scriptsize] at ({\LX+8pt},{\LY-#1*11pt-2.4pt}) {#3};}
+  \dmkey{0}{dmUniform}{uniform sampling}
+  \dmkey{1}{dmMass}{mass-weighted sampling}
+  \dmkey{2}{dmDensity}{density-matched sampling}
+  \dmkey{3}{dmRef}{CFC26 counter (trained 2018)}
+  \draw[black, line width=0.5pt, dash pattern=on 2.4pt off 1.6pt] ({\LX-5pt},{\LY-4.6*11pt}) -- ++(10pt,0pt);
+  \node[anchor=base west, inner sep=0pt, font=\scriptsize] at ({\LX+8pt},{\LY-4.6*11pt-2.4pt}) {predicted $=$ true};
+  \def\dmsize#1#2#3{% row, clips, text
+    \pgfmathsetlengthmacro{\dmr}{0.405*sqrt(5+0.32*#2)*1pt}
+    \path[draw=black, line width=0.3pt] (\LX,{\LY-#1*11pt}) circle[radius=\dmr];
+    \node[anchor=base west, inner sep=0pt, font=\scriptsize] at ({\LX+8pt},{\LY-#1*11pt-2.4pt}) {#3};}
+  \dmsize{6.2}{5}{5 clips in bin}
+  \dmsize{7.2}{50}{50 clips}
+  \dmsize{8.4}{400}{400 clips}
+\end{tikzpicture}%

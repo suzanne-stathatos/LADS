@@ -1,0 +1,73 @@
+%% Supplement figure fig:interval_direction: where interval supervision (count+interval) changes the count. Predicted minus true fish per true-count bin
+%% of the test set, upstream (top row) and downstream (bottom row), one column per training set.
+%% TikZ version of figures/interval_direction.pdf (figures/code/fig_interval_direction.py).
+%% Numbers: \tikzdatadir/interval_direction_<set>.dat, one row per bin (x = 0..4), columns count_up, interval_up, count_dn,
+%% interval_dn = predicted - true fish summed over the bin's clips (clip-wise mean over three seeds). Written by
+%% figures/code/tikz_export/export_interval_direction.py from the CSV the matplotlib script wrote.
+%% The x tick labels (bin, number of test clips in it) are typed below. They are the frozen v3 test split
+%% (224 / 200 / 113 / 46 / 14 of 597 clips) and are also in interval_direction_meta.json.
+%% Colours are the matplotlib figure's: count loss orange (FF7F0E), count+interval purple (9467BD).
+%% Deliberate differences from the matplotlib figure:
+%%   * The legend sits inside panel (a), in its empty lower left, instead of in a row under the figure.
+%%   * The legend names the second counter "count+interval", the paper's name for it.
+%%   * The x label is one line ("true fish per clip, with the number of test clips below").
+%%   * Light horizontal grid lines at the y ticks.
+\begin{tikzpicture}[font=\footnotesize]
+  \definecolor{binCount}{HTML}{FF7F0E}
+  \definecolor{binAlt}{HTML}{9467BD}
+  % ---- geometry
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{41pt}                                  % left margin: two-line y label + tick labels
+  \def\GX{8pt}                                   % gap between columns
+  \def\PHU{84pt}                                 % upstream panel height
+  \def\PHD{52pt}                                 % downstream panel height (0.62 of the upstream one, as before)
+  \def\TT{12pt}                                  % title band above the top row
+  \def\TM{17pt}                                  % band between the rows: top row's ticks + bottom row's titles
+  \def\XB{30pt}                                  % two-line x tick labels + x label
+  \pgfmathsetlengthmacro{\AW}{(\W-\ML-1pt-1*\GX)/2}
+  \pgfmathsetlengthmacro{\BW}{0.324*\AW/5}       % bar width: 0.324 of a bin, the bars sit at x -+ 0.18
+  \pgfmathsetlengthmacro{\yBot}{\XB}
+  \pgfmathsetlengthmacro{\yTop}{\yBot+\PHD+\TM}
+  \pgfmathsetlengthmacro{\H}{\yTop+\PHU+\TT}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  % ---- styles
+  \pgfplotsset{
+    bin axis/.style={lads axis, width=\AW, xmin=-0.5, xmax=4.5, xtick={0,1,2,3,4}, xticklabels=\empty,
+                     yticklabels=\empty, title style={yshift=-4pt}, ymajorgrids,
+                     major grid style={line width=0.3pt, black!12}, axis on top=false},
+    bin bar/.style={ybar, bar width=\BW, bar shift=0pt, draw=none, fill=#1},
+  }
+  % the two counters' bars of one panel: \binbars{set}{up or dn}
+  \def\binbars#1#2{%
+    \addplot[bin bar=binCount] table[x expr=\thisrow{x}-0.18, y=count_#2]{\tikzdatadir/interval_direction_#1.dat};
+    \addplot[bin bar=binAlt]   table[x expr=\thisrow{x}+0.18, y=interval_#2]{\tikzdatadir/interval_direction_#1.dat};
+    \draw[black, line width=0.4pt] (axis cs:-0.5,0) -- (axis cs:4.5,0);}
+  % the two panels of one column: \binpanel{column}{set}{top title}{bottom title}
+  \def\binpanel#1#2#3#4{%
+    \pgfmathsetlengthmacro{\xa}{\ML+#1*(\AW+\GX)}
+    \ifnum#1=0 % y tick labels on the left column only
+      \pgfplotsset{bin top/.style={yticklabels={$-$1000,$-$750,$-$500,$-$250,0,250}},
+                   bin bottom/.style={yticklabels={0,100,200}}}
+    \else
+      \pgfplotsset{bin top/.style={}, bin bottom/.style={}}
+    \fi
+    \begin{axis}[bin axis, at={(\xa,\yTop)}, height=\PHU, ymin=-1230, ymax=450, ytick={-1000,-750,-500,-250,0,250}, title={#3}, bin top]
+      \binbars{#2}{up}
+    \end{axis}
+    \begin{axis}[bin axis, at={(\xa,\yBot)}, height=\PHD, ymin=-90, ymax=235, ytick={0,100,200}, title={#4},
+                 xticklabels={{0\\[-1.5pt]224},{1--5\\[-1.5pt]200},{6--25\\[-1.5pt]113},{26--100\\[-1.5pt]46},{100+\\[-1.5pt]14}},
+                 xticklabel style={align=center, font=\scriptsize},
+                 bin bottom]
+      \binbars{#2}{dn}
+    \end{axis}}
+  \binpanel{0}{adfg574}{(a) ADFG-574, upstream}{(c) ADFG-574, downstream}
+  \binpanel{1}{adfg11k}{(b) ADFG-11k, upstream}{(d) ADFG-11k, downstream}
+  \node[rotate=90, anchor=base, align=center] at (15pt,{\yTop+0.5*\PHU}) {upstream fish\\[-1.5pt]predicted $-$ true};
+  \node[rotate=90, anchor=base, align=center] at (15pt,{\yBot+0.5*\PHD}) {downstream fish\\[-1.5pt]predicted $-$ true};
+  \node[anchor=south, inner sep=0pt] at ({\ML+0.5*(\W-\ML-1pt)},1.5pt)
+    {true fish per clip, with the number of test clips below};
+  % ---- legend, in the empty lower left of panel (a)
+  \def\sw#1{{\color{#1}\rule{9pt}{4.4pt}}\hspace{2.5pt}}
+  \node[anchor=south west, inner sep=2pt, draw=black!30, line width=0.3pt, fill=white, font=\scriptsize, align=left]
+    at ({\ML+4pt},{\yTop+4pt}) {\sw{binCount}count loss\\[-1pt]\sw{binAlt}count+interval};
+\end{tikzpicture}%

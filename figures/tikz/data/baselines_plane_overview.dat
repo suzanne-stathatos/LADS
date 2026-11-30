@@ -1,0 +1,5 @@
+nmne nmae label anchor
+0.3 2.17 {YOLOv5 + ByteTrack} south
+-1.08 22.95 {SAM 3 + ByteTrack} west
+-1.04 9.84 Qwen3-VL-8B west
+-0.97 1.03 {CountGD, CountVid} west

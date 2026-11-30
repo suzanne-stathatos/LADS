@@ -1,0 +1,61 @@
+%% Supplement figure fig:fcap-error-bars-calibration: the TailFill band of every F-cap clip against its CVe count.
+%% TikZ version of figures/fcap-band-clustered.pdf (figures/code/fig7_fcap_bands.py, draw_time_axis).
+%% Data (\tikzdatadir/, written by figures/code/tikz_export/export_fcap_band_clustered.py):
+%%   fcap_band_clustered_clips.dat   the 259 F-cap clips with a CVe count: minutes left after the 5th mark, the mean
+%%   fcap_band_clustered_band{95,4}.dat   the 95 % and 99.99 % band of every clip, one vertical segment each, as
+%%                                   ONE path with a blank line (jump) between clips. pgfplots error bars draw
+%%                                   the same picture but cost about 2.5 s of pdflatex for the 518 bars
+%%   fcap_band_clustered_{in95,mid,out}.dat   the CVe counts, split by which band holds them
+%%   fcap_band_clustered_meta.tex    y limits
+%% The y axis is log10(count + 1), as in the matplotlib figure: the *_t columns are already transformed and the
+%% ticks 3 / 10 / ... / 3,000 are placed by hand at log10(tick + 1).
+%% Deliberate differences: drawn for one column (the old PDF was a 493 pt figure shrunk to 237 pt, so its text
+%% printed at about 4.8 pt); no title above the axes (the caption says it); shorter x label; the legend is three
+%% columns of two; no clip count in the x label.
+\begin{tikzpicture}[font=\footnotesize]
+  \input{\tikzdatadir/fcap_band_clustered_meta.tex}
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{31pt}\def\MR{3pt}\def\MB{22pt}\def\HA{90pt}
+  \pgfmathsetlengthmacro{\WA}{\W-\ML-\MR}
+  \pgfmathsetlengthmacro{\H}{\MB+\HA+2pt}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  \definecolor{fbcMiss}{HTML}{D62728}
+  \colorlet{fbcBandA}{tzBand!45!white}   % 95 % band    (matplotlib: 9467BD blended 55 % to white)
+  \colorlet{fbcBandB}{tzBand!15!white}   % 99.99 % band (blended 85 % to white)
+  \pgfplotsset{
+    fbc band/.style={#1, line width=0.8pt, mark=none, empty line=jump},
+    fbc in/.style={only marks, mark=*, mark size=0.7pt, black, mark options={line width=0pt}},
+    fbc mid/.style={only marks, mark=x, mark size=1.5pt, fbcMiss, mark options={line width=0.55pt}},
+    fbc outA/.style={only marks, mark=x, mark size=1.9pt, black, mark options={line width=1.5pt}},
+    fbc outB/.style={only marks, mark=x, mark size=1.75pt, fbcMiss, mark options={line width=0.85pt}},
+    fbc mean/.style={only marks, mark=-, mark size=1.5pt, tzBand!85!black, mark options={line width=0.6pt}},
+  }
+  \begin{axis}[lads axis, at={(\ML,\MB)}, width=\WA, height=\HA,
+               xmin=-0.2, xmax=10, ymin=\fbcYmin, ymax=\fbcYmax,
+               xtick={0,...,10},
+               ytick={0.60206,1.04139,1.49136,2.00432,2.47857,3.00043,3.47727},
+               yticklabels={3,10,30,100,300,{1,000},{3,000}},
+               xlabel={minutes left in the clip after the 5th marked fish},
+               legend columns=3, legend pos=north west, transpose legend,
+               legend style={at={(0.012,0.98)}, anchor=north west}]
+    \addplot[forget plot, fbc band=fbcBandB] table[x=min_left, y=y_t]{\tikzdatadir/fcap_band_clustered_band4.dat};
+    \addplot[forget plot, fbc band=fbcBandA] table[x=min_left, y=y_t]{\tikzdatadir/fcap_band_clustered_band95.dat};
+    \addplot[fbc mean, dot legend] table[x=min_left, y=mean_t]{\tikzdatadir/fcap_band_clustered_clips.dat};
+    \addlegendentry{mean}
+    \addlegendimage{short line legend, fbcBandA, line width=2.2pt}
+    \addlegendentry{95\% band}
+    \addlegendimage{short line legend, fbcBandB, line width=2.2pt}
+    \addlegendentry{99.99\% band}
+    \addplot[fbc in, dot legend] table[x=min_left, y=cve_t]{\tikzdatadir/fcap_band_clustered_in95.dat};
+    \addlegendentry{CVe inside 95\%}
+    \addplot[fbc mid, dot legend] table[x=min_left, y=cve_t]{\tikzdatadir/fcap_band_clustered_mid.dat};
+    \addlegendentry{CVe outside 95\%}
+    \addplot[forget plot, fbc outA] table[x=min_left, y=cve_t]{\tikzdatadir/fcap_band_clustered_out.dat};
+    \addplot[fbc outB, legend image code/.code={
+               \draw[only marks, mark=x, mark size=1.9pt, black, mark options={line width=1.5pt}] plot coordinates {(3pt,0pt)};
+               \draw[only marks, mark=x, mark size=1.75pt, fbcMiss, mark options={line width=0.85pt}] plot coordinates {(3pt,0pt)};}]
+      table[x=min_left, y=cve_t]{\tikzdatadir/fcap_band_clustered_out.dat};
+    \addlegendentry{CVe outside 99.99\%}
+  \end{axis}
+  \node[rotate=90, anchor=base] at (7pt,{\MB+0.5*\HA}) {fish in clip};
+\end{tikzpicture}%

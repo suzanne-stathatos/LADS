@@ -1,0 +1,79 @@
+%% Shared setup for the TikZ / pgfplots figures in figures/tikz/.
+%% \input from the paper's preamble and from figures/tikz/all_figures.tex (every figure, stand-alone).
+%%
+%% Every figure file in this folder is a bare tikzpicture drawn for the width of the column it is placed in
+%% (\linewidth), so its text is the paper's own font at its true size. The numbers come from the tables in
+%% figures/tikz/data/, written by figures/code/export_tikz_data.py and figures/code/tikz_export/ from the loaders of the matplotlib figures.
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+%% Libraries for the supplement figures (2026-11-11): bands, panel grids, box plots, colour maps, hatching.
+\usepgfplotslibrary{fillbetween,groupplots,statistics,colormaps}
+\usetikzlibrary{patterns,calc,shapes.geometric,arrows.meta}   % shapes.geometric: the star of tab2_scatter.tex
+
+%% Where the figures find their data tables, relative to the directory LaTeX runs in (main.tex: the repo root).
+\providecommand{\tikzdatadir}{figures/tikz/data}
+
+%% Colours: the hex values of the matplotlib figures (paper_style.py, arms.py, fig8_fcap_effect.py).
+\definecolor{tzCVe574}{HTML}{2CA02C}     % training set CVe-574
+\definecolor{tzADFG574}{HTML}{9467BD}    % training set ADFG-574 (purple since 2026-11-14, was light green 98DF8A)
+\definecolor{tzADFG11k}{HTML}{FF1493}    % training set ADFG-11k (hot pink since 2026-11-14, was orange FF7F0E)
+\definecolor{tzCFC}{HTML}{1F77B4}        % trained on the 2018 season (CFC22 / CFC26)
+\definecolor{tzNone}{HTML}{7F7F7F}       % no training
+\definecolor{tzRaw}{HTML}{D62728}        % Fig. 3 daily totals: ADFG raw
+\definecolor{tzTailFill}{HTML}{FF7F0E}   % Fig. 3 daily totals: ADFG TailFill
+\definecolor{tzCVe}{HTML}{2CA02C}        % Fig. 3 daily totals: CVe
+\definecolor{tzBand}{HTML}{9467BD}       % TailFill 95 % band
+\definecolor{tzCap}{HTML}{D62728}        % cap-hit (partially labeled) clip: red as in Fig. 1 since 2026-11-13, was 333333
+\definecolor{tzCI}{HTML}{F4A9A8}         % Fig. 2: 95 % C.I. of the partially labeled clips (light red)
+\definecolor{tzRawLine}{HTML}{333333}    % Fig. 2 daily totals: ADFG raw (dark grey, red now means partially labeled)
+\definecolor{tzExact}{HTML}{1F77B4}      % non-cap-hit clip (blue since 2026-11-11, was grey A6A6A6)
+\definecolor{tzRef}{HTML}{5B6270}        % +-0.1 reference lines
+\definecolor{tzDivider}{HTML}{8A919D}    % block dividers
+\definecolor{tzTol}{HTML}{ECEDEF}        % 0.1 error-tolerance band (Figure 5)
+\definecolor{tzTolEdge}{HTML}{C3C7CD}    % its edge
+\definecolor{tzTolText}{HTML}{8A919D}    % its label and tick labels
+\definecolor{tzDivNeg}{HTML}{0E9C94}     % cross-season diverging map: under-count (turquoise; was blue 2166AC until 2026-11-14, blue and red mean ADFG labels elsewhere)
+\definecolor{tzDivMid}{HTML}{F7F7F7}     % Fig. 6: zero
+\definecolor{tzDivPos}{HTML}{8C510A}     % cross-season diverging map: over-count (brown; was red B2182B until 2026-11-14)
+\definecolor{tzSeq}{HTML}{F2B701}        % cross-season sequential map: nMAE (yellow; was purple 54278F)
+\definecolor{tzSeqText}{HTML}{B8860B}    % the same yellow, darkened for caption text
+
+%% One axis style for every plot: axis box and ticks 0.4 pt, 7 pt tick labels, 8 pt axis labels and titles.
+\pgfplotsset{
+  lads axis/.style={
+    scale only axis,
+    anchor=south west,
+    axis line style={line width=0.4pt, black},
+    tick style={line width=0.4pt, black},
+    major tick length=2pt,
+    minor tick length=1.2pt,
+    tick align=outside,
+    xtick pos=bottom,
+    ytick pos=left,
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    title style={font=\footnotesize},
+    xlabel shift=-2pt,
+    ylabel shift=-3pt,
+    legend cell align=left,
+    legend style={font=\scriptsize, draw=black!30, line width=0.3pt, fill=white, fill opacity=0.9,
+                  text opacity=1, draw opacity=1, inner sep=1.5pt, row sep=-2pt, column sep=1pt,
+                  /tikz/every odd column/.append style={column sep=1pt}},
+    /pgf/number format/1000 sep={,},
+  },
+  % compact legend samples (the pgfplots defaults are 6 mm wide)
+  dot legend/.style={legend image code/.code={\draw[##1] plot coordinates {(3pt,0pt)};}},
+  short line legend/.style={legend image code/.code={\draw[##1, mark=none] (0pt,0pt) -- (9pt,0pt);}},
+  line dot legend/.style={legend image code/.code={\draw[##1, mark indices={2}] plot coordinates {(0pt,0pt) (4.5pt,0pt) (9pt,0pt)};}},
+  short area legend/.style={legend image code/.code={\fill[##1] (0pt,-2.2pt) rectangle (9pt,2.2pt);}},
+}
+
+%% Table 2 plot candidates (tab2_*.tex): one marker per kind of training data, shape and colour together.
+\tikzset{
+  bl none/.style={mark=*, mark size=1.45pt, mark options={fill=white, draw=tzNone, line width=0.6pt}},
+  bl cfc/.style={mark=square*, mark size=1.4pt, mark options={fill=tzCFC, draw=black, line width=0.25pt}},
+  bl cve574/.style={mark=*, mark size=1.6pt, mark options={fill=tzCVe574, draw=black, line width=0.25pt}},
+  bl adfg574/.style={mark=triangle*, mark size=2pt, mark options={fill=tzADFG574, draw=black, line width=0.25pt}},
+  bl adfg11k/.style={mark=diamond*, mark size=2pt, mark options={fill=tzADFG11k, draw=black, line width=0.25pt}},
+}

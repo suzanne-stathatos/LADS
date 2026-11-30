@@ -1,0 +1,32 @@
+%% Supp. figure (fig:dispersion): pair correlation g(tau) of CVe click times with the Thomas fit.
+%% TikZ version of figures/presence_dispersion_clustering.pdf (the "Figure 2" block of
+%% latex/fish_stats/paper_figures.py).
+%% Numbers (\tikzdatadir/), written by figures/code/tikz_export/export_presence_dispersion_clustering.py from
+%% latex/fish_stats/data/results_temporal.json:
+%%   presence_dispersion_clustering_pcf.dat   tau (s), g   the 30 pooled pair-correlation bins (dots)
+%%   presence_dispersion_clustering_fit.dat   tau (s), g   the Thomas fit, drawn from tau = 2 s on
+%% Deliberate differences from the matplotlib figure: shorter, smaller dots so neighbours do not merge.
+\begin{tikzpicture}[font=\footnotesize]
+  \definecolor{pdcFit}{HTML}{1F77B4}   % Thomas fit (matplotlib's first default colour, as before)
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{27pt}  \def\MR{6pt}  \def\yP{25pt}  \def\HP{105pt}
+  \pgfmathsetlengthmacro{\WP}{\W-\ML-\MR}
+  \pgfmathsetlengthmacro{\H}{\yP+\HP+3pt}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  \begin{axis}[lads axis, at={(\ML,\yP)}, width=\WP, height=\HP,
+               xmode=log, xmin=0.45, xmax=125, ymin=0, ymax=2.3,
+               xtick={0.5,1,2,5,10,30,100}, xticklabels={0.5,1,2,5,10,30,100}, minor xtick={},
+               ytick={0,0.5,1,1.5,2}, yticklabels={0,0.5,1.0,1.5,2.0},
+               legend pos=south east]
+    \draw[black, line width=0.4pt, dash pattern=on 0.6pt off 1.2pt] (axis cs:0.45,1) -- (axis cs:125,1);
+    \addplot[pdcFit, line width=0.9pt, short line legend, forget plot]
+      table[x=tau, y=g]{\tikzdatadir/presence_dispersion_clustering_fit.dat};
+    \addplot[only marks, mark=*, mark size=1.7pt, black, mark options={line width=0pt}, dot legend]
+      table[x=tau, y=g]{\tikzdatadir/presence_dispersion_clustering_pcf.dat};
+    \addlegendentry{CVe arrivals}
+    \addlegendimage{pdcFit, line width=0.9pt, short line legend}
+    \addlegendentry{Thomas fit}
+  \end{axis}
+  \node[rotate=90, anchor=base] at (7pt,{\yP+0.5*\HP}) {pair correlation $g(\tau)$};
+  \node[anchor=base] at ({\ML+0.5*\WP},{\yP-20pt}) {time between two fish, $\tau$ (s)};
+\end{tikzpicture}%

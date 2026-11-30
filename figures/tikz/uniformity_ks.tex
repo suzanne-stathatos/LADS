@@ -1,0 +1,29 @@
+%% Supp. figure (fig:uniformity): per-clip KS p-values against uniform arrival times, 587 CVe clips with >= 5 fish.
+%% TikZ version of figures/uniformity-ks.pdf (figures/code/fig_uniformity.py).
+%% Numbers (\tikzdatadir/), written by figures/code/tikz_export/export_uniformity_ks.py from
+%% paper/data/fig_uniformity.json:
+%%   uniformity_ks_hist.dat   lo, hi, mid of the twenty 0.05-wide bins; share = % of the clips in the bin
+%% Deliberate differences from the matplotlib figure: the bars are the CVe brown (were matplotlib's default blue),
+%% the figure is shorter, and the title is dropped (the caption's bold lead says the same).
+\begin{tikzpicture}[font=\footnotesize]
+  \definecolor{uksCVe}{HTML}{8C564B}   % CVe clips
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{27pt}  \def\MR{6pt}  \def\yP{25pt}  \def\HP{100pt}
+  \pgfmathsetlengthmacro{\WP}{\W-\ML-\MR}
+  \pgfmathsetlengthmacro{\H}{\yP+\HP+3pt}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  \begin{axis}[lads axis, at={(\ML,\yP)}, width=\WP, height=\HP,
+               xmin=0, xmax=1, ymin=0, ymax=43,
+               xtick={0,0.2,0.4,0.6,0.8,1}, xticklabels={0,0.2,0.4,0.6,0.8,1},
+               ytick={0,10,20,30,40},
+               legend pos=north east]
+    \addplot[ybar, bar width=0.05, fill=uksCVe, draw=white, line width=0.4pt, area legend,
+             legend image code/.code={\fill[uksCVe] (0pt,-2.2pt) rectangle (9pt,2.2pt);}]
+      table[x=mid, y=share]{\tikzdatadir/uniformity_ks_hist.dat};
+    \addlegendentry{CVe clips}
+    \addplot[black, line width=0.7pt, dash pattern=on 2.5pt off 1.5pt, short line legend, domain=0:1, samples=2] {5};
+    \addlegendentry{uniform arrivals (5\%)}
+  \end{axis}
+  \node[rotate=90, anchor=base] at (7pt,{\yP+0.5*\HP}) {\% of CVe clips with $\ge 5$ fish};
+  \node[anchor=base] at ({\ML+0.5*\WP},{\yP-20pt}) {per-clip KS $p$-value};
+\end{tikzpicture}%

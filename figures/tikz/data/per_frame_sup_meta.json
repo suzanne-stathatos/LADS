@@ -1,0 +1,88 @@
+{
+  "source": [
+    "paper/data/per_frame_sup.csv"
+  ],
+  "sets": {
+    "cve574": {
+      "count_arm": "cve574_count_prior",
+      "alt_arm": "cve574_count_time_prior",
+      "seeds_count": "[0, 1, 2]",
+      "seeds_alt": "[0, 1, 2]",
+      "clips": [
+        224,
+        200,
+        113,
+        46,
+        14
+      ],
+      "sum_over_bins": {
+        "count_up": 129.7,
+        "frame_up": -13.0,
+        "count_dn": 51.0,
+        "frame_dn": 49.9
+      },
+      "range_up": [
+        -678.1,
+        499.5
+      ],
+      "range_dn": [
+        -45.2,
+        42.6
+      ]
+    },
+    "adfg574": {
+      "count_arm": "adfg574_count_tailfill",
+      "alt_arm": "adfg574_count_time_tailfill_prior",
+      "seeds_count": "[0, 1, 4]",
+      "seeds_alt": "[0]",
+      "clips": [
+        224,
+        200,
+        113,
+        46,
+        14
+      ],
+      "sum_over_bins": {
+        "count_up": -203.0,
+        "frame_up": -170.5,
+        "count_dn": -75.8,
+        "frame_dn": -74.0
+      },
+      "range_up": [
+        -598.5,
+        284.8
+      ],
+      "range_dn": [
+        -63.7,
+        19.6
+      ]
+    },
+    "adfg11k": {
+      "count_arm": "adfg11k_count_tailfill",
+      "alt_arm": "adfg11k_count_time_tailfill",
+      "seeds_count": "[0, 1, 2]",
+      "seeds_alt": "[0, 1, 2]",
+      "clips": [
+        224,
+        200,
+        113,
+        46,
+        14
+      ],
+      "sum_over_bins": {
+        "count_up": 320.9,
+        "frame_up": 512.4,
+        "count_dn": -87.9,
+        "frame_dn": -71.0
+      },
+      "range_up": [
+        -69.7,
+        272.6
+      ],
+      "range_dn": [
+        -63.0,
+        22.1
+      ]
+    }
+  }
+}

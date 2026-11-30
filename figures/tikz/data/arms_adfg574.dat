@@ -1,0 +1,5 @@
+x block set arm run n nmne nmne_sd nmae nmae_sd
+0 interval adfg574 adfg574_interval_flat_clustered95 adfg574_interval_flat_clustered95_prior 3 -0.280304 0.145 0.466005 0.116917
+3.8 count adfg574 adfg574_count_ttf adfg574_count_tailfill 3 -0.020283 0.0253597 0.350177 0.0334656
+7.6 time adfg574 adfg574_count_time_ttf adfg574_count_time_tailfill_prior 1 -0.0153836 0 0.318737 0
+11.4 xyt adfg574 adfg574_count_xyt_ttf adfg574_count_xyt_tailfill_prior 3 -0.0383184 0.0893742 0.325243 0.0254089

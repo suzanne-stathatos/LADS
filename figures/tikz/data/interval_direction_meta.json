@@ -1,0 +1,62 @@
+{
+  "source": [
+    "paper/data/interval_direction_adfg11k.csv",
+    "paper/data/interval_direction_adfg574.csv"
+  ],
+  "sets": {
+    "adfg574": {
+      "count_arm": "adfg574_count_tailfill",
+      "alt_arm": "adfg574_interval_conformal_prior",
+      "seeds_count": "[0, 1, 4]",
+      "seeds_alt": "[0, 1, 2]",
+      "clips": [
+        224,
+        200,
+        113,
+        46,
+        14
+      ],
+      "sum_over_bins": {
+        "count_up": -203.0,
+        "interval_up": -1433.0,
+        "count_dn": -75.8,
+        "interval_dn": 306.4
+      },
+      "range_up": [
+        -983.0,
+        284.8
+      ],
+      "range_dn": [
+        -63.7,
+        155.5
+      ]
+    },
+    "adfg11k": {
+      "count_arm": "adfg11k_count_tailfill",
+      "alt_arm": "adfg11k_interval_conformal",
+      "seeds_count": "[0, 1, 2]",
+      "seeds_alt": "[1, 2, 3]",
+      "clips": [
+        224,
+        200,
+        113,
+        46,
+        14
+      ],
+      "sum_over_bins": {
+        "count_up": 320.9,
+        "interval_up": -994.6,
+        "count_dn": -87.9,
+        "interval_dn": 547.7
+      },
+      "range_up": [
+        -1028.1,
+        133.5
+      ],
+      "range_dn": [
+        -63.0,
+        204.8
+      ]
+    }
+  }
+}

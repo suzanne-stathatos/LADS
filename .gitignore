@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+/work/
+/data/lads
+/data/cfc26
+/data/splits
+*.pt
+*.log
+/results/kenai_samples
+/envs.local.sh

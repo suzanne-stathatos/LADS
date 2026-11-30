@@ -1,0 +1,43 @@
+{
+  "n": 1482,
+  "dropped": [
+    {
+      "camera": "Channel",
+      "start_date": "2021-08-03T16:20:00",
+      "adfg": 6.0,
+      "cve": 375.0
+    },
+    {
+      "camera": "LeftNear",
+      "start_date": "2021-07-29T18:00:04",
+      "adfg": 6.0,
+      "cve": 210.0
+    },
+    {
+      "camera": "LeftNear",
+      "start_date": "2021-08-03T19:00:04",
+      "adfg": 4.0,
+      "cve": 590.0
+    }
+  ],
+  "r2_cve_as_pred": 0.9600808801352753,
+  "nmae": 0.14016426551770567,
+  "nmne": -0.13504779857277502,
+  "nmae_per_direction": 0.1474350343341861,
+  "nmne_up": -0.04939662107803701,
+  "nmane_up": -0.08589607635206786,
+  "exact": 0.7105263157894737,
+  "within2": 0.9224021592442645,
+  "n_lower": 411,
+  "n_higher": 18,
+  "n_exact": 1053,
+  "fish_lower": 1022.0,
+  "fish_higher": 19.0,
+  "sum_adfg": 6424.0,
+  "sum_cve": 7427.0,
+  "mean_diff": -0.6767881241565452,
+  "median_diff": 0.0,
+  "n_count_gt0": 896,
+  "min_diff": -36.0,
+  "max_diff": 2.0
+}

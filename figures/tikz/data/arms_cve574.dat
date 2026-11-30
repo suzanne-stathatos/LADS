@@ -1,0 +1,4 @@
+x block set arm run n nmne nmne_sd nmae nmae_sd
+2.8 count cve574 cve574_count cve574_count_prior 3 0.0125548 0.0343183 0.334499 0.0638249
+6.6 time cve574 cve574_count_time cve574_count_time_prior 3 -0.0100462 0.0331481 0.369736 0.0549402
+10.4 xyt cve574 cve574_count_xyt cve574_count_xyt_prior 3 0.0254371 0.0636752 0.350832 0.04138

@@ -1,0 +1,16 @@
+2026-09-28T23:45:24Z	cve	3609906	afterok:3609483	threshold grid 0.3-0.99
+2026-09-28T23:45:24Z	adfg	3609907	afterok:3609483	threshold grid 0.3-0.99
+2026-09-29T01:14:05Z	cve	3609906	CANCELLED	superseded by finer grid
+2026-09-29T01:14:05Z	adfg	3609907	CANCELLED	superseded by finer grid
+2026-09-29T01:14:05Z	cve	3614607	15 tasks calib_cve574	grid 0.3,0.5,0.7,0.9,0.95-0.995
+2026-09-29T01:14:05Z	adfg	3614608	30 tasks calib_adfg574,calib_adfg11k	grid 0.3,0.5,0.7,0.9,0.95-0.995
+2026-10-08T16:22:27Z	cve	4236152	15	calib_cve574	--thresholds 0.5,0.7,0.9,0.95,0.96,0.97,0.98,0.99,0.995,0.998,0.999
+2026-10-08T16:22:34Z	adfg	4236156	30	calib_adfg574,calib_adfg11k	--thresholds 0.5,0.7,0.9,0.95,0.96,0.97,0.98,0.99,0.995,0.998,0.999
+2026-10-08T16:22:42Z	cve	4236157	60	test	--thresholds 0.5,0.7,0.9,0.95,0.96,0.97,0.98,0.99,0.995,0.998,0.999
+2026-10-08T16:22:49Z	adfg	4236158	60	test	--thresholds 0.5,0.7,0.9,0.95,0.96,0.97,0.98,0.99,0.995,0.998,0.999
+2026-10-08T16:22:57Z	text	4236159	30	test	
+2026-10-10T00:05:00Z	cve	4303134	40	test	--thresholds 0.5,0.97,0.98,0.99,0.995,0.998,0.999
+2026-10-10T00:05:00Z	cve	4236157	CANCELLED	superseded: test at chosen thresholds only
+2026-10-10T00:05:00Z	adfg	4236158	CANCELLED	superseded: resubmit at chosen thresholds after adfg calib
+2026-10-10T03:23:57Z	cve	4307347	10	calib_cve574	--dets-only --thresholds 0.5
+2026-10-28T23:27:42Z	adfg	5648316	12	test,calib_adfg574,calib_adfg11k	--dets-only --thresholds 0.5 (gres nvidia_l40s, 8h)

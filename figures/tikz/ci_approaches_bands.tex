@@ -1,0 +1,77 @@
+%% Supplement figure fig:ci_approaches_bands: the four F-cap labels on the 259 F-cap clips with a CVe count.
+%% TikZ version of figures/ci-approaches-bands.pdf (figures/code/fig_ci_approaches.py, draw_bands).
+%% Data (\tikzdatadir/, written by figures/code/tikz_export/export_ci_approaches_bands.py):
+%%   ci_approaches_bands_clips.dat        one row per clip in x order (rank): mean_<key>_t, the stepped line
+%%   ci_approaches_bands_band_<key>.dat   the stepped 95 % band of a panel as one closed polygon
+%%   ci_approaches_bands_{in,out}_<key>.dat   CVe counts inside / outside the band
+%%   ci_approaches_bands_meta.tex         y limits and the minute boundaries
+%%   <key> = none (a), bernoulli (b), conformal (c), clustered (d)
+%% The y axis is log10(count + 1), as in the matplotlib figure: the *_t columns are already transformed and the
+%% ticks 3 / 10 / ... / 3,000 are placed by hand at log10(tick + 1).
+%% Deliberate differences: about 415 pt tall at text width (the matplotlib figure is 560 pt, and 532 pt at the
+%% 0.95 width it was included at); the y label is written once per panel as before but the x label is one line;
+%% every band is a single filled path, every stepped line a single `const plot mark mid` path.
+\begin{tikzpicture}[font=\footnotesize]
+  \input{\tikzdatadir/ci_approaches_bands_meta.tex}
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{31pt}\def\MR{3pt}\def\MB{23pt}
+  \def\HP{84pt}                                   % height of one panel
+  \def\DP{98pt}                                   % panel pitch (panel + title above it)
+  \pgfmathsetlengthmacro{\WA}{\W-\ML-\MR}
+  \pgfmathsetlengthmacro{\H}{\MB+3*\DP+\HP+12pt}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  \definecolor{cibMiss}{HTML}{D62728}
+  \definecolor{cibBern}{HTML}{FF7F0E}
+  \definecolor{cibConf}{HTML}{17BECF}
+  \colorlet{cibClus}{tzBand}
+  \definecolor{cibGreyDot}{HTML}{9A9A9A}
+  \definecolor{cibGrid}{HTML}{D9D9D9}
+  \definecolor{cibPatch}{HTML}{D4D4D4}
+  \pgfplotsset{
+    cib axis/.style={lads axis, width=\WA, height=\HP,
+      xmin=-1.5, xmax=\cibXmax, ymin=\cibYmin, ymax=\cibYmax,
+      xtick=\cibMinuteBounds, xticklabels={},
+      extra x ticks={\cibFirstBound}, extra x tick labels={}, extra x tick style={grid=none},
+      xmajorgrids, major grid style={cibGrid, line width=0.4pt},
+      ytick={0.60206,1.04139,1.49136,2.00432,2.47857,3.00043,3.47727},
+      yticklabels={3,10,30,100,300,{1,000},{3,000}}},
+    cib in/.style={only marks, mark=*, mark size=0.8pt, #1, mark options={line width=0pt}, dot legend},
+    cib out/.style={only marks, mark=x, mark size=1.6pt, cibMiss, mark options={line width=0.6pt}, dot legend},
+    cib mean/.style={#1, line width=0.6pt, mark=none, const plot mark mid, line join=miter, short line legend},
+  }
+  % one band panel: #1 row from the bottom (0-3), #2 key, #3 colour, #4 title, #5 extra axis options
+  \newcommand{\cibPanel}[5]{%
+    \begin{axis}[cib axis, at={(\ML,{\MB+#1*\DP})}, #5]
+      \addplot[forget plot, draw=none, fill=#3!45!white]
+        table[x=rank, y=y_t]{\tikzdatadir/ci_approaches_bands_band_#2.dat} -- cycle;
+      \addplot[forget plot, cib mean=#3] table[x=rank, y=mean_#2_t]{\tikzdatadir/ci_approaches_bands_clips.dat};
+      \addplot[forget plot, cib in=black] table[x=rank, y=cve_t]{\tikzdatadir/ci_approaches_bands_in_#2.dat};
+      \addplot[forget plot, cib out] table[x=rank, y=cve_t]{\tikzdatadir/ci_approaches_bands_out_#2.dat};
+    \end{axis}
+    \node[anchor=base] at ({\ML+0.5*\WA},{\MB+#1*\DP+\HP+3.5pt}) {#4};
+    \node[rotate=90, anchor=base] at (7pt,{\MB+#1*\DP+0.5*\HP}) {fish in clip};}
+  % ---- (a) no interval: the T / t_F label and the CVe counts
+  \begin{axis}[cib axis, at={(\ML,{\MB+3*\DP})},
+               legend columns=2, transpose legend, legend style={at={(0.008,0.97)}, anchor=north west}]
+    \addplot[cib mean=black] table[x=rank, y=mean_none_t]{\tikzdatadir/ci_approaches_bands_clips.dat};
+    \addlegendentry{label / predictive mean}
+    \addlegendimage{short area legend, fill=cibPatch, draw=none}
+    \addlegendentry{95\% band (panel colour)}
+    \addplot[forget plot, cib in=cibGreyDot] table[x=rank, y=cve_t]{\tikzdatadir/ci_approaches_bands_in_none.dat};
+    \addlegendimage{cib in=black}
+    \addlegendentry{CVe inside band}
+    \addlegendimage{cib out}
+    \addlegendentry{CVe outside band}
+  \end{axis}
+  \node[anchor=base] at ({\ML+0.5*\WA},{\MB+3*\DP+\HP+3.5pt})
+    {(a) No interval: $T/t_F$ extrapolation of the marked fish};
+  \node[rotate=90, anchor=base] at (7pt,{\MB+3*\DP+0.5*\HP}) {fish in clip};
+  % ---- (b)-(d) the three intervals
+  \cibPanel{2}{bernoulli}{cibBern}{(b) Independent Bernoulli seconds, MLE Beta prior, 95\%}{}
+  \cibPanel{1}{conformal}{cibConf}{(c) Conformal widening of the flat-prior Bernoulli band, Bernoulli floor}{}
+  \cibPanel{0}{clustered}{cibClus}{(d) Clustered arrivals (Thomas process), 95\%}
+    {xticklabels/.expand once=\cibMinuteLabels, extra x tick labels={0}}
+  \node[anchor=base] at ({\ML+0.5*\WA},3pt)
+    {\cibNclips\ $F$-cap clips with a CVe count, ordered by minutes left after the 5th marked fish
+     (tick $m$: first clip with at least $m$ minutes left)};
+\end{tikzpicture}%

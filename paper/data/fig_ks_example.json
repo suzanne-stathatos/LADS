@@ -1,0 +1,25 @@
+{
+  "min_n": 5,
+  "n_range": [
+    8,
+    15
+  ],
+  "p_keep_target": 0.6,
+  "print_scale": 1.014,
+  "a_rejects": {
+    "clip": "RN_2021-06-29_140004",
+    "camera": "RightNear",
+    "n": 10,
+    "D": 0.8125,
+    "p": 1.12e-07,
+    "gap_at_fraction": 0.1875
+  },
+  "b_keeps": {
+    "clip": "LO_2021-07-30_171003",
+    "camera": "LeftFar",
+    "n": 13,
+    "D": 0.2012,
+    "p": 0.6,
+    "gap_at_fraction": 0.2603
+  }
+}

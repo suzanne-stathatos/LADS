@@ -1,0 +1,4 @@
+y fam slot0 slot1 label short
+-1.1 0 0 4.5 {Video: detect, track, count} {detect + track}
+-7.65 1 6.7 9.7 {Video: text-prompted} text-prompted
+-12.85 2 11.9 22.9 {Space-time images ($xt$, $yt$)} {space-time images}

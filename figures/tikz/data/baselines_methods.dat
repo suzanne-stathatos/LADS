@@ -1,0 +1,13 @@
+y ytop ybot slot n ours fam label short
+-2.25 -2.25 -2.25 0 1 0 0 {YOLOv5 + ByteTrack} YOLOv5+BT
+-3.6 -3.6 -3.6 1.5 1 0 0 {CountGD + ByteTrack} CountGD+BT
+-4.95 -4.95 -4.95 3 1 0 0 CountVid CountVid
+-6.3 -6.3 -6.3 4.5 1 0 0 {Fg. posterior + ByteTrack} {Fg. post.+BT}
+-8.8 -8.8 -8.8 6.7 1 0 1 {CountGD + ByteTrack} CountGD+BT
+-10.15 -10.15 -10.15 8.2 1 0 1 {SAM 3 + ByteTrack} {SAM 3+BT}
+-11.5 -11.5 -11.5 9.7 1 0 1 Qwen3-VL-8B Qwen3-VL
+-14.5 -14 -15 12.4 2 0 2 {Echogram counter} Echogram
+-16.35 -16.35 -16.35 14.4 1 0 2 TARDIS TARDIS
+-18.7 -17.7 -19.7 16.9 3 0 2 CSRNet CSRNet
+-21.05 -21.05 -21.05 19.4 1 0 2 CountGD CountGD
+-23.4 -22.4 -24.4 21.9 3 1 2 {\Method{} (ours)} {\Method}

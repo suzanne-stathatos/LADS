@@ -1,0 +1,13 @@
+{
+  "csv_rows": 22534,
+  "clips_present_on_disk": 766,
+  "gb_on_disk": 267.576371744,
+  "tb_estimated_total": 7.540650039878067,
+  "per_camera_gb_estimated": {
+    "LeftNear": 1537.276956259282,
+    "LeftFar": 2345.154041524966,
+    "Channel": 875.8420075502353,
+    "RightNear": 891.0696779347302,
+    "RightFar": 1891.3073566088535
+  }
+}

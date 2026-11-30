@@ -1,0 +1,6 @@
+y cam train cal val test l_train l_cal l_val l_test total
+0 Channel 118 115 72 87 0 118 233 305 392
+1 LeftNear 58 21 17 71 0 58 79 96 167
+2 LeftFar 144 86 56 160 0 144 230 286 446
+3 RightNear 127 51 53 161 0 127 178 231 392
+4 RightFar 127 54 48 118 0 127 181 229 347

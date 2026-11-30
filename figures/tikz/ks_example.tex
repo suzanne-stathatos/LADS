@@ -1,0 +1,61 @@
+%% Supp. figure (fig:ks-example): what one Kolmogorov-Smirnov p-value measures, on two CVe clips.
+%% TikZ version of figures/ks-example.pdf (figures/code/fig_ks_example.py).
+%% Numbers (\tikzdatadir/), written by figures/code/tikz_export/export_ks_example.py:
+%%   ks_example_a.dat, ks_example_b.dat   staircase u (fraction of clip elapsed) vs. F (fraction of fish crossed);
+%%                                        first row (0,0), last row (1,1), the rows between are the crossing times
+%%   ks_example_meta.tex                  \ksexA.. / \ksexB.. : n, D, p text, the largest-gap segment
+%% Deliberate differences from the matplotlib figure: shorter (the panels are not square), the legend is one
+%% four-entry block under the shared x label, set in the paper's font.
+\begin{tikzpicture}[font=\footnotesize]
+  \input{\tikzdatadir/ks_example_meta.tex}
+  \definecolor{ksCVe}{HTML}{8C564B}    % the CVe clicks (brown, as everywhere)
+  \definecolor{ksNull}{HTML}{7F7F7F}   % uniform arrivals, the null hypothesis
+  % ---- geometry
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{27pt}                                   % left margin: y label + tick labels
+  \def\MR{4pt}                                    % right margin (half of the last tick label)
+  \def\GS{11pt}                                   % gap between the panels
+  \def\HP{86pt}                                   % panel height
+  \def\yP{45pt}                                   % bottom edge of the panels (ticks, x label, legend below)
+  \pgfmathsetlengthmacro{\WP}{(\W-\ML-\MR-\GS)/2}
+  \pgfmathsetlengthmacro{\H}{\yP+\HP+12pt}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  \pgfplotsset{
+    ks axis/.style={lads axis, width=\WP, height=\HP, clip=false,
+      xmin=0, xmax=1, ymin=0, ymax=1, xtick={0,0.5,1}, ytick={0,0.5,1},
+      xticklabels={0,0.5,1}},
+  }
+  \tikzset{
+    ks null/.style={ksNull, line width=0.7pt, dash pattern=on 2.5pt off 1.5pt},
+    ks step/.style={ksCVe, line width=0.9pt, line join=miter},
+    ks tick/.style={ksCVe, only marks, mark=|, mark size=3.2pt, mark options={line width=0.7pt}},
+    ks gap/.style={black, line width=1.4pt, line cap=butt},
+  }
+  % one panel: #1 = file letter, #2 = left edge, #3 = y tick labels, #4..#9 = gap x, gap low, gap high, D, n, title
+  \newcommand{\kspanel}[9]{%
+    \begin{axis}[ks axis, at={(#2,\yP)}, yticklabels={#3}, title={#9}, title style={yshift=-5pt}]
+      \draw[ks null] (axis cs:0,0) -- (axis cs:1,1);
+      \addplot[ks step, const plot] table[x=u, y=F]{\tikzdatadir/ks_example_#1.dat};
+      % the crossing times: every row but the two end points (0,0) and (1,1)
+      \addplot[ks tick, restrict x to domain=0.0000005:0.9999995, y filter/.expression={0}]
+        table[x=u, y=F]{\tikzdatadir/ks_example_#1.dat};
+      \draw[ks gap] (axis cs:#4,#5) -- (axis cs:#4,#6);
+      \node[anchor=west, inner sep=1pt, xshift=2.5pt, fill=white, fill opacity=0.8, text opacity=1]
+        at (axis cs:#4,{0.5*(#5+#6)}) {$D = #7$};
+      \node[anchor=south east, inner sep=3pt] at (axis cs:1,0.02) {$n = #8$ fish};
+    \end{axis}}
+  \kspanel{a}{\ML}{0,0.5,1}{\ksexAgapx}{\ksexAgaplo}{\ksexAgaphi}{\ksexAD}{\ksexAn}{(a) $\ksexAp$}
+  \kspanel{b}{\ML+\WP+\GS}{}{\ksexBgapx}{\ksexBgaplo}{\ksexBgaphi}{\ksexBD}{\ksexBn}{(b) $\ksexBp$}
+  \node[rotate=90, anchor=base] at (7pt,{\yP+0.5*\HP}) {fraction of fish crossed};
+  \node[anchor=base] at ({\ML+\WP+0.5*\GS},{\yP-21pt}) {fraction of clip elapsed};
+  % ---- legend, two rows of two
+  \def\xa{\ML+8pt}  \def\xb{\ML+\WP+\GS+4pt}  \def\ya{13.5pt}  \def\yb{4pt}
+  \draw[ksCVe, line width=0.7pt] ({\xa+5pt},{\ya-3.2pt}) -- ({\xa+5pt},{\ya+3.2pt});
+  \node[anchor=west, inner sep=0pt, font=\scriptsize] at ({\xa+14pt},\ya) {crossing times};
+  \draw[ks step] (\xa,\yb) -- ({\xa+10pt},\yb);
+  \node[anchor=west, inner sep=0pt, font=\scriptsize] at ({\xa+14pt},\yb) {fraction crossed};
+  \draw[ks null] (\xb,\ya) -- ({\xb+10pt},\ya);
+  \node[anchor=west, inner sep=0pt, font=\scriptsize] at ({\xb+14pt},\ya) {uniform arrivals};
+  \draw[ks gap] (\xb,\yb) -- ({\xb+10pt},\yb);
+  \node[anchor=west, inner sep=0pt, font=\scriptsize] at ({\xb+14pt},\yb) {largest gap $D$};
+\end{tikzpicture}%

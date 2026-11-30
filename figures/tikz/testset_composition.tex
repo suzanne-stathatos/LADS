@@ -1,0 +1,60 @@
+%% Supplement fig:testset-composition: the 597 CVe-counted test clips by count bucket, by clips (a) and by fish (b).
+%% TikZ version of figures/testset-composition.pdf (figures/code/fig_testset_composition.py).
+%% Numbers: \tikzdatadir/testset_composition_wedges.dat (one row per wedge: pie 0 = a, 1 = b, bucket 0-4, start and
+%% end angle clockwise from 12 o'clock, rounded percent, where its label goes) and
+%% \tikzdatadir/testset_composition_pies.dat (the totals in the titles), written by
+%% figures/code/tikz_export/export_testset_composition.py from paper/data/fig_testset_composition.json
+%% (its "small" test set, the only one the matplotlib figure draws).
+%% Same wedges, colours, percent labels and label rules as the matplotlib figure (inside from 8 %, else outside,
+%% the second of two neighbouring outside labels stepped out). Buckets and colours are those of trainset_counts.tex.
+%% Deliberate difference: the legend is one row under the pies with its title in front of it.
+\begin{tikzpicture}[x=1pt, y=1pt, font=\footnotesize]
+  \definecolor{tscB0}{HTML}{2C7BB6}   % 0 fish        (ColorBrewer RdYlBu reversed, as in the matplotlib figure)
+  \definecolor{tscB1}{HTML}{ABD9E9}   % 1-5
+  \definecolor{tscB2}{HTML}{FFFFBF}   % 6-25
+  \definecolor{tscB3}{HTML}{FDAE61}   % 26-100
+  \definecolor{tscB4}{HTML}{D7191C}   % 100+
+  \pgfplotstableread{\tikzdatadir/testset_composition_wedges.dat}\tscwedges
+  \pgfplotstableread{\tikzdatadir/testset_composition_pies.dat}\tscpies
+  % ---- geometry (pt)
+  \pgfmathsetmacro{\W}{\linewidth}
+  \def\R{35}                                   % pie radius
+  \def\LEG{12}                                 % legend row
+  \pgfmathsetmacro{\rowh}{2.34*\R+15}          % a pie, the room for outside labels above it, its title
+  \pgfmathsetmacro{\H}{\LEG+\rowh+2}
+  \useasboundingbox (0,0) rectangle (\W,\H);   % the figure is exactly \linewidth wide
+  % ---- wedges and their percent labels
+  \pgfplotstablegetrowsof{\tscwedges}\pgfmathtruncatemacro{\nw}{\pgfplotsretval-1}
+  \foreach \r in {0,...,\nw} {
+    \pgfplotstablegetelem{\r}{pie}\of\tscwedges      \let\p\pgfplotsretval
+    \pgfplotstablegetelem{\r}{bucket}\of\tscwedges   \let\b\pgfplotsretval
+    \pgfplotstablegetelem{\r}{a0}\of\tscwedges       \let\aa\pgfplotsretval
+    \pgfplotstablegetelem{\r}{a1}\of\tscwedges       \let\ab\pgfplotsretval
+    \pgfplotstablegetelem{\r}{pct}\of\tscwedges      \let\pct\pgfplotsretval
+    \pgfplotstablegetelem{\r}{labelled}\of\tscwedges \let\lab\pgfplotsretval
+    \pgfplotstablegetelem{\r}{mid}\of\tscwedges      \let\mid\pgfplotsretval
+    \pgfplotstablegetelem{\r}{r}\of\tscwedges        \let\lr\pgfplotsretval
+    \pgfplotstablegetelem{\r}{white}\of\tscwedges    \let\wh\pgfplotsretval
+    \pgfmathsetmacro{\cx}{(0.25+0.5*\p)*\W}                              % pie 0 left, pie 1 right
+    \pgfmathsetmacro{\cy}{\LEG+5+\R}
+    \fill[tscB\b, draw=white, line width=0.5pt, line join=round] (\cx,\cy) -- ++(\aa:\R)
+          arc[start angle=\aa, end angle=\ab, radius=\R] -- cycle;
+    \ifnum\lab=1
+      \pgfmathparse{\wh==1 ? "white" : "black"}\edef\ink{\pgfmathresult}
+      \node[font=\scriptsize, text=\ink, inner sep=0pt] at ($(\cx,\cy)+(\mid:\lr*\R)$) {\pct\%};
+    \fi
+  }
+  % ---- titles
+  \foreach \p/\letter in {0/a, 1/b} {
+    \pgfplotstablegetelem{\p}{n}\of\tscpies \let\n\pgfplotsretval
+    \pgfplotstablegetelem{\p}{what}\of\tscpies \let\what\pgfplotsretval
+    \node[anchor=base, inner sep=0pt] at ({(0.25+0.5*\p)*\W},{\LEG+5+2.34*\R+6})
+      {(\letter) \pgfmathprintnumber[assume math mode, fixed, precision=0]{\n} \what};
+  }
+  % ---- legend
+  \def\tscsw#1{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.2pt}%
+      \fcolorbox{black!35}{#1}{\rule{7pt}{0pt}\rule{0pt}{5pt}}}\,}
+  \node[anchor=base, inner sep=0pt, font=\scriptsize] at (0.5*\W,2.5)
+    {fish in the clip\quad\tscsw{tscB0}0\quad\tscsw{tscB1}1--5\quad\tscsw{tscB2}6--25\quad
+     \tscsw{tscB3}26--100\quad\tscsw{tscB4}100+};
+\end{tikzpicture}%

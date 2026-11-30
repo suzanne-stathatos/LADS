@@ -1,0 +1,12 @@
+x block set arm run n nmne nmne_sd nmae nmae_sd
+0 interval adfg574 adfg574_interval_flat_clustered95 adfg574_interval_flat_clustered95_prior 3 -0.280304 0.145 0.466005 0.116917
+1 interval adfg11k adfg11k_interval_flat_clustered95 adfg11k_interval_flat_clustered95 3 -0.24521 0.0273461 0.441693 0.10622
+2.8 count cve574 cve574_count cve574_count_prior 3 0.0125548 0.0343183 0.334499 0.0638249
+3.8 count adfg574 adfg574_count_ttf adfg574_count_tailfill 3 -0.020283 0.0253597 0.350177 0.0334656
+4.8 count adfg11k adfg11k_count_ttf adfg11k_count_tailfill 3 0.0652137 0.0396331 0.277588 0.0191708
+6.6 time cve574 cve574_count_time cve574_count_time_prior 3 -0.0100462 0.0331481 0.369736 0.0549402
+7.6 time adfg574 adfg574_count_time_ttf adfg574_count_time_tailfill_prior 1 -0.0153836 0 0.318737 0
+8.6 time adfg11k adfg11k_count_time_ttf adfg11k_count_time_tailfill 3 0.0930717 0.0884154 0.349794 0.0211629
+10.4 xyt cve574 cve574_count_xyt cve574_count_xyt_prior 3 0.0254371 0.0636752 0.350832 0.04138
+11.4 xyt adfg574 adfg574_count_xyt_ttf adfg574_count_xyt_tailfill_prior 3 -0.0383184 0.0893742 0.325243 0.0254089
+12.4 xyt adfg11k adfg11k_count_xyt_ttf adfg11k_count_xyt_tailfill 3 0.0278313 0.0913218 0.241004 0.0246497

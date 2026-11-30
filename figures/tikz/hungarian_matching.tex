@@ -1,0 +1,96 @@
+%% Supplement figure fig:hungarian: how CVe clicks pair with ADFG marks (Hungarian matching on |dt|).
+%% TikZ version of figures/hungarian-matching.pdf (figures/code/fig_hungarian_matching.py).
+%% Numbers (\tikzdatadir/, written by figures/code/tikz_export/export_hungarian_matching.py):
+%%   hungarian_matching_events.dat  (a) events of the example clip inside the drawn window: t, fanned y, class
+%%   hungarian_matching_links.dat   (a) one segment per matched pair
+%%   hungarian_matching_rate.dat    (b) tolerance vs. share of ADFG marks / CVe clicks paired
+%%   hungarian_matching_hist.dat    (c) 0.5 s bins of the signed offset of the pairs at +-10 s
+%%   hungarian_matching_meta.tex    x range of (a), mean offset, percentages
+%% Deliberate differences from the matplotlib figure: "ADFG" is written ADFG; the y axis of (b) starts at 0 instead of 20 (room for its legend under the curves); the histogram axis has
+%% 2.9x instead of 2x the tallest bar as headroom; the legend of (a) has no frame; the title of (a) is shortened
+%% (its second half, "each CVe click leads the one ADFG mark it pairs with", is in the caption); zero-count
+%% histogram bins draw no bar. Triangles point up for upstream, down for downstream events (as before).
+\begin{tikzpicture}[font=\footnotesize]
+  \input{\tikzdatadir/hungarian_matching_meta.tex}
+  \definecolor{hmADFG}{HTML}{6A3D9A}   % ADFG marks (paper_style SERIES["raw"])
+  \definecolor{hmCVe}{HTML}{8C564B}    % CVe clicks
+  \definecolor{hmLink}{HTML}{9E9E9E}
+  \definecolor{hmRef}{HTML}{606060}
+  % ---- geometry
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{25pt}                                   % left margin: y label + tick labels
+  \def\MR{3pt}
+  \def\GS{37pt}                                   % gap between (b) and (c): the y label and tick labels of (c)
+  \def\HB{50pt}                                   % height of (b), (c)
+  \def\HA{46pt}                                   % height of (a)
+  \def\yB{21pt}                                   % bottom edge of (b), (c)
+  \pgfmathsetlengthmacro{\yA}{\yB+\HB+35pt}       % bottom edge of (a)
+  \pgfmathsetlengthmacro{\WA}{\W-\ML-\MR}
+  \pgfmathsetlengthmacro{\WB}{(\W-\ML-\MR-\GS)/2}
+  \pgfmathsetlengthmacro{\H}{\yA+\HA+10pt}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  % ---- (a) both timelines of one clip
+  \begin{axis}[lads axis, at={(\ML,\yA)}, width=\WA, height=\HA,
+               xmin=\hmXmin, xmax=\hmXmax, ymin=-0.55, ymax=2.75,
+               ytick={0,1}, yticklabels={CVe,ADFG}, xtick distance=2,
+               xlabel={seconds from clip start},
+               legend columns=4, legend style={at={(0.5,0.98)}, anchor=north, draw=none, fill=none, /tikz/every even column/.append style={column sep=4pt}}]
+    \addplot[forget plot, hmLink, line width=0.45pt, empty line=jump]
+      table[x=t, y=y]{\tikzdatadir/hungarian_matching_links.dat};
+    \addplot[forget plot, scatter, only marks, mark size=1.9pt, scatter src=explicit symbolic,
+             scatter/classes={
+               adfgup={mark=triangle*, hmADFG, mark options={line width=0pt}},
+               adfgdn={mark=triangle*, hmADFG, mark options={line width=0pt, rotate=180}},
+               cveup={mark=triangle*, hmCVe, mark options={line width=0pt}},
+               cvedn={mark=triangle*, hmCVe, mark options={line width=0pt, rotate=180}},
+               unup={mark=triangle*, mark options={fill=white, draw=black, line width=0.5pt}},
+               undn={mark=triangle*, mark options={fill=white, draw=black, line width=0.5pt, rotate=180}}}]
+      table[x=t, y=y, meta=cls]{\tikzdatadir/hungarian_matching_events.dat};
+    \addlegendimage{dot legend, only marks, mark=triangle*, mark size=1.9pt, hmADFG, mark options={line width=0pt}}
+    \addlegendentry{ADFG mark, paired}
+    \addlegendimage{dot legend, only marks, mark=triangle*, mark size=1.9pt, hmCVe, mark options={line width=0pt}}
+    \addlegendentry{CVe click, paired}
+    \addlegendimage{dot legend, only marks, mark=triangle*, mark size=1.9pt, mark options={fill=white, draw=black, line width=0.5pt}}
+    \addlegendentry{unpaired}
+    \addlegendimage{short line legend, hmLink, line width=0.45pt}
+    \addlegendentry{pairing}
+  \end{axis}
+  \node[anchor=base west, inner sep=0pt] at (\ML,{\yA+\HA+4pt}) {\textbf{(a)} One clip, busiest \hmWindow\,s};
+  % ---- (b) pairing rate against the tolerance
+  \begin{axis}[lads axis, at={(\ML,\yB)}, width=\WB, height=\HB,
+               xmin=0, xmax=15.5, ymin=0, ymax=100, xtick={0,5,10,15}, ytick={0,25,50,75,100},
+               xlabel={tolerance window $\pm$ (s)},
+               legend style={at={(0.98,0.04)}, anchor=south east}]
+    \draw[hmRef, line width=0.5pt, dash pattern=on 2pt off 1.5pt] (axis cs:\hmTol,0) -- (axis cs:\hmTol,100);
+    \addplot[hmADFG, line width=0.8pt, mark=*, mark size=0.9pt, mark options={line width=0pt}, line dot legend]
+      table[x=tol, y=pct_adfg]{\tikzdatadir/hungarian_matching_rate.dat};
+    \addlegendentry{of ADFG marks}
+    \addplot[hmCVe, line width=0.8pt, mark=*, mark size=0.9pt, mark options={line width=0pt}, line dot legend]
+      table[x=tol, y=pct_cve]{\tikzdatadir/hungarian_matching_rate.dat};
+    \addlegendentry{of CVe clicks}
+    \node[anchor=south east, inner sep=1.5pt, font=\scriptsize, text=hmADFG] at (axis cs:\hmTol,\hmPctADFGy) {\hmPctADFG\%};
+    \node[anchor=south east, inner sep=1.5pt, font=\scriptsize, text=hmCVe] at (axis cs:\hmTol,\hmPctCVey) {\hmPctCVe\%};
+  \end{axis}
+  \node[rotate=90, anchor=base] at (6.5pt,{\yB+0.5*\HB}) {paired (\%)};
+  \node[anchor=base west, inner sep=0pt] at (\ML,{\yB+\HB+4pt}) {\textbf{(b)} Pairing rate};
+  % ---- (c) signed offset of every pair
+  \begin{axis}[lads axis, at={(\ML+\WB+\GS,\yB)}, width=\WB, height=\HB,
+               xmin=-10, xmax=10, ymin=0, ymax=\hmHistYmax, xtick={-10,-5,0,5,10}, ytick={0,500,1000,1500,2000}, yticklabels={0,500,{1,000},{1,500},{2,000}},
+               scaled y ticks=false,
+               xlabel={CVe click $-$ ADFG mark (s)}, xlabel style={xshift=-8pt},
+               ybar, bar width=0.5, bar shift=0pt, y filter/.expression={y==0 ? nan : y},
+               legend style={at={(0.03,0.97)}, anchor=north west}]
+    \addplot[draw=white, line width=0.15pt, fill=hmCVe, fill opacity=0.85, short area legend]
+      table[x=centre, y=n_cve_first]{\tikzdatadir/hungarian_matching_hist.dat};
+    \addlegendentry{CVe first (\hmCVeFirst\%)}
+    \addplot[draw=white, line width=0.15pt, fill=hmADFG, fill opacity=0.85, short area legend]
+      table[x=centre, y=n_adfg_first]{\tikzdatadir/hungarian_matching_hist.dat};
+    \addlegendentry{ADFG first (\hmADFGFirst\%)}
+    \draw[hmRef, line width=0.5pt] (axis cs:0,0) -- (axis cs:0,\hmHistYmax);
+    \draw[black, line width=0.7pt, dash pattern=on 0.7pt off 1.2pt] (axis cs:\hmMean,0) -- (axis cs:\hmMean,\hmHistYmax);
+    \addlegendimage{short line legend, black, line width=0.7pt, dash pattern=on 0.7pt off 1.2pt}
+    \addlegendentry{mean \hmMeanTxt\,s}
+  \end{axis}
+  \node[rotate=90, anchor=base] at ({\ML+\WB+\GS-27pt},{\yB+0.5*\HB}) {matched pairs};
+  \node[anchor=base west, inner sep=0pt] at ({\ML+\WB+\GS},{\yB+\HB+4pt}) {\textbf{(c)} Timing offset of pairs};
+\end{tikzpicture}%

@@ -1,0 +1,152 @@
+{
+  "seed": 0,
+  "n_per_camera": 2,
+  "population": {
+    "LeftNear": 211,
+    "LeftFar": 335,
+    "Channel": 217,
+    "RightNear": 289,
+    "RightFar": 367
+  },
+  "clips": [
+    {
+      "camera": "LeftNear",
+      "stem": "2018-06-03-JD154_LeftNear_Stratum1_Set1_LN_2018-06-03_110000_997_1537",
+      "src": "LN_2018-06-03_110000",
+      "f0": 997,
+      "f1": 1537,
+      "fps": 9.0,
+      "n_frames": 540,
+      "dur_s": 60.0,
+      "n_up": 3,
+      "n_dn": 0,
+      "n_tracks": 4
+    },
+    {
+      "camera": "LeftNear",
+      "stem": "2018-06-08-JD159_LeftNear_Stratum1_Set1_LN_2018-06-08_150000_1489_1688",
+      "src": "LN_2018-06-08_150000",
+      "f0": 1489,
+      "f1": 1688,
+      "fps": 9.0,
+      "n_frames": 199,
+      "dur_s": 22.11111111111111,
+      "n_up": 10,
+      "n_dn": 0,
+      "n_tracks": 12
+    },
+    {
+      "camera": "LeftFar",
+      "stem": "2018-06-01-JD152_LeftFar_Stratum1_Set1_LO_2018-06-01_200004_2782_2982",
+      "src": "LO_2018-06-01_200004",
+      "f0": 2782,
+      "f1": 2982,
+      "fps": 10.0,
+      "n_frames": 200,
+      "dur_s": 20.0,
+      "n_up": 1,
+      "n_dn": 0,
+      "n_tracks": 1
+    },
+    {
+      "camera": "LeftFar",
+      "stem": "2018-05-26-JD146_LeftFar_Stratum2_Set1_LO_2018-05-26_101003_3066_3265",
+      "src": "LO_2018-05-26_101003",
+      "f0": 3066,
+      "f1": 3265,
+      "fps": 8.0,
+      "n_frames": 199,
+      "dur_s": 24.875,
+      "n_up": 1,
+      "n_dn": 1,
+      "n_tracks": 2
+    },
+    {
+      "camera": "Channel",
+      "stem": "2018-08-16-JD228_Channel_Stratum2_Set1_CH_2018-08-16_181004_2342_2542",
+      "src": "CH_2018-08-16_181004",
+      "f0": 2342,
+      "f1": 2542,
+      "fps": 8.0,
+      "n_frames": 200,
+      "dur_s": 25.0,
+      "n_up": 1,
+      "n_dn": 0,
+      "n_tracks": 3
+    },
+    {
+      "camera": "Channel",
+      "stem": "2018-08-17-JD229_Channel_Stratum1_Set1_CH_2018-08-17_150005_866_1065",
+      "src": "CH_2018-08-17_150005",
+      "f0": 866,
+      "f1": 1065,
+      "fps": 8.0,
+      "n_frames": 199,
+      "dur_s": 24.875,
+      "n_up": 3,
+      "n_dn": 1,
+      "n_tracks": 6
+    },
+    {
+      "camera": "RightNear",
+      "stem": "2018-06-10-JD161_RightNear_Stratum2_Set1_RN_2018-06-10_093003_1597_1797",
+      "src": "RN_2018-06-10_093003",
+      "f0": 1597,
+      "f1": 1797,
+      "fps": 9.0,
+      "n_frames": 200,
+      "dur_s": 22.22222222222222,
+      "n_up": 4,
+      "n_dn": 0,
+      "n_tracks": 5
+    },
+    {
+      "camera": "RightNear",
+      "stem": "2018-06-10-JD161_RightNear_Stratum1_Set1_RN_2018-06-10_030003_4546_4746",
+      "src": "RN_2018-06-10_030003",
+      "f0": 4546,
+      "f1": 4746,
+      "fps": 9.0,
+      "n_frames": 200,
+      "dur_s": 22.22222222222222,
+      "n_up": 5,
+      "n_dn": 0,
+      "n_tracks": 6
+    },
+    {
+      "camera": "RightFar",
+      "stem": "2018-06-02-JD153_RightFar_Stratum1_Set1_RO_2018-06-02_210004_1746_2287",
+      "src": "RO_2018-06-02_210004",
+      "f0": 1746,
+      "f1": 2287,
+      "fps": 9.0,
+      "n_frames": 541,
+      "dur_s": 60.111111111111114,
+      "n_up": 1,
+      "n_dn": 1,
+      "n_tracks": 3
+    },
+    {
+      "camera": "RightFar",
+      "stem": "2018-05-31-JD151_RightFar_Stratum1_Set1_RO_2018-05-31_070004_0_416",
+      "src": "RO_2018-05-31_070004",
+      "f0": 0,
+      "f1": 416,
+      "fps": 9.0,
+      "n_frames": 416,
+      "dur_s": 46.22222222222222,
+      "n_up": 4,
+      "n_dn": 0,
+      "n_tracks": 4
+    }
+  ],
+  "dur_s_min": 20.0,
+  "dur_s_max": 60.111111111111114,
+  "population_dur_s": {
+    "n": 1419,
+    "min": 11.222222222222221,
+    "median": 25.0,
+    "max": 60.13001619511327,
+    "total_h": 13.926451362389919
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "n_test_clips": 7143,
+  "n_floor_only": 925,
+  "effect_pt": 5.0,
+  "per_clip": {
+    "n_interval_clips": 1440,
+    "median_pct": 70.4,
+    "share_above_effect": 98.0
+  },
+  "scales": {
+    "clip": {
+      "units": 3050,
+      "width_pct": 68.8
+    },
+    "camera-day": {
+      "units": 138,
+      "width_pct": 17.2
+    },
+    "camera-week": {
+      "units": 57,
+      "width_pct": 11.2
+    },
+    "camera-season": {
+      "units": 5,
+      "width_pct": 4.7
+    },
+    "season": {
+      "units": 1,
+      "width_pct": 3.1
+    }
+  },
+  "print_scale": 0.987
+}

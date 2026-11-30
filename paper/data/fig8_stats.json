@@ -1,0 +1,241 @@
+{
+  "expert_clips": 22511,
+  "cap_hit": 4767,
+  "paired": 1744,
+  "paired_cap_hit": 259,
+  "season": [
+    "2021-05-16",
+    "2021-08-20"
+  ],
+  "fallback_clips": [
+    {
+      "camera": "Channel",
+      "start_date": "2021-08-04T00:00:09",
+      "point": 17.0,
+      "has_cve": false
+    },
+    {
+      "camera": "Channel",
+      "start_date": "2021-08-09T06:20:00",
+      "point": 745.0,
+      "has_cve": false
+    },
+    {
+      "camera": "Channel",
+      "start_date": "2021-08-09T07:20:00",
+      "point": 176.0,
+      "has_cve": false
+    },
+    {
+      "camera": "LeftNear",
+      "start_date": "2021-08-08T08:00:04",
+      "point": 583.0,
+      "has_cve": false
+    },
+    {
+      "camera": "LeftFar",
+      "start_date": "2021-08-19T18:00:04",
+      "point": 15.0,
+      "has_cve": false
+    }
+  ],
+  "season_totals_all_clips": {
+    "raw": 55003.0,
+    "point": 359152.0,
+    "corr": 441766.11934844224,
+    "corr_err95": 15416.179747265533,
+    "corr_lo": 426349.9396011767,
+    "corr_hi": 457182.2990957078,
+    "raw_up": 52589.0,
+    "point_up": 353594.0
+  },
+  "adfg_eq123_paired": {
+    "raw": 248079.52368737213,
+    "point": 1143871.1086919296,
+    "corr": 1375333.815663877,
+    "cve": 1397558.4460990578,
+    "corr_err95": 248474.27241143468,
+    "corr_over_cve": 0.9840975305918579,
+    "point_over_cve": 0.8184781909370343,
+    "raw_over_cve": 0.17750923002885882
+  },
+  "adfg_eq123_all_clips": {
+    "raw": 344203.4622231705,
+    "point": 2234127.5600946234,
+    "corr": 2747696.778062163,
+    "corr_err95": 95790.96367402443
+  },
+  "agree_expert_gt0_all_paired": {
+    "raw": {
+      "n": 1063,
+      "within20": 57.10253998118533,
+      "within10": 51.74035747883349
+    },
+    "point": {
+      "n": 1063,
+      "within20": 62.74694261523989,
+      "within10": 53.99811853245532
+    },
+    "corr": {
+      "n": 1063,
+      "within20": 61.80620884289746,
+      "within10": 53.62182502351834
+    }
+  },
+  "a": {
+    "per_camera_total": {
+      "LeftNear": 11391.0,
+      "LeftFar": 6076.0,
+      "Channel": 18396.0,
+      "RightNear": 16495.0,
+      "RightFar": 2645.0
+    },
+    "season_total": 55003.0
+  },
+  "b": {
+    "per_camera_total": {
+      "LeftNear": 192458.57650072503,
+      "LeftFar": 15766.525886531681,
+      "Channel": 189100.88311994792,
+      "RightNear": 41729.06942868488,
+      "RightFar": 2711.0644125526874
+    },
+    "season_total": 441766.11934844224
+  },
+  "c": {
+    "n": 1744,
+    "non_cap": {
+      "n": 179,
+      "within20": 96.08938547486034,
+      "within10": 78.77094972067039
+    },
+    "cap_raw": {
+      "n": 4,
+      "within20": 0.0,
+      "within10": 0.0
+    }
+  },
+  "d": {
+    "n": 1744,
+    "n_cap": 259,
+    "cap_clust": {
+      "n": 181,
+      "within20": 24.30939226519337,
+      "within10": 11.602209944751381
+    },
+    "cap_point": {
+      "n": 169,
+      "within20": 25.443786982248522,
+      "within10": 15.384615384615385
+    },
+    "inside": 235,
+    "above": 22,
+    "below": 2,
+    "coverage_pct": 90.73359073359073
+  },
+  "e": {
+    "n_clips": 1744,
+    "n_days": 95,
+    "raw": 7782.0,
+    "point": 23572.0,
+    "corr": 27800.28294274157,
+    "corr_err95": 3560.5794823314923,
+    "cve": 27655.0,
+    "raw_over_cve": 0.28139576930030735,
+    "point_over_cve": 0.8523594286747423,
+    "corr_over_cve": 1.0052534059931864,
+    "days_with_band": 60,
+    "days_cve_in_band": 42,
+    "daily_corr_over_cve_median": 0.9047619047619048
+  },
+  "overlaps": {
+    "c": {
+      "legend": {
+        "n_under": 0,
+        "x0": 0.02,
+        "x1": 0.44,
+        "y0": 0.78,
+        "y1": 0.97
+      },
+      "stats": {
+        "n_under": 0,
+        "x0": 0.0,
+        "x1": 0.0,
+        "y0": 0.0,
+        "y1": 0.0
+      },
+      "title_width_over_axes": 0.66
+    },
+    "d": {
+      "legend": {
+        "n_under": 0,
+        "x0": 0.02,
+        "x1": 0.44,
+        "y0": 0.7,
+        "y1": 0.97
+      },
+      "stats": {
+        "n_under": 0,
+        "x0": 0.0,
+        "x1": 0.0,
+        "y0": 0.0,
+        "y1": 0.0
+      },
+      "title_width_over_axes": 0.72
+    },
+    "e": {
+      "legend": {
+        "n_under": 0,
+        "x0": 0.01,
+        "x1": 0.27,
+        "y0": 0.28,
+        "y1": 0.95
+      },
+      "stats": {
+        "n_under": 0,
+        "x0": 0.0,
+        "x1": 0.0,
+        "y0": 0.0,
+        "y1": 0.0
+      },
+      "title_width_over_axes": 0.61
+    },
+    "a": {
+      "stats": {
+        "n_under": 0,
+        "x0": 0.52,
+        "x1": 0.99,
+        "y0": 0.02,
+        "y1": 0.09
+      },
+      "legend": {
+        "n_under": 0,
+        "x0": 0.02,
+        "x1": 0.25,
+        "y0": 0.59,
+        "y1": 0.98
+      },
+      "title_width_over_axes": 0.68
+    },
+    "b": {
+      "stats": {
+        "n_under": 0,
+        "x0": 0.49,
+        "x1": 0.99,
+        "y0": 0.02,
+        "y1": 0.09
+      },
+      "legend": {
+        "n_under": 0,
+        "x0": 0.02,
+        "x1": 0.6,
+        "y0": 0.89,
+        "y1": 0.98
+      },
+      "title_width_over_axes": 0.74
+    }
+  },
+  "print_scale": 0.9047375347272996,
+  "fig_height_in": 5.05,
+  "print_scale_supp": 0.9047375347273034
+}

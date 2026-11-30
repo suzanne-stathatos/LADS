@@ -1,0 +1,255 @@
+{
+  "print_scale": 0.635,
+  "coverage_map": {
+    "cell_minutes": 10,
+    "edge_tolerance_s": 30,
+    "CFC22": {
+      "filled_cells": {
+        "LeftNear": 134,
+        "LeftFar": 257,
+        "Channel": 62,
+        "RightNear": 111,
+        "RightFar": 279
+      },
+      "share_of_cells_on_sampled_days_pct": {
+        "LeftNear": 7.2,
+        "LeftFar": 11.2,
+        "Channel": 21.5,
+        "RightNear": 12.8,
+        "RightFar": 13.8
+      },
+      "cells_per_clip": {
+        "1": 1272
+      }
+    },
+    "CFC26": {
+      "filled_cells": {
+        "LeftNear": 134,
+        "LeftFar": 257,
+        "Channel": 124,
+        "RightNear": 111,
+        "RightFar": 279
+      },
+      "share_of_cells_on_sampled_days_pct": {
+        "LeftNear": 7.2,
+        "LeftFar": 11.2,
+        "Channel": 43.1,
+        "RightNear": 12.8,
+        "RightFar": 13.8
+      },
+      "cells_per_clip": {
+        "1": 1419
+      }
+    },
+    "LAD": {
+      "filled_cells": {
+        "LeftNear": 2210,
+        "LeftFar": 6826,
+        "Channel": 4678,
+        "RightNear": 4045,
+        "RightFar": 4801
+      },
+      "share_of_cells_on_sampled_days_pct": {
+        "LeftNear": 16.5,
+        "LeftFar": 49.9,
+        "Channel": 49.2,
+        "RightNear": 33.0,
+        "RightFar": 35.1
+      },
+      "cells_per_clip": {
+        "1": 22494,
+        "2": 20,
+        "7": 1,
+        "9": 4
+      }
+    }
+  },
+  "coverage_image": {
+    "px_per_cell": 1,
+    "rows_per_lane_unit": 100,
+    "columns_x_rows": {
+      "CFC22": [
+        14399,
+        510
+      ],
+      "CFC26": [
+        14399,
+        510
+      ],
+      "LADS": [
+        14399,
+        510
+      ]
+    }
+  },
+  "CFC22": {
+    "clips": 1272,
+    "hours": 12.94,
+    "days": 18
+  },
+  "CFC26": {
+    "clips": 1419,
+    "hours": 13.93,
+    "days": 18
+  },
+  "LAD": {
+    "clips": 22519,
+    "hours": 3629.4,
+    "days": 95,
+    "median_frac_of_sampled_day_annotated": 0.3256
+  },
+  "median_frac_of_sampled_day_annotated": {
+    "CFC22": 0.00901,
+    "CFC26": 0.00936
+  },
+  "shared": 1271,
+  "added_in_CFC26": 148,
+  "dropped_in_CFC26": 1,
+  "added_by_camera": {
+    "Channel": 148
+  },
+  "added_by_date": {
+    "2018-08-16": 70,
+    "2018-08-17": 78
+  },
+  "dropped_stems": [
+    "2018-06-08-JD159_RightNear_Stratum2_Set1_RN_2018-06-08_143003_4449_4649"
+  ],
+  "ratio_LAD_over_CFC26": {
+    "clips": 15.87,
+    "annotated_hours": 260.6,
+    "sampled_days": 5.28
+  },
+  "lad_per_camera_clips": {
+    "LeftNear": 2210,
+    "LeftFar": 6798,
+    "Channel": 4674,
+    "RightNear": 4044,
+    "RightFar": 4793
+  },
+  "LAD_calendar": {
+    "first_date": "2021-05-16",
+    "last_date": "2021-08-20",
+    "calendar_span_days": 97,
+    "sampled_days": 95,
+    "days_with_no_clip_on_any_camera": [
+      "2021-06-14",
+      "2021-06-15"
+    ],
+    "per_camera": {
+      "LeftNear": {
+        "clips": 2210,
+        "first_clip": "2021-05-18 13:00:04",
+        "last_clip": "2021-08-20 23:00:04",
+        "sampled_days": 93,
+        "gaps_over_6h": [
+          "2021-06-13 23:00 -> 2021-06-16 01:30 (50.5 h)"
+        ]
+      },
+      "LeftFar": {
+        "clips": 6798,
+        "first_clip": "2021-05-16 00:00:04",
+        "last_clip": "2021-08-20 23:20:00",
+        "sampled_days": 95,
+        "gaps_over_6h": [
+          "2021-06-13 23:20 -> 2021-06-16 00:00 (48.7 h)"
+        ]
+      },
+      "Channel": {
+        "clips": 4674,
+        "first_clip": "2021-06-16 00:00:09",
+        "last_clip": "2021-08-20 23:20:00",
+        "sampled_days": 66,
+        "gaps_over_6h": [
+          "2021-08-12 16:20 -> 2021-08-13 08:00 (15.7 h)"
+        ]
+      },
+      "RightNear": {
+        "clips": 4044,
+        "first_clip": "2021-05-26 12:30:08",
+        "last_clip": "2021-08-20 23:30:07",
+        "sampled_days": 85,
+        "gaps_over_6h": [
+          "2021-06-13 23:30 -> 2021-06-16 00:00 (48.5 h)"
+        ]
+      },
+      "RightFar": {
+        "clips": 4793,
+        "first_clip": "2021-05-16 00:00:04",
+        "last_clip": "2021-08-20 23:50:00",
+        "sampled_days": 95,
+        "gaps_over_6h": [
+          "2021-06-13 23:50 -> 2021-06-16 00:10 (48.3 h)"
+        ]
+      }
+    }
+  },
+  "CFC_calendar": {
+    "CFC22": {
+      "first_date": "2018-05-26",
+      "last_date": "2018-08-17",
+      "sampled_dates": [
+        "2018-05-26",
+        "2018-05-27",
+        "2018-05-28",
+        "2018-05-29",
+        "2018-05-30",
+        "2018-05-31",
+        "2018-06-01",
+        "2018-06-02",
+        "2018-06-03",
+        "2018-06-04",
+        "2018-06-05",
+        "2018-06-06",
+        "2018-06-07",
+        "2018-06-08",
+        "2018-06-09",
+        "2018-06-10",
+        "2018-08-16",
+        "2018-08-17"
+      ]
+    },
+    "CFC26": {
+      "first_date": "2018-05-26",
+      "last_date": "2018-08-17",
+      "sampled_dates": [
+        "2018-05-26",
+        "2018-05-27",
+        "2018-05-28",
+        "2018-05-29",
+        "2018-05-30",
+        "2018-05-31",
+        "2018-06-01",
+        "2018-06-02",
+        "2018-06-03",
+        "2018-06-04",
+        "2018-06-05",
+        "2018-06-06",
+        "2018-06-07",
+        "2018-06-08",
+        "2018-06-09",
+        "2018-06-10",
+        "2018-08-16",
+        "2018-08-17"
+      ]
+    }
+  },
+  "clip_duration_s": {
+    "CFC22": {
+      "min": 11.2,
+      "p5": 20.0,
+      "median": 25.0,
+      "p95": 60.1,
+      "max": 60.1,
+      "n": 1272
+    },
+    "CFC26": {
+      "min": 11.2,
+      "p5": 20.0,
+      "median": 25.0,
+      "p95": 60.1,
+      "max": 60.1,
+      "n": 1419
+    }
+  }
+}

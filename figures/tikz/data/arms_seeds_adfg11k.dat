@@ -1,0 +1,13 @@
+x set arm seed nmne nmae
+1 adfg11k adfg11k_interval_flat_clustered95 1 -0.236698 0.564277
+1 adfg11k adfg11k_interval_flat_clustered95 2 -0.275799 0.383935
+1 adfg11k adfg11k_interval_flat_clustered95 3 -0.223132 0.376866
+4.8 adfg11k adfg11k_count_ttf 0 0.102106 0.299719
+4.8 adfg11k adfg11k_count_ttf 1 0.0702191 0.266111
+4.8 adfg11k adfg11k_count_ttf 2 0.0233156 0.266933
+8.6 adfg11k adfg11k_count_time_ttf 0 -0.00658391 0.363793
+8.6 adfg11k adfg11k_count_time_ttf 1 0.162105 0.360142
+8.6 adfg11k adfg11k_count_time_ttf 2 0.123694 0.325449
+12.4 adfg11k adfg11k_count_xyt_ttf 0 0.125066 0.269319
+12.4 adfg11k adfg11k_count_xyt_ttf 1 0.0145513 0.224334
+12.4 adfg11k adfg11k_count_xyt_ttf 2 -0.0561233 0.22936

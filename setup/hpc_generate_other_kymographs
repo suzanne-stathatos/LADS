@@ -1,0 +1,35 @@
+# 1. Build CVe clip list (local; intersected with HPC mp4 inventory)
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/envs.sh"
+ssh ${LADS_HPC_HOST} "find ${LADS_HPC_ROOT}/kenai/processed/mp4/ -name '*.mp4' -printf '%P\n'" \
+    > /tmp/hpc_mp4_stems.txt
+
+python3 ${LADS_REPO}/hpc/build_cve_clip_list.py \
+    --out ${LADS_REPO}/hpc/cve_annotated_clips.txt \
+    --hpc-mp4-inventory /tmp/hpc_mp4_stems.txt
+# → 959 of 1148 CVe-annotated clips have raw mp4s on HPC (189 gap: mostly early-June Channel days)
+
+# 2. Stage scripts + list to HPC
+rsync -avh ${LADS_REPO}/setup/make_kymographs.py \
+    ${LADS_HPC_HOST}:${LADS_HPC_ROOT}/kenai/code/setup/
+rsync -avh ${LADS_REPO}/hpc/cve_annotated_clips.txt \
+           ${LADS_REPO}/hpc/kymograph_variants.sbatch \
+    ${LADS_HPC_HOST}:${LADS_HPC_ROOT}/kenai/
+
+# 3. Submit the 4 array jobs (20 shards each)
+ssh ${LADS_HPC_HOST} 'cd ${LADS_HPC_ROOT}/kenai
+  mkdir -p slurm/logs processed/kymographs_{raw,bs,rawbs,rawbsl1}
+  NUM_SHARDS=20
+  CLIP_LIST=$PWD/cve_annotated_clips.txt
+  for V in raw bs rawbs rawbsl1; do
+    export VARIANT=$V CLIP_LIST=$CLIP_LIST NUM_SHARDS=$NUM_SHARDS \
+           OUT_ROOT=$PWD/processed/kymographs_${V}
+    sbatch --export=ALL,VARIANT,CLIP_LIST,NUM_SHARDS,OUT_ROOT \
+           --array=0-19%20 kymograph_variants.sbatch
+  done'
+
+# 4. When all 4 jobs finish, rsync each variant back to local
+for V in raw bs rawbs rawbsl1; do
+  rsync -avh --progress \
+    ${LADS_HPC_HOST}:${LADS_HPC_ROOT}/kenai/processed/kymographs_${V}/ \
+    ${LADS_DATA}/kymographs_${V}/
+done

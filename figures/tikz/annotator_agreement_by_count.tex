@@ -1,0 +1,79 @@
+%% Supplement figure fig:annot-agreement-by-count: share of clips whose ADFG count is within a tolerance of the CVe count.
+%% TikZ version of figures/annotator-agreement-by-count.pdf (figures/code/fig_annotator_agreement_by_count.py).
+%% Numbers (\tikzdatadir/, written by figures/code/tikz_export/export_annotator_agreement_by_count.py):
+%%   annotator_agreement_by_count_abs.dat           (a) tolerance 0..10 fish, one column per group
+%%   annotator_agreement_by_count_rel_<group>.dat   (b) tolerance in % of the CVe count, one file per group
+%%                                                  (the vertices of the 501-point curves of the matplotlib figure)
+%%   annotator_agreement_by_count_meta.tex          group sizes, the three marked all-clip numbers
+%% Groups: all clips (thick red) and the CVe count buckets 0, 1-2, 3-10, 11-30, >=31 (viridis, dark to light, as before).
+%% Deliberate differences from the matplotlib figure: the legend is one row under the panels (was a 3 x 2 block),
+%% and the three call-outs sit closer to their points.
+\begin{tikzpicture}[font=\footnotesize]
+  \input{\tikzdatadir/annotator_agreement_by_count_meta.tex}
+  \definecolor{aaB0}{HTML}{440154}
+  \definecolor{aaB1}{HTML}{3E4C8A}
+  \definecolor{aaB3}{HTML}{24868E}
+  \definecolor{aaB11}{HTML}{3FBC73}
+  \definecolor{aaB31}{HTML}{CAE11F}
+  % ---- geometry
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{27pt}                                   % left margin: y label + tick labels
+  \def\MR{4pt}
+  \def\GS{10pt}                                   % gap between the panels
+  \def\HP{104pt}                                  % panel height
+  \def\yP{37pt}                                   % bottom edge of the panels (x labels and the legend row below)
+  \pgfmathsetlengthmacro{\WP}{(\W-\ML-\MR-\GS)/2}
+  \pgfmathsetlengthmacro{\H}{\yP+\HP+11pt}
+  \pgfmathsetmacro{\legx}{1+0.5*\GS/\WP}          % legend centred under both panels, in units of the left axis
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  \pgfplotsset{
+    aa axis/.style={lads axis, width=\WP, height=\HP, ymin=0, ymax=102, ytick={0,20,40,60,80,100}},
+    aa line/.style={#1, line width=0.7pt, line join=round},
+    aa all/.style={red, line width=1.4pt, line join=round},
+    aa dots/.style={mark=*, mark size=0.9pt, mark options={line width=0pt}, line dot legend},
+  }
+  % call-out: #1 point, #2 text position, #3 text
+  \def\callout#1#2#3{%
+    \draw[black, line width=0.4pt] (axis cs:#1) -- (axis cs:#2);
+    \node[anchor=west, inner sep=1.5pt, font=\scriptsize, fill=white] at (axis cs:#2) {#3};
+    \node[circle, draw=red, fill=white, line width=0.7pt, inner sep=0pt, minimum size=4.6pt] at (axis cs:#1) {};}
+  % ---- (a) tolerance in fish
+  \begin{axis}[aa axis, at={(\ML,\yP)}, xmin=-0.4, xmax=10.3, xtick={0,...,10},
+               xlabel={tolerance (fish)},
+               legend columns=7,
+               legend style={at={(\legx,-0.245)}, anchor=north, draw=none, fill=none,
+                             /tikz/every even column/.append style={column sep=5pt}}]
+    \addlegendimage{empty legend}
+    \addlegendentry{CVe fish per clip:}
+    \addplot[aa all, aa dots, mark size=1.1pt] table[x=k, y=all]{\tikzdatadir/annotator_agreement_by_count_abs.dat};
+    \addlegendentry{all clips ($n=\aaNAll$)}
+    \addplot[aa line=aaB0, aa dots] table[x=k, y=b0]{\tikzdatadir/annotator_agreement_by_count_abs.dat};
+    \addlegendentry{0 ($n=\aaNZero$)}
+    \addplot[aa line=aaB1, aa dots] table[x=k, y=b1to2]{\tikzdatadir/annotator_agreement_by_count_abs.dat};
+    \addlegendentry{1--2 ($n=\aaNOneTwo$)}
+    \addplot[aa line=aaB3, aa dots] table[x=k, y=b3to10]{\tikzdatadir/annotator_agreement_by_count_abs.dat};
+    \addlegendentry{3--10 ($n=\aaNThreeTen$)}
+    \addplot[aa line=aaB11, aa dots] table[x=k, y=b11to30]{\tikzdatadir/annotator_agreement_by_count_abs.dat};
+    \addlegendentry{11--30 ($n=\aaNElevenThirty$)}
+    \addplot[aa line=aaB31, aa dots] table[x=k, y=b31plus]{\tikzdatadir/annotator_agreement_by_count_abs.dat};
+    \addlegendentry{$\geq$31 ($n=\aaNThirtyOnePlus$)}
+    % all clips again, on top of the bucket lines (as the matplotlib z-order)
+    \addplot[forget plot, aa all, aa dots, mark size=1.1pt] table[x=k, y=all]{\tikzdatadir/annotator_agreement_by_count_abs.dat};
+    \callout{0,\aaExact}{1.6,22}{\aaExactTxt\% match exactly}
+    \callout{2,\aaWithinTwo}{3.4,48}{\aaWithinTwoTxt\% within 2 fish}
+  \end{axis}
+  \node[rotate=90, anchor=base] at (6.5pt,{\yP+0.5*\HP}) {clips within tolerance (\%)};
+  \node[anchor=base] at ({\ML+0.5*\WP},{\yP+\HP+4pt}) {\textbf{(a)} Absolute tolerance};
+  % ---- (b) tolerance in percent of the CVe count
+  \begin{axis}[aa axis, at={(\ML+\WP+\GS,\yP)}, xmin=-1.5, xmax=45, xtick={0,10,20,30,40}, yticklabels={},
+               xlabel={tolerance (\% of the CVe count)}]
+    \addplot[aa line=aaB0] table[x=r, y=pct]{\tikzdatadir/annotator_agreement_by_count_rel_b0.dat};
+    \addplot[aa line=aaB1] table[x=r, y=pct]{\tikzdatadir/annotator_agreement_by_count_rel_b1to2.dat};
+    \addplot[aa line=aaB3] table[x=r, y=pct]{\tikzdatadir/annotator_agreement_by_count_rel_b3to10.dat};
+    \addplot[aa line=aaB11] table[x=r, y=pct]{\tikzdatadir/annotator_agreement_by_count_rel_b11to30.dat};
+    \addplot[aa line=aaB31] table[x=r, y=pct]{\tikzdatadir/annotator_agreement_by_count_rel_b31plus.dat};
+    \addplot[aa all] table[x=r, y=pct]{\tikzdatadir/annotator_agreement_by_count_rel_all.dat};
+    \callout{10,\aaWithinTen}{15,22}{\aaWithinTenTxt\% within 10\%}
+  \end{axis}
+  \node[anchor=base] at ({\ML+1.5*\WP+\GS},{\yP+\HP+4pt}) {\textbf{(b)} Relative tolerance};
+\end{tikzpicture}%

@@ -1,0 +1,84 @@
+{
+  "n_clips": 1485,
+  "tolerance_s": 10.0,
+  "n_cve_clicks": 8600,
+  "n_adfg_marks": 6440,
+  "example": {
+    "clip": "CH_2021-06-16_082000.aris",
+    "camera": "Channel",
+    "n_cve": 12,
+    "n_adfg": 12,
+    "n_pairs": 11,
+    "mean_dt": -2.36,
+    "window_s": 45.0,
+    "window_pairs": 7,
+    "window_cve": 7,
+    "window_adfg": 7
+  },
+  "rate": {
+    "tol_1": {
+      "pairs": 2625,
+      "pct_of_adfg": 40.8,
+      "pct_of_cve": 30.5
+    },
+    "tol_2": {
+      "pairs": 3448,
+      "pct_of_adfg": 53.5,
+      "pct_of_cve": 40.1
+    },
+    "tol_3": {
+      "pairs": 3881,
+      "pct_of_adfg": 60.3,
+      "pct_of_cve": 45.1
+    },
+    "tol_4": {
+      "pairs": 4283,
+      "pct_of_adfg": 66.5,
+      "pct_of_cve": 49.8
+    },
+    "tol_5": {
+      "pairs": 4625,
+      "pct_of_adfg": 71.8,
+      "pct_of_cve": 53.8
+    },
+    "tol_6": {
+      "pairs": 4896,
+      "pct_of_adfg": 76.0,
+      "pct_of_cve": 56.9
+    },
+    "tol_7": {
+      "pairs": 5066,
+      "pct_of_adfg": 78.7,
+      "pct_of_cve": 58.9
+    },
+    "tol_8": {
+      "pairs": 5267,
+      "pct_of_adfg": 81.8,
+      "pct_of_cve": 61.2
+    },
+    "tol_10": {
+      "pairs": 5508,
+      "pct_of_adfg": 85.5,
+      "pct_of_cve": 64.0
+    },
+    "tol_12": {
+      "pairs": 5669,
+      "pct_of_adfg": 88.0,
+      "pct_of_cve": 65.9
+    },
+    "tol_15": {
+      "pairs": 5793,
+      "pct_of_adfg": 90.0,
+      "pct_of_cve": 67.4
+    }
+  },
+  "offsets": {
+    "n_pairs": 5508,
+    "mean": -2.32,
+    "median_signed": -1.25,
+    "median_abs": 1.57,
+    "p95_abs": 8.56,
+    "pct_cve_first": 80.3
+  },
+  "print_scale": 1.0
+}

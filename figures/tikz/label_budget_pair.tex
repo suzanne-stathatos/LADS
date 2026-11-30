@@ -1,0 +1,54 @@
+%% Supplement figure fig:label_budget: test error vs. number of training clips, nMAE | nMNE | nMANE.
+%% TikZ version of figures/label_budget_pair.pdf
+%% (figures/code/fig_label_budget.py --pair --stem label_budget_pair --no-cfc26).
+%% Numbers (figures/code/tikz_export/export_label_budget_pair.py), in \tikzdatadir/:
+%%   label_budget_pair_rungs.dat   one row per training-set size: mean and s.d. over seeds of nmae / nmne / nmane
+%%   label_budget_pair_seeds.dat   one row per run
+%% Log x from 574 / 1.25 to 10,568 * 1.25 with a tick every 1,000 clips, linear autoscaled y, as before.
+%% No deliberate differences from the matplotlib figure.
+\begin{tikzpicture}[font=\footnotesize]
+  % ---- geometry
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{40pt}                                   % left margin of every panel: y label + tick labels
+  \def\MR{3pt}
+  \def\PH{84pt}                                   % panel height
+  \def\yA{24pt}                                   % bottom edge of the panels
+  \pgfmathsetlengthmacro{\PW}{(\W-\MR)/3-\ML}     % panel width
+  \pgfmathsetlengthmacro{\H}{\yA+\PH+3pt}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  \definecolor{lbLADS}{HTML}{9467BD}              % fig_label_budget.COLOR[LADS]
+  \pgfplotsset{
+    lb axis/.style={lads axis, width=\PW, height=\PH, xmin=459.2, xmax=13210,
+                    xtick={1000,2000,3000,4000,5000,6000,7000,8000,9000,10000},
+                    xticklabels={1k,2k,3k,,5k,,,,,10k}, xminorticks=false,
+                    xlabel={training clips}, enlarge y limits=0.07, ytick distance=0.2,
+                    yticklabel style={/pgf/number format/fixed, /pgf/number format/fixed zerofill,
+                                      /pgf/number format/precision=2}},
+  }
+  % one panel's marks: seeds behind, the means joined, +-1 s.d. whiskers. #1 = column.
+  \def\lbpanel#1{%
+    \addplot[only marks, mark=*, mark size=1pt, lbLADS, opacity=0.45, mark options={line width=0pt}]
+      table[x=n_train, y=#1]{\tikzdatadir/label_budget_pair_seeds.dat};
+    \addplot[draw=none, mark=none, error bars/.cd, y dir=both, y explicit,
+             error bar style={lbLADS, line width=0.6pt},
+             error mark options={lbLADS, rotate=90, mark size=1.8pt, line width=0.6pt}]
+      table[x=n_train, y=#1, y error=#1_sd]{\tikzdatadir/label_budget_pair_rungs.dat};
+    \addplot[lbLADS, line width=0.9pt, line join=round, mark=*, mark size=1.9pt,
+             mark options={fill=lbLADS, draw=white, line width=0.4pt}]
+      table[x=n_train, y=#1]{\tikzdatadir/label_budget_pair_rungs.dat};}
+  \def\lbzero{\draw[black!55, line width=0.4pt, dash pattern=on 0.5pt off 1.2pt]
+                ({rel axis cs:0,0}|-{axis cs:1000,0}) -- ({rel axis cs:1,0}|-{axis cs:1000,0});}
+  \pgfmathsetlengthmacro{\pstep}{\ML+\PW}
+  \begin{semilogxaxis}[lb axis, at={(\ML,\yA)}]
+    \lbpanel{nmae}
+  \end{semilogxaxis}
+  \begin{semilogxaxis}[lb axis, at={(\ML+\pstep,\yA)}]
+    \lbzero\lbpanel{nmne}
+  \end{semilogxaxis}
+  \begin{semilogxaxis}[lb axis, at={(\ML+2*\pstep,\yA)}]
+    \lbzero\lbpanel{nmane}
+  \end{semilogxaxis}
+  \node[rotate=90, anchor=base] at (10pt,{\yA+0.5*\PH}) {nMAE};
+  \node[rotate=90, anchor=base] at ({\pstep+10pt},{\yA+0.5*\PH}) {nMNE};
+  \node[rotate=90, anchor=base] at ({2*\pstep+10pt},{\yA+0.5*\PH}) {nMANE};
+\end{tikzpicture}%

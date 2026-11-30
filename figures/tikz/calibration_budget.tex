@@ -1,0 +1,93 @@
+%% Supplement figure fig:calibration_budget: counter error and band coverage on the 76 F-cap test clips against
+%% the number of CVe clips pi(lambda) is fitted on. (a) nMNE, (b) nMAE, (c) coverage of the 95 % band.
+%% TikZ version of figures/calibration_budget.pdf (figures/code/fig_calibration_budget.py --paper).
+%% Numbers (figures/code/tikz_export/export_calibration_budget.py), in \tikzdatadir/,
+%% <series> = mean (trained on the TailFill mean) / interval (trained on the band) / paper (the main-text fit):
+%%   calibration_budget_<series>.dat         per calibration size: mean and s.d. over kept seeds of nmne / nmae
+%%   calibration_budget_seeds_<series>.dat   one row per kept run
+%%   calibration_budget_coverage.dat         (c): median coverage over the calibration draws, in %
+%%   calibration_budget_coverage_paper.dat   (c): the main text's bands on the same clips
+%% The x column to plot is xpos: the log axis puts 0 clips at 3 and the main-text fit (1,752 clips) at 5,000.
+%% Differences from the matplotlib figure: x tick labels are upright ("main text" on two lines) instead of
+%% rotated; the legend is two columns directly under the panels; the (c) y label is on two lines.
+\begin{tikzpicture}[font=\footnotesize]
+  % ---- geometry
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{36pt}                                   % left margin of every panel: y label + tick labels
+  \def\MR{3pt}
+  \def\PH{84pt}                                   % panel height
+  \def\yA{74pt}                                   % bottom edge of the panels (ticks, x label, legend below)
+  \pgfmathsetlengthmacro{\PW}{(\W-\MR-8pt)/3-\ML} % panel width ((c) has a two-line y label: 8 pt more margin)
+  \pgfmathsetlengthmacro{\H}{\yA+\PH+12pt}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  % ---- colours (fig_calibration_budget.SERIES / LABEL_COLOR)
+  \definecolor{cbMean}{HTML}{9467BD}              % counter trained on the TailFill mean
+  \definecolor{cbInterval}{HTML}{FF7F0E}          % counter trained on the TailFill 95 % band
+  \definecolor{cbLabel}{HTML}{8C564B}             % the band itself against the CVe count
+  \tikzset{
+    cb mean/.style={cbMean, line width=0.9pt, line join=round, mark=*, mark size=1.8pt,
+                    mark options={solid, fill=cbMean, draw=white, line width=0.4pt}},
+    cb interval/.style={cbInterval, line width=0.9pt, line join=round, dash pattern=on 3pt off 1.5pt,
+                    mark=square*, mark size=1.6pt, mark options={solid, fill=cbInterval, draw=white, line width=0.4pt}},
+    cb paper/.style={only marks, mark=diamond*, mark size=3pt, mark options={fill=white, draw=#1, line width=0.9pt}},
+    cb cov/.style={cbLabel, line width=0.9pt, line join=round, mark=*, mark size=1.8pt,
+                    mark options={fill=cbLabel, draw=white, line width=0.4pt}},
+  }
+  \pgfplotsset{
+    cb axis/.style={lads axis, width=\PW, height=\PH, xmin=1.7647, xmax=8000,
+                    xtick={3,10,30,100,300,1155,5000}, xticklabels={0,10,30,100,300,{1,155},{main\\[-1.5pt]text}},
+                    xticklabel style={align=center}, xminorticks=false,
+                    yticklabel style={/pgf/number format/fixed, /pgf/number format/fixed zerofill,
+                                      /pgf/number format/precision=1}},
+    cb seeds/.style={only marks, mark=*, mark size=1pt, #1, opacity=0.45, mark options={line width=0pt}},
+    cb whisker/.style={draw=none, mark=none, error bars/.cd, y dir=both, y explicit,
+                    error bar style={#1, solid, line width=0.6pt},
+                    error mark options={#1, solid, rotate=90, mark size=1.8pt, line width=0.6pt}},
+  }
+  % one panel's marks: #1 = column (nmne / nmae)
+  \def\cbseries#1#2#3#4{% column, series, colour, line style
+    \addplot[cb seeds=#3] table[x=xpos, y=#1]{\tikzdatadir/calibration_budget_seeds_#2.dat};
+    \addplot[cb whisker=#3] table[x=xpos, y=#1, y error=#1_sd]{\tikzdatadir/calibration_budget_#2.dat};
+    \addplot[#4] table[x=xpos, y=#1]{\tikzdatadir/calibration_budget_#2.dat};}
+  \def\cbpanel#1{%
+    \cbseries{#1}{mean}{cbMean}{cb mean}
+    \cbseries{#1}{interval}{cbInterval}{cb interval}
+    \cbseries{#1}{paper}{cbMean}{cb paper=cbMean}}
+  \pgfmathsetlengthmacro{\pstep}{\ML+\PW}
+  % ---- (a) nMNE
+  \begin{semilogxaxis}[cb axis, at={(\ML,\yA)}, enlarge y limits=0.06]
+    \draw[black!55, line width=0.4pt, dash pattern=on 0.5pt off 1.2pt]
+      ({rel axis cs:0,0}|-{axis cs:3,0}) -- ({rel axis cs:1,0}|-{axis cs:3,0});
+    \cbpanel{nmne}
+  \end{semilogxaxis}
+  % ---- (b) nMAE
+  \begin{semilogxaxis}[cb axis, at={(\ML+\pstep,\yA)}, ymin=0, enlarge y limits={upper, value=0.06}]
+    \cbpanel{nmae}
+  \end{semilogxaxis}
+  % ---- (c) coverage of the 95 % band
+  \begin{semilogxaxis}[cb axis, at={(\ML+2*\pstep+8pt,\yA)}, ymin=70, ymax=101, ytick={70,80,90,100},
+               yticklabel style={/pgf/number format/precision=0}]
+    \addplot[cb cov] table[x=xpos, y=cov_pct]{\tikzdatadir/calibration_budget_coverage.dat};
+    \addplot[cb paper=cbLabel] table[x=xpos, y=cov_pct]{\tikzdatadir/calibration_budget_coverage_paper.dat};
+  \end{semilogxaxis}
+  \node[anchor=base] at ({\ML+0.5*\PW},{\yA+\PH+4pt}) {(a) nMNE};
+  \node[anchor=base] at ({\ML+\pstep+0.5*\PW},{\yA+\PH+4pt}) {(b) nMAE};
+  \node[anchor=base] at ({\ML+2*\pstep+8pt+0.5*\PW},{\yA+\PH+4pt}) {(c) 95\% band coverage};
+  \node[rotate=90, anchor=base] at (7pt,{\yA+0.5*\PH}) {nMNE};
+  \node[rotate=90, anchor=base] at ({\pstep+7pt},{\yA+0.5*\PH}) {nMAE};
+  \node[rotate=90, anchor=base, align=center] at ({2*\pstep+16pt},{\yA+0.5*\PH}) {clips covered by\\the 95\% band (\%)};
+  \node[anchor=base] at ({0.5*\W},{\yA-31pt})
+    {CVe clips used to fit $\pi(\lambda)$\quad (scored on the 76 $F$-cap test clips with a CVe count)};
+  % ---- legend: two columns under the x label
+  \def\cbkey#1#2#3#4{% x, row, line style, text
+    \draw[#3] plot coordinates {(#1,{31pt-#2*10pt}) ({#1+7pt},{31pt-#2*10pt}) ({#1+14pt},{31pt-#2*10pt})};
+    \node[anchor=base west, inner sep=0pt, font=\scriptsize] at ({#1+18pt},{28.6pt-#2*10pt}) {#4};}
+  \def\cbkeymark#1#2#3#4{% x, row, mark style, text
+    \path plot[#3] coordinates {({#1+7pt},{31pt-#2*10pt})};
+    \node[anchor=base west, inner sep=0pt, font=\scriptsize] at ({#1+18pt},{28.6pt-#2*10pt}) {#4};}
+  \cbkey{4pt}{0}{cb mean, mark indices={2}}{trained on the \Correction mean (count loss)}
+  \cbkey{4pt}{1}{cb interval, mark indices={2}}{trained on the \Correction 95\% band (interval loss)}
+  \cbkeymark{4pt}{2}{cb paper=cbMean}{main-text fit (all 1,752 CVe clips), counter on the \Correction mean}
+  \cbkey{0.5*\W+8pt}{0}{cb cov, mark indices={2}}{\Correction band covers the CVe count, median over 20 draws}
+  \cbkeymark{0.5*\W+8pt}{1}{cb paper=cbLabel}{main text's bands, same 76 clips (91\% over all 259 $F$-cap CVe clips)}
+\end{tikzpicture}%

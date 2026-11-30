@@ -1,0 +1,80 @@
+%% Supplement figure fig:box_budget: detector error per box budget, tested on 2018 (top) and on 2021 (bottom).
+%% TikZ version of figures/boxes_vs_counter_by_test.pdf (figures/code/draft_boxes_vs_counter_by_test.py).
+%% Numbers (figures/code/tikz_export/export_boxes_vs_counter_by_test.py), in \tikzdatadir/,
+%% <test> = id (tested 2018) / ood (tested 2021):
+%%   boxes_vs_counter_by_test_<test>.dat          per rung (x = 0..6): mean and seed s.d. of nmne / nmane / nmae
+%%   boxes_vs_counter_by_test_ref_<test>.dat      the count model trained on 2018: its mean (dashed line)
+%%   boxes_vs_counter_by_test_refband_<test>.dat  its mean +- 1 s.d. (grey band), as a rectangle
+%%   boxes_vs_counter_by_test_meta.tex            x tick labels: boxes per track over total training boxes
+%% Differences from the matplotlib figure: the two rows share the x axis, so only the bottom row carries the
+%% x tick labels; the reference is named "CFC26 counter" in both nMAE panels as before, without the hyphen.
+\begin{tikzpicture}[font=\footnotesize]
+  \input{\tikzdatadir/boxes_vs_counter_by_test_meta.tex}
+  % ---- geometry
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{44pt}                                   % left margin: row label (two lines) + tick labels
+  \def\MR{3pt}
+  \def\GS{29pt}                                   % gap between panels (each has its own y axis)
+  \def\PH{76pt}                                   % panel height
+  \def\yB{31pt}                                   % bottom edge of the bottom row
+  \pgfmathsetlengthmacro{\yT}{\yB+\PH+20pt}       % bottom edge of the top row
+  \pgfmathsetlengthmacro{\PW}{(\W-\ML-\MR-2*\GS)/3}
+  \pgfmathsetlengthmacro{\H}{\yT+\PH+12pt}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  % ---- colours (draft_boxes_vs_counter.BUCKETS, draft_boxes_vs_counter_by_test.C_REF)
+  \definecolor{bxID}{HTML}{17BECF}                % tested 2018, in season
+  \definecolor{bxOOD}{HTML}{9467BD}               % tested 2021, cross season
+  \definecolor{bxRef}{HTML}{444444}               % count model trained on 2018
+  \pgfplotsset{
+    bx axis/.style={lads axis, width=\PW, height=\PH, xmin=-0.5, xmax=6.5, xtick={0,...,6}, xticklabels={},
+                    enlarge y limits=0.06,
+                    yticklabel style={/pgf/number format/fixed, /pgf/number format/fixed zerofill,
+                                      /pgf/number format/precision=1}},
+    bx bottom/.style={xticklabels/.expanded={\boxbudgetXTickLabels}, xticklabel style={align=center}},
+    bx line/.style={#1, line width=0.9pt, line join=round, mark=*, mark size=1.7pt,
+                    mark options={fill=#1, draw=black, line width=0.3pt},
+                    error bars/.cd, y dir=both, y explicit,
+                    error bar style={#1, line width=0.6pt},
+                    error mark options={#1, rotate=90, mark size=1.6pt, line width=0.6pt}},
+  }
+  % one panel's marks: #1 = id / ood, #2 = column, #3 = colour, #4 = zero line (\bxzero) or nothing,
+  % #5 = options of the reference label node, or empty for no label
+  \def\bxzero{\draw[black, line width=0.4pt] ({rel axis cs:0,0}|-{axis cs:0,0}) -- ({rel axis cs:1,0}|-{axis cs:0,0});}
+  \def\bxpanel#1#2#3#4{%
+    #4%
+    \addplot[draw=none, fill=bxRef, fill opacity=0.12, mark=none] table[x=x, y=#2]{\tikzdatadir/boxes_vs_counter_by_test_refband_#1.dat} -- cycle;
+    \addplot[bxRef, line width=0.7pt, dash pattern=on 2.4pt off 1.6pt, mark=none] table[x=x, y=#2]{\tikzdatadir/boxes_vs_counter_by_test_ref_#1.dat};
+    \addplot[bx line=#3] table[x=x, y=#2, y error=#2_sd]{\tikzdatadir/boxes_vs_counter_by_test_#1.dat};}
+  % ---- top row: tested 2018 (S-ID)
+  \begin{axis}[bx axis, at={(\ML,\yT)}]
+    \bxpanel{id}{nmne}{bxID}{\bxzero}
+  \end{axis}
+  \begin{axis}[bx axis, at={(\ML+\PW+\GS,\yT)}]
+    \bxpanel{id}{nmane}{bxID}{\bxzero}
+  \end{axis}
+  \begin{axis}[bx axis, at={(\ML+2*\PW+2*\GS,\yT)}, ymin=0, enlarge y limits={upper, value=0.06}]
+    \bxpanel{id}{nmae}{bxID}{}
+    \addplot[draw=none, mark=none] table[x=x, y=nmae]{\tikzdatadir/boxes_vs_counter_by_test_ref_id.dat}
+      node[pos=1, anchor=south east, inner sep=2pt, font=\scriptsize, text=bxRef] {CFC26 counter};
+  \end{axis}
+  % ---- bottom row: tested 2021 (S-OOD)
+  \begin{axis}[bx axis, bx bottom, at={(\ML,\yB)}]
+    \bxpanel{ood}{nmne}{bxOOD}{\bxzero}
+  \end{axis}
+  \begin{axis}[bx axis, bx bottom, at={(\ML+\PW+\GS,\yB)}]
+    \bxpanel{ood}{nmane}{bxOOD}{\bxzero}
+  \end{axis}
+  \begin{axis}[bx axis, bx bottom, at={(\ML+2*\PW+2*\GS,\yB)}, ymin=0, enlarge y limits={upper, value=0.06}]
+    \bxpanel{ood}{nmae}{bxOOD}{}
+    \addplot[draw=none, mark=none] table[x=x, y=nmae]{\tikzdatadir/boxes_vs_counter_by_test_ref_ood.dat}
+      node[pos=0, anchor=north west, inner sep=2pt, font=\scriptsize, text=bxRef] {CFC26 counter};
+  \end{axis}
+  % ---- titles and labels
+  \foreach \k/\t/\b in {0/{(a) nMNE}/{(d) nMNE}, 1/{(b) nMANE}/{(e) nMANE}, 2/{(c) nMAE}/{(f) nMAE}} {
+    \node[anchor=base] at ({\ML+(\k+0.5)*\PW+\k*\GS},{\yT+\PH+4pt}) {\t};
+    \node[anchor=base] at ({\ML+(\k+0.5)*\PW+\k*\GS},{\yB+\PH+4pt}) {\b};
+    \node[anchor=base] at ({\ML+(\k+0.5)*\PW+\k*\GS},3pt) {boxes per track (training)};
+  }
+  \node[rotate=90, anchor=base, align=center] at (16pt,{\yT+0.5*\PH}) {tested 2018 (S-ID)\\error};
+  \node[rotate=90, anchor=base, align=center] at (16pt,{\yB+0.5*\PH}) {tested 2021 (S-OOD)\\error};
+\end{tikzpicture}%

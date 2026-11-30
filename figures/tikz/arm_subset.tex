@@ -1,0 +1,82 @@
+%% Figure 5 (fig:v3_exps): CrossCount on the LADS test set by supervision (blocks) and training set (colour).
+%% TikZ version of figures/arm_subset.pdf (figures/code/fig_arm_subset.py).
+%% Numbers: \tikzdatadir/arms_<set>.dat (one row per bar: mean and s.d. over three seeds) and
+%% \tikzdatadir/arms_seeds_<set>.dat (one row per seed), <set> = cve574 / adfg574 / adfg11k.
+%% The x column is the bar's slot. Blocks, least to most supervision, are 0-1 (count+interval), 2.8-4.8 (count),
+%% 6.6-8.6 (count+time) and 10.4-12.4 (count+xyt); the block rules and dividers below repeat those numbers.
+%% 2026-11-13: interval block first, block names above only, "more supervision" arrow below, no 0.1 tolerance marks
+%% (user removed them), taller nMNE panel (all seeds inside), arrows in the axis labels as in Figure 4.
+\begin{tikzpicture}[font=\footnotesize]
+  % ---- geometry
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{31pt}                                  % left margin: y label + tick labels
+  \def\PH{56pt}                                  % nMAE panel height
+  \def\PHT{74pt}                                 % nMNE panel height (taller: every seed and whisker is inside)
+  \def\GAP{7pt}                                  % gap between the two panels
+  \def\BB{13pt}                                  % band under the bottom panel: the supervision arrow
+  \def\TB{24pt}                                  % band above the top panel: block rules + names
+  \def\LEG{13pt}                                 % legend row
+  \pgfmathsetlengthmacro{\AW}{\W-\ML-1pt}        % axis width
+  \pgfmathsetlengthmacro{\slot}{\AW/14}          % one slot (the x axis spans -0.8 .. 13.2)
+  \pgfmathsetlengthmacro{\yBot}{\BB}             % bottom edge of the nMNE panel (bottom since 2026-11-14)
+  \pgfmathsetlengthmacro{\yTop}{\BB+\PHT+\GAP}   % bottom edge of the nMAE panel (top since 2026-11-14)
+  \pgfmathsetlengthmacro{\H}{\BB+\PH+\GAP+\PHT+\TB+\LEG}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  % ---- styles
+  \pgfplotsset{
+    arm axis/.style={lads axis, width=\AW, height=\PH, xmin=-0.8, xmax=13.2, xtick=\empty,
+                     clip=false, axis on top=false},
+    arm bar/.style={ybar, bar width=0.78, bar shift=0pt, draw=#1, fill=#1!50, line width=0.4pt,
+                    error bars/.cd, y dir=both, y explicit,
+                    error bar style={black, line width=0.5pt},
+                    error mark options={black, rotate=90, mark size=1.6pt, line width=0.5pt}},
+    arm seed/.style={only marks, mark=*, mark size=0.9pt,
+                     mark options={draw=black, fill=#1, line width=0.2pt}},
+  }
+  % one panel's marks, in drawing order: \armbars{mean column}{s.d. column} = bars with +-1 s.d. whiskers, the
+  % zero line and the block dividers; \armref{y} = a dashed reference line; \armseeds{column} = the three seeds.
+  % (No \foreach inside an axis: pgfplots draws later, when the loop variable is gone.)
+  \def\armdivider#1{\draw[tzDivider, line width=0.4pt, dash pattern=on 0.5pt off 1.2pt]
+        ({axis cs:#1,0}|-{rel axis cs:0,0}) -- ({axis cs:#1,0}|-{rel axis cs:0,1});}
+  \def\armbars#1#2{%
+    \addplot[arm bar=tzCVe574]  table[x=x, y=#1, y error=#2]{\tikzdatadir/arms_cve574.dat};
+    \addplot[arm bar=tzADFG574] table[x=x, y=#1, y error=#2]{\tikzdatadir/arms_adfg574.dat};
+    \addplot[arm bar=tzADFG11k] table[x=x, y=#1, y error=#2]{\tikzdatadir/arms_adfg11k.dat};
+    \draw[black, line width=0.4pt] (axis cs:-0.8,0) -- (axis cs:13.2,0);
+    \armdivider{1.9}\armdivider{5.7}\armdivider{9.5}}
+  % the error tolerance: \armtol{lo}{hi} = light grey band behind the bars, \armref{y} = its edge, redrawn over them
+  \def\armtol#1#2{\fill[tzTol] (axis cs:-0.8,#1) rectangle (axis cs:13.2,#2);}
+  \def\armref#1{\draw[tzTolEdge, line width=0.5pt] (axis cs:-0.8,#1) -- (axis cs:13.2,#1);}
+  \def\armseeds#1{%
+    \addplot[arm seed=tzCVe574]  table[x=x, y=#1]{\tikzdatadir/arms_seeds_cve574.dat};
+    \addplot[arm seed=tzADFG574] table[x=x, y=#1]{\tikzdatadir/arms_seeds_adfg574.dat};
+    \addplot[arm seed=tzADFG11k] table[x=x, y=#1]{\tikzdatadir/arms_seeds_adfg11k.dat};}
+  % ---- nMAE (top) and nMNE (bottom); swapped 2026-11-14 (user)
+  \begin{axis}[arm axis, height=\PHT, at={(\ML,\yBot)}, ymin=-0.5, ymax=0.2, ytick={-0.4,-0.2,0,0.2},
+               yticklabels={$-$0.4,$-$0.2,0.0,0.2}]
+    \armbars{nmne}{nmne_sd}\armseeds{nmne}
+  \end{axis}
+  \begin{axis}[arm axis, at={(\ML,\yTop)}, ymin=0, ymax=0.63, ytick={0,0.2,0.4,0.6},
+               yticklabels={0.0,0.2,0.4,0.6}]
+    \armbars{nmae}{nmae_sd}\armseeds{nmae}
+  \end{axis}
+  % axis labels with the direction of "better", as in Figure 4. The labels are rotated, so $\leftarrow$ points down.
+  \node[rotate=90, anchor=base] at (7pt,{\yBot+0.5*\PHT}) {nMNE ($\rightarrow|\leftarrow$)};
+  \node[rotate=90, anchor=base] at (7pt,{\yTop+0.5*\PH}) {nMAE ($\leftarrow$)};
+  % ---- block names with a rule over the bars they cover, above the top panel
+  \foreach \a/\b/\name in {0/1/{count+\\interval}, 2.8/4.8/count, 6.6/8.6/count+time, 10.4/12.4/{count+$xyt$}} {
+    \pgfmathsetlengthmacro{\xa}{\ML+(\a-0.42+0.8)*\slot}
+    \pgfmathsetlengthmacro{\xb}{\ML+(\b+0.42+0.8)*\slot}
+    \pgfmathsetlengthmacro{\yr}{\yTop+\PH+5pt}
+    \draw[black, line width=0.5pt] (\xa,\yr) -- (\xb,\yr);
+    \node[anchor=south, align=center, inner sep=1.5pt, text depth=0pt] at ({0.5*(\xa+\xb)},\yr) {\name};
+  }
+  % ---- under the bottom panel: the blocks run from least to most supervision
+  \draw[black, line width=0.6pt, -{Stealth[length=4pt, width=3.6pt]}] (\ML,{\yBot-7pt}) -- ({\ML+\AW},{\yBot-7pt})
+    node[midway, fill=white, inner xsep=3pt, inner ysep=0pt] {more supervision};
+  % ---- legend: the three training sets
+  \def\sw#1{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+    \fcolorbox{#1}{#1!50}{\rule{0pt}{4.4pt}\hspace{10pt}}}\hspace{2.5pt}}
+  \node[anchor=north, inner sep=2pt, draw=black!30, line width=0.3pt, font=\scriptsize]
+    at ({\ML+0.5*\AW},\H-0.5pt) {\sw{tzCVe574}CVe-574\hspace{8pt}\sw{tzADFG574}ADFG-574\hspace{8pt}\sw{tzADFG11k}ADFG-11k};
+\end{tikzpicture}%

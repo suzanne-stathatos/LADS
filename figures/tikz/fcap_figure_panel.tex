@@ -1,0 +1,131 @@
+%% Figure 3 (fig:fcap-correction-effect): ADFG vs. CVe per clip before / after TailFill (a), daily totals (b).
+%% TikZ version of figures/fcap_figure_panel_nofcapexample.pdf (panels from figures/code/fig8_fcap_effect.py).
+%% Numbers, all over the 1,744 clips with both annotations (\tikzdatadir/):
+%%   fcap_noncap.dat      non-cap-hit clips, one row per distinct (CVe, ADFG raw) pair
+%%   fcap_cap.dat         the 259 cap-hit clips: CVe, ADFG raw, TailFill mean and its 95 % C.I.
+%%   fcap_daily.dat       daily totals (day = days since May 1; nan = no paired clip that day)
+%%   fcap_daily_band.dat  the 95 % C.I. of the daily TailFill total, as closed polygons
+%%   fcap_days_*.dat      days by annotation type (full / both / cve), ADFG over all clips
+%% The per-clip axes are matplotlib's symlog (linear below 1, log above): the *_t columns hold the transformed
+%% counts and the ticks 0 / 1 / 10 / 100 / 1,000 sit at 0 / 1.1111 / 2.1111 / 3.1111 / 4.1111.
+\begin{tikzpicture}[font=\footnotesize]
+  % ---- geometry
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{30pt}                                   % left margin: y label + tick labels
+  \def\MR{2pt}                                    % right margin
+  \def\GS{6pt}                                    % gap between the two per-clip panels
+  \def\HD{48pt}                                   % height of the daily panel
+  \def\HS{80pt}                                   % height of the per-clip panels
+  % vertical order since 2026-11-13, top to bottom: (a) annotation-type square, (b) strip + daily totals, (c) per-clip panels
+  \def\yS{30pt}                                   % bottom edge of the per-clip panels (tick labels + x label below)
+  \pgfmathsetlengthmacro{\yD}{\yS+\HS+25pt}       % bottom edge of the daily panel (panel titles + x tick labels below)
+  \pgfmathsetlengthmacro{\WD}{\W-\ML-\MR}         % width of the daily panel
+  \pgfmathsetlengthmacro{\WS}{(\W-\ML-\MR-\GS)/2} % width of one per-clip panel
+  \def\HT{6pt}                                    % height of one row of the annotation-type strip
+  \pgfmathsetlengthmacro{\yT}{\yD+\HD+3pt}        % bottom edge of the strip (CVe row; ADFG row above it)
+  \pgfmathsetlengthmacro{\yG}{\yT+2*\HT+1.5pt+8pt} % bottom edge of the annotation-type square
+  \def\HG{12.5pt}                                 % height of one row of the square
+  \pgfmathsetlengthmacro{\WG}{(\W-\ML-\MR)/2}     % width of one column of the square
+  \pgfmathsetlengthmacro{\H}{\yG+2*\HG+10pt}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  % ---- styles
+  \pgfplotsset{
+    clip axis/.style={lads axis, width=\WS, height=\HS,
+      xmin=-0.15, xmax=4.65, ymin=-0.15, ymax=4.65,
+      xtick={0,1.1111,2.1111,3.1111,4.1111}, xticklabels={0,1,10,100,{1,000}},
+      ytick={0,1.1111,2.1111,3.1111,4.1111},
+      legend pos=north west},
+    clip dot/.style={only marks, mark=*, mark size=#1, mark options={line width=0pt}, dot legend},
+    day line/.style={#1, line width=0.6pt, line join=round, mark=*, mark size=0.55pt,
+                     mark options={fill=#1, line width=0pt}, line dot legend},
+  }
+  \def\diagonal{\draw[black, opacity=0.6, line width=0.4pt, dash pattern=on 2pt off 1.5pt]
+                  (axis cs:0,0) -- (axis cs:4.65,4.65);}
+  % ---- (a) annotation-type square (2026-11-13): clip density (rows) x how much of the clip is labeled (columns).
+  %      1,744 paired clips = 1,485 below the cap + 259 cap-hit. The tints repeat the colours of the (c) legend.
+  \begin{scope}[font=\scriptsize]
+    % cells tinted by annotation type (2026-11-13, instead of small dots); the cell with both ADFG and CVe
+    % highlights the two words
+    \fill[tzCVe!35] (\ML,\yG) rectangle ++(\WG,\HG);
+    \fill[tzCap!35] (\ML+\WG,\yG) rectangle ++(\WG,\HG);
+    \draw[black!55, line width=0.3pt] (\ML,\yG) rectangle ++(2*\WG,2*\HG)
+          (\ML,\yG+\HG) -- ++(2*\WG,0pt)  (\ML+\WG,\yG) -- ++(0pt,2*\HG);
+    \node[anchor=base] at ({\ML+0.5*\WG},{\yG+2*\HG+3pt}) {fully labeled};
+    \node[anchor=base] at ({\ML+1.5*\WG},{\yG+2*\HG+3pt}) {partially labeled (to $t_F$)};
+    \node[anchor=east, inner sep=0pt] at ({\ML-3pt},{\yG+1.5*\HG}) {sparse};
+    \node[anchor=east, inner sep=0pt] at ({\ML-3pt},{\yG+0.5*\HG}) {dense};
+    \node at ({\ML+0.5*\WG},{\yG+1.5*\HG})
+      {{\setlength{\fboxsep}{1.2pt}\colorbox{tzExact!35}{ADFG} and \colorbox{tzCVe!35}{CVe}}, 1{,}485 clips};
+    \node[black!45] at ({\ML+1.5*\WG},{\yG+1.5*\HG}) {does not occur};
+    \node at ({\ML+0.5*\WG},{\yG+0.5*\HG}) {CVe, 259 clips};
+    \node at ({\ML+1.5*\WG},{\yG+0.5*\HG}) {ADFG, 259 clips};
+  \end{scope}
+  % ---- (c) left: ADFG raw vs. CVe, per clip
+  \begin{axis}[clip axis, at={(\ML,\yS)}, yticklabels={0,1,10,100,{1,000}}]
+    \diagonal
+    \addplot[clip dot=0.75pt, tzExact] table[x=cve_t, y=raw_t]{\tikzdatadir/fcap_noncap.dat};
+    \addlegendentry{fully annotated}
+    \addplot[clip dot=0.85pt, tzCap] table[x=cve_t, y=raw_t]{\tikzdatadir/fcap_cap.dat};
+    \addlegendentry{time-to-$F$ annotated}
+  \end{axis}
+  % ---- (c) right: ADFG TailFill vs. CVe, per clip, with the 95 % band of every cap-hit clip
+  \begin{axis}[clip axis, at={(\ML+\WS+\GS,\yS)}, yticklabels={}]
+    \diagonal
+    \addplot[forget plot, draw=none, mark=none,
+             error bars/.cd, y dir=both, y explicit, error mark=none,
+             error bar style={tzCI, line width=0.5pt}]
+      table[x=cve_t, y=corr_t, y error plus=ep_t, y error minus=em_t]{\tikzdatadir/fcap_cap.dat};
+    \addplot[forget plot, clip dot=0.75pt, tzExact] table[x=cve_t, y=raw_t]{\tikzdatadir/fcap_noncap.dat};
+    \addlegendimage{short line legend, tzCI, line width=1pt}
+    \addlegendentry{95\% C.I.}
+    \addplot[forget plot, clip dot=0.85pt, tzCap] table[x=cve_t, y=corr_t]{\tikzdatadir/fcap_cap.dat};
+  \end{axis}
+  \node[anchor=base] at ({\ML+0.5*\WS},{\yS+\HS+3.5pt}) {ADFG raw};
+  \node[anchor=base] at ({\ML+1.5*\WS+\GS},{\yS+\HS+3.5pt}) {ADFG with inverse sampling};
+  \node[anchor=base] at ({\ML+\WS+0.5*\GS},{\yS-19pt}) {fully labeled count per clip (CVe)};
+  \node[rotate=90, anchor=base] at (7pt,{\yS+0.5*\HS}) {ADFG count per clip};
+  \node[anchor=base west, inner sep=0pt] at (0.5pt,{\yS+\HS+3.5pt}) {\textbf{c}};
+  % ---- (b) daily totals over the same clips
+  \begin{axis}[lads axis, at={(\ML,\yD)}, width=\WD, height=\HD,
+               xmin=14, xmax=112, ymin=0, ymax=3365,
+               xtick={14,31,45,61,75,92,106},
+               xticklabels={May 15,Jun 1,Jun 15,Jul 1,Jul 15,Aug 1,Aug 15},
+               ytick={0,1000,2000,3000}, yticklabels={0,{1,000},{2,000},{3,000}}, scaled y ticks=false,
+               unbounded coords=jump, legend pos=north west, legend columns=2]
+    % drawn bottom to top: C.I., inverse sampling (red), raw (dark grey), CVe (green, on top)
+    \addplot[forget plot, draw=none, fill=tzCI, fill opacity=0.55, empty line=jump]
+      table[x=day, y=y]{\tikzdatadir/fcap_daily_band.dat};
+    \addplot[forget plot, day line=tzCap] table[x=day, y=corr]{\tikzdatadir/fcap_daily.dat};
+    \addplot[day line=tzRawLine] table[x=day, y=raw]{\tikzdatadir/fcap_daily.dat};
+    \addlegendentry{ADFG raw}
+    \addlegendimage{day line=tzCap}
+    \addlegendentry{ADFG with inverse sampling}
+    \addplot[day line=tzCVe] table[x=day, y=cve]{\tikzdatadir/fcap_daily.dat};
+    \addlegendentry{CVe}
+    \addlegendimage{short area legend, draw=none, fill=tzCI, fill opacity=0.55}
+    \addlegendentry{95\% C.I.}
+  \end{axis}
+  \node[rotate=90, anchor=base] at (7pt,{\yD+0.5*\HD}) {fish / day};
+  % ---- (b) top: which annotation types each day has, on the x axis of the daily totals. ADFG row over all 22,511
+  %      ADFG-annotated clips: blue = fully labeled clips only (13 days), split = fully and partially labeled clips
+  %      (82 days), red = partially labeled only (no such day, so there is no fcap_days_part.dat). CVe row: 95 days.
+  \pgfmathsetlengthmacro{\dw}{0.86*\WD/98}        % one day of the 98-day x range, with a hairline gap
+  \pgfmathsetlengthmacro{\dwc}{0.35*\WD/98}       % CVe row: thin lines (2026-11-13), not full-width cells
+  \pgfdeclareplotmark{day thin}{\pgfpathrectangle{\pgfpoint{-0.5*\dwc}{-0.5*\HT}}{\pgfpoint{\dwc}{\HT}}\pgfusepathqfill}
+  \pgfdeclareplotmark{day cell}{\pgfpathrectangle{\pgfpoint{-0.5*\dw}{-0.5*\HT}}{\pgfpoint{\dw}{\HT}}\pgfusepathqfill}
+  \pgfdeclareplotmark{day split}{%
+    \pgfsetfillcolor{tzExact}\pgfpathmoveto{\pgfpoint{-0.5*\dw}{-0.5*\HT}}\pgfpathlineto{\pgfpoint{-0.5*\dw}{0.5*\HT}}%
+    \pgfpathlineto{\pgfpoint{0.5*\dw}{0.5*\HT}}\pgfpathclose\pgfusepathqfill
+    \pgfsetfillcolor{tzCap}\pgfpathmoveto{\pgfpoint{-0.5*\dw}{-0.5*\HT}}\pgfpathlineto{\pgfpoint{0.5*\dw}{-0.5*\HT}}%
+    \pgfpathlineto{\pgfpoint{0.5*\dw}{0.5*\HT}}\pgfpathclose\pgfusepathqfill}
+  \begin{axis}[lads axis, hide axis, clip=false, at={(\ML,\yT)}, width=\WD, height={2*\HT+1.5pt},
+               xmin=14, xmax=112, ymin=0, ymax={2*\HT+1.5pt}]
+    \addplot[only marks, mark=day thin, tzCVe] table[x=day, y expr=0.5*\HT]{\tikzdatadir/fcap_days_cve.dat};
+    \addplot[only marks, mark=day cell, tzExact] table[x=day, y expr=1.5*\HT+1.5pt]{\tikzdatadir/fcap_days_full.dat};
+    \addplot[only marks, mark=day split] table[x=day, y expr=1.5*\HT+1.5pt]{\tikzdatadir/fcap_days_both.dat};
+  \end{axis}
+  \node[anchor=east, inner sep=0pt, font=\scriptsize] at ({\ML-3pt},{\yT+0.5*\HT}) {CVe};
+  \node[anchor=east, inner sep=0pt, font=\scriptsize] at ({\ML-3pt},{\yT+1.5*\HT+1.5pt}) {ADFG};
+  \node[anchor=west, inner sep=0pt] at (0.5pt,{\yT+1.5*\HT+1.5pt}) {\textbf{b}};
+  \node[anchor=base west, inner sep=0pt] at (0.5pt,{\yG+2*\HG+3pt}) {\textbf{a}};
+\end{tikzpicture}%

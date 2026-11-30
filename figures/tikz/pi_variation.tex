@@ -1,0 +1,67 @@
+%% Supplement figure fig:pi-variation: (a) the statistic pi is fitted to, (b) pi by clip density.
+%% TikZ version of figures/pi_variation.pdf (figures/code/fig_pi_variation.py).
+%% Data (\tikzdatadir/, written by figures/code/tikz_export/export_pi_variation.py from
+%% paper/data/fig_pi_variation.json):
+%%   pi_variation_curves.dat   w and the share (%) of fish with another fish within w: simulated at
+%%                             pi = 0 / 0.5 / pi-hat / 1 (s0, s05, sfit, s1) and observed on the CVe clips (obs)
+%%   pi_variation_bins.dat     pi per count range with its horizontal (range limits) and vertical (sigma 2-5 s) bars
+%%   pi_variation_meta.tex     pi-hat, its bootstrap interval, the fit window
+%% Deliberate differences: shorter than the matplotlib figure (about 150 pt against 208 pt), same panel width
+%% ratio 1.45 : 1 and the same matplotlib default line colours.
+\begin{tikzpicture}[font=\footnotesize]
+  \input{\tikzdatadir/pi_variation_meta.tex}
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{27pt}\def\MR{4pt}\def\MB{24pt}\def\HA{112pt}\def\GAP{42pt}
+  \pgfmathsetlengthmacro{\WA}{(\W-\ML-\MR-\GAP)*1.45/2.45}
+  \pgfmathsetlengthmacro{\WB}{(\W-\ML-\MR-\GAP)/2.45}
+  \pgfmathsetlengthmacro{\H}{\MB+\HA+13pt}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  \definecolor{pivBlue}{HTML}{1F77B4}\definecolor{pivOrange}{HTML}{FF7F0E}
+  \definecolor{pivGreen}{HTML}{2CA02C}\definecolor{pivRed}{HTML}{D62728}
+  \colorlet{pivShade}{black!15}
+  \pgfplotsset{piv line/.style={#1, line width=0.9pt, line join=round, mark=none, short line legend}}
+  % ---- (a) the statistic pi is fitted to
+  \begin{axis}[lads axis, at={(\ML,\MB)}, width=\WA, height=\HA,
+               axis on top, xmode=log, xmin=0.45, xmax=70, ymin=0, ymax=102,
+               xtick={0.5,1,2,5,10,20,60}, xticklabels={0.5,1,2,5,10,20,60}, minor xtick={},
+               ytick={0,20,...,100},
+               xlabel={$w$ (s)}, ylabel={fish with another fish within $w$ (\%)},
+               title={(a) The statistic $\pi$ is fitted to}, title style={yshift=-5pt},
+               legend pos=south east, legend style={at={(0.985,0.03)}, anchor=south east}]
+    \fill[pivShade] (axis cs:\pivFitLo,0) rectangle (axis cs:\pivFitHi,102);
+    \addlegendimage{short area legend, fill=pivShade, draw=none}
+    \addlegendentry{fit window}
+    \addplot[piv line=pivBlue] table[x=w, y=s0]{\tikzdatadir/pi_variation_curves.dat};
+    \addlegendentry{$\pi = 0$ (independent)}
+    \addplot[piv line=pivOrange] table[x=w, y=s05]{\tikzdatadir/pi_variation_curves.dat};
+    \addlegendentry{$\pi = 0.5$}
+    \addplot[piv line=pivGreen] table[x=w, y=sfit]{\tikzdatadir/pi_variation_curves.dat};
+    \addlegendentry{$\pi = \pivPiHatLabel$ (best fit)}
+    \addplot[piv line=pivRed] table[x=w, y=s1]{\tikzdatadir/pi_variation_curves.dat};
+    \addlegendentry{$\pi = 1$}
+    \addplot[only marks, mark=*, mark size=1.8pt, black, mark options={line width=0pt}, dot legend]
+      table[x=w, y=obs]{\tikzdatadir/pi_variation_curves.dat};
+    \addlegendentry{CVe clips}
+  \end{axis}
+  % ---- (b) pi by clip density
+  \begin{axis}[lads axis, at={(\ML+\WA+\GAP,\MB)}, width=\WB, height=\HA,
+               axis on top, xmode=log, xmin=1.6, xmax=1300, ymin=0, ymax=1,
+               xtick={2,5,10,20,50,100,500}, xticklabels={2,5,10,20,50,100,500}, minor xtick={},
+               ytick={0,0.2,...,1.01}, yticklabel style={/pgf/number format/.cd, fixed, fixed zerofill, precision=1},
+               xlabel={fish clicked in the clip}, ylabel={$\pi$}, ylabel shift=-1pt,
+               title={(b) By clip density}, title style={yshift=-5pt},
+               legend pos=south east, legend style={at={(0.975,0.03)}, anchor=south east}]
+    \fill[pivShade] (axis cs:1.6,\pivCiLo) rectangle (axis cs:1300,\pivCiHi);
+    \addlegendimage{short area legend, fill=pivShade, draw=none}
+    \addlegendentry{95\% interval}
+    \addplot[black, line width=0.8pt, dash pattern=on 3pt off 1.5pt, mark=none, domain=1.6:1300, samples=2,
+             short line legend] {\pivPiHat};
+    \addlegendentry{pooled fit}
+    \addplot[only marks, mark=*, mark size=1.8pt, pivBlue, mark options={line width=0pt},
+             error bars/.cd, x dir=both, x explicit, y dir=both, y explicit,
+             error bar style={pivBlue, line width=0.8pt}, error mark options={pivBlue, rotate=90, mark size=2pt, line width=0.8pt}]
+      table[x=x, y=y, x error plus=xp, x error minus=xm, y error plus=yp, y error minus=ym]
+      {\tikzdatadir/pi_variation_bins.dat};
+    \addlegendentry{per count range}
+  \end{axis}
+\end{tikzpicture}%

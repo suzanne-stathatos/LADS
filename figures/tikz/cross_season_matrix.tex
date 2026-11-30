@@ -1,0 +1,85 @@
+%% Figure 6 (fig:cross_season): train season x test season, nMNE (diverging map) and nMAE (sequential map).
+%% TikZ version of figures/cross_season_matrix.pdf (figures/code/draft_cross_season_matrix.py).
+%% Numbers: \tikzdatadir/cross_season.dat, rows ordered (train, test) = (2018, 2018), (2018, 2021), (2021, 2018), (2021, 2021).
+%% Colour scale as in the matplotlib figure: nMNE on turquoise - white - brown (since 2026-11-14) with +-max|nMNE| at the ends, nMAE on
+%% white - yellow from 0 to the largest cell. Cell text turns white on the dark nMNE cells; nMAE text stays black.
+\begin{tikzpicture}[x=1pt, y=1pt, font=\footnotesize]
+  \pgfplotstableread{\tikzdatadir/cross_season.dat}\cstable
+  % ---- geometry (pt)
+  \pgfmathsetmacro{\W}{\linewidth}
+  \def\ML{21}                                  % left margin: "train" + the rotated row labels
+  \def\G{9}                                    % gap between the two matrices
+  \def\ch{44}                                  % cell height
+  \def\gut{1.5}                                % white gutter between cells
+  \pgfmathsetmacro{\cw}{(\W-\ML-\G-0.5)/4}     % cell width
+  \useasboundingbox (0,-43) rectangle (\W, 2*\ch+11);     % the figure is exactly \linewidth wide (bottom was -20 before the colour bars)
+  % ---- colour limits: the largest |nMNE| and the largest nMAE
+  \def\lim{0}\def\seqmax{0}
+  \foreach \r in {0,...,3} {
+    \pgfplotstablegetelem{\r}{nmne}\of\cstable
+    \pgfmathparse{max(\lim,abs(\pgfplotsretval))}\global\let\lim\pgfmathresult
+    \pgfplotstablegetelem{\r}{nmae}\of\cstable
+    \pgfmathparse{max(\seqmax,\pgfplotsretval)}\global\let\seqmax\pgfmathresult
+  }
+  % ---- the two matrices
+  \foreach \k/\col/\sdcol/\ttl in {0/nmne/nmne_sd/nMNE, 1/nmae/nmae_sd/nMAE} {
+    \pgfmathsetmacro{\xo}{\ML+\k*(2*\cw+\G)}
+    \node[anchor=base] at (\xo+\cw, 2*\ch+4) {\ttl};
+    \foreach \i in {0,1} {
+      \foreach \j in {0,1} {
+        \pgfmathtruncatemacro{\r}{2*\i+\j}
+        \pgfplotstablegetelem{\r}{\col}\of\cstable \let\v\pgfplotsretval
+        \pgfplotstablegetelem{\r}{\sdcol}\of\cstable \let\sd\pgfplotsretval
+        \ifnum\k=0
+          \pgfmathsetmacro{\t}{\v/\lim}                                    % -1 .. 1
+          \pgfmathtruncatemacro{\pct}{round(abs(\t)*100)}
+          \pgfmathparse{\t<0 ? "tzDivNeg" : "tzDivPos"}\edef\pole{\pgfmathresult}
+          \pgfmathparse{abs(\t)>0.64 ? "white" : "black"}\edef\ink{\pgfmathresult}
+          \pgfmathparse{\v<0 ? "$-$" : "$+$"}\edef\sgn{\pgfmathresult}
+        \else
+          \pgfmathsetmacro{\t}{\v/\seqmax}                                 % 0 .. 1
+          \pgfmathtruncatemacro{\pct}{round(\t*100)}
+          \def\pole{tzSeq}
+          \def\ink{black}
+          \def\sgn{}
+        \fi
+        \fill[\pole!\pct!tzDivMid] (\xo+\j*\cw+0.5*\gut, {(1-\i)*\ch+0.5*\gut})
+              rectangle (\xo+\j*\cw+\cw-0.5*\gut, {(2-\i)*\ch-0.5*\gut});
+        \node[text=\ink, align=center, inner sep=0pt] at (\xo+\j*\cw+0.5*\cw, {(1.5-\i)*\ch}) {%
+          \pgfmathsetmacro{\av}{abs(\v)}%
+          \sgn\pgfmathprintnumber[assume math mode, fixed, fixed zerofill, precision=2]{\av}\\[-1pt]%
+          $\pm$\,\pgfmathprintnumber[assume math mode, fixed, fixed zerofill, precision=2]{\sd}};
+      }
+    }
+    % column labels: the test season
+    \foreach \j/\lab in {0/2018 (CFC26), 1/2021 (\Dataset)} {
+      \node[anchor=base, font=\scriptsize] at (\xo+\j*\cw+0.5*\cw, -7.5) {\lab};
+    }
+  }
+  % row labels: the train season (left matrix only), vertical like the matplotlib figure
+  \foreach \i/\lab in {0/2018 (CFC26), 1/2021 (\Dataset)} {
+    \node[rotate=90, anchor=base, font=\scriptsize] at (\ML-3.5, {(1.5-\i)*\ch}) {\lab};
+  }
+  \node[rotate=90, anchor=base] at (7, \ch) {train};
+  \node[anchor=base] at ({\ML+2*\cw+0.5*\G}, -17.5) {test};
+  % ---- colour bars (2026-11-14), one under each matrix, on the cells' own scales: nMNE from -\lim to +\lim
+  % (turquoise - white - brown), nMAE from 0 to \seqmax (white - yellow). The cells mix linearly in RGB, as \shade does.
+  \def\cbT{-25}\def\cbB{-30}
+  \pgfmathsetmacro{\xa}{\ML+0.5*\gut}\pgfmathsetmacro{\xm}{\ML+\cw}\pgfmathsetmacro{\xb}{\ML+2*\cw-0.5*\gut}
+  \shade[left color=tzDivNeg, right color=tzDivMid] (\xa,\cbB) rectangle (\xm,\cbT);
+  \shade[left color=tzDivMid, right color=tzDivPos] (\xm,\cbB) rectangle (\xb,\cbT);
+  \draw[black!50, line width=0.3pt] (\xa,\cbB) rectangle (\xb,\cbT);
+  \foreach \v/\lab in {-1/$-$1, 0/0, 1/$+$1} {
+    \pgfmathsetmacro{\xt}{\xm+(\xb-\xm)*\v/\lim}
+    \draw[black!50, line width=0.3pt] (\xt,\cbB) -- (\xt,\cbB-2);
+    \node[anchor=base, font=\scriptsize] at (\xt,\cbB-9.5) {\lab};
+  }
+  \pgfmathsetmacro{\xa}{\ML+2*\cw+\G+0.5*\gut}\pgfmathsetmacro{\xb}{\ML+4*\cw+\G-0.5*\gut}
+  \shade[left color=tzDivMid, right color=tzSeq] (\xa,\cbB) rectangle (\xb,\cbT);
+  \draw[black!50, line width=0.3pt] (\xa,\cbB) rectangle (\xb,\cbT);
+  \foreach \v in {0,1,2} {
+    \pgfmathsetmacro{\xt}{\xa+(\xb-\xa)*\v/\seqmax}
+    \draw[black!50, line width=0.3pt] (\xt,\cbB) -- (\xt,\cbB-2);
+    \node[anchor=base, font=\scriptsize] at (\xt,\cbB-9.5) {\v};
+  }
+\end{tikzpicture}%

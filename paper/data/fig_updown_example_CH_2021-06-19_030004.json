@@ -1,0 +1,214 @@
+{
+ "camera": "Channel",
+ "frame_rate": 8.0,
+ "fcap_hit": false,
+ "cve_up": 6,
+ "cve_down": 3,
+ "seeds": {
+  "0": {
+   "run_dir": "results/training_runs/kymograph_density_scaleup_574train_246val_120epochs_3e-04lr_v3_cve574_count_prior_seed0",
+   "checkpoint_epoch": 66,
+   "pixel_meter_size_model": 0.007251126098632812,
+   "pred_up": 6.0428996086120605,
+   "pred_dn": 1.0482615232467651
+  },
+  "1": {
+   "run_dir": "results/training_runs/kymograph_density_scaleup_574train_246val_120epochs_3e-04lr_v3_cve574_count_prior_seed1",
+   "checkpoint_epoch": 56,
+   "pixel_meter_size_model": 0.007251126098632812,
+   "pred_up": 6.7692036628723145,
+   "pred_dn": 2.623049736022949
+  },
+  "2": {
+   "run_dir": "results/training_runs/kymograph_density_scaleup_574train_246val_120epochs_3e-04lr_v3_cve574_count_prior_seed2",
+   "checkpoint_epoch": 117,
+   "pixel_meter_size_model": 0.007251126098632812,
+   "pred_up": 7.02749490737915,
+   "pred_dn": 0.3136135935783386
+  }
+ },
+ "split": {
+  "v3": [
+   "test"
+  ],
+  "arm": [
+   "test"
+  ]
+ },
+ "effective_fps": 4.0,
+ "n_frames_model": 2364,
+ "duration_s": 591.0,
+ "clip": "CH_2021-06-19_030004",
+ "arm": "cve574_count_prior",
+ "checkpoint": "model_best_nMAE.pt",
+ "plot_seed": 1,
+ "bumps_plot_seed": {
+  "up": [
+   {
+    "t_s": 77.53237697281043,
+    "count": 0.7734459042549133,
+    "width_s": 4.75,
+    "peak": 0.49783197045326233
+   },
+   {
+    "t_s": 413.82675403575996,
+    "count": 0.0627443790435791,
+    "width_s": 3.0,
+    "peak": 0.06138993054628372
+   },
+   {
+    "t_s": 455.9069407498077,
+    "count": 3.4316344261169434,
+    "width_s": 11.0,
+    "peak": 0.8279955387115479
+   },
+   {
+    "t_s": 525.5966025392278,
+    "count": 1.2907179594039917,
+    "width_s": 3.25,
+    "peak": 0.623634934425354
+   },
+   {
+    "t_s": 588.6979076751269,
+    "count": 1.1687874794006348,
+    "width_s": 3.5,
+    "peak": 0.640771210193634
+   }
+  ],
+  "dn": [
+   {
+    "t_s": 142.36225992820331,
+    "count": 1.328553557395935,
+    "width_s": 3.75,
+    "peak": 0.9998282194137573
+   },
+   {
+    "t_s": 411.98958920269547,
+    "count": 1.2057204246520996,
+    "width_s": 1.5,
+    "peak": 0.9996484518051147
+   },
+   {
+    "t_s": 415.25,
+    "count": 0.006390893831849098,
+    "width_s": 0.25,
+    "peak": 0.025563575327396393
+   }
+  ]
+ },
+ "cve_click_times_s": {
+  "up": [
+   78.625,
+   455.75,
+   457.0,
+   457.5,
+   527.125,
+   589.875
+  ],
+  "dn": [
+   143.5,
+   413.375,
+   414.125
+  ]
+ },
+ "images": {
+  "xt": {
+   "size_px": [
+    4728,
+    218
+   ],
+   "frame_dim_px": 217,
+   "minute_bar_columns": 480
+  },
+  "yt": {
+   "size_px": [
+    4728,
+    488
+   ],
+   "frame_dim_px": 488,
+   "minute_bar_columns": 480
+  },
+  "clicks": [
+   {
+    "frame": 629,
+    "t_s": 78.625,
+    "x_px": 109.0,
+    "y_px": 309.0,
+    "direction": "up"
+   },
+   {
+    "frame": 1148,
+    "t_s": 143.5,
+    "x_px": 110.0,
+    "y_px": 78.0,
+    "direction": "dn"
+   },
+   {
+    "frame": 3307,
+    "t_s": 413.375,
+    "x_px": 110.0,
+    "y_px": 190.0,
+    "direction": "dn"
+   },
+   {
+    "frame": 3313,
+    "t_s": 414.125,
+    "x_px": 109.0,
+    "y_px": 173.0,
+    "direction": "dn"
+   },
+   {
+    "frame": 3646,
+    "t_s": 455.75,
+    "x_px": 110.0,
+    "y_px": 306.0,
+    "direction": "up"
+   },
+   {
+    "frame": 3656,
+    "t_s": 457.0,
+    "x_px": 109.0,
+    "y_px": 260.0,
+    "direction": "up"
+   },
+   {
+    "frame": 3660,
+    "t_s": 457.5,
+    "x_px": 108.0,
+    "y_px": 341.0,
+    "direction": "up"
+   },
+   {
+    "frame": 4217,
+    "t_s": 527.125,
+    "x_px": 108.0,
+    "y_px": 354.0,
+    "direction": "up"
+   },
+   {
+    "frame": 4719,
+    "t_s": 589.875,
+    "x_px": 107.0,
+    "y_px": 347.0,
+    "direction": "up"
+   }
+  ]
+ },
+ "plots": {
+  "sigma_s": 4.0,
+  "files": [
+   "CH_2021-06-19_030004_prob_up.pdf/.png",
+   "CH_2021-06-19_030004_prob_dn.pdf/.png",
+   "CH_2021-06-19_030004_prob_updn.pdf/.png",
+   "CH_2021-06-19_030004_prob_gauss_up.pdf/.png",
+   "CH_2021-06-19_030004_prob_gauss_dn.pdf/.png",
+   "CH_2021-06-19_030004_prob_gauss_updn.pdf/.png"
+  ],
+  "prob_ymax": 1.0,
+  "prob_gauss_ymax": 0.31491582799828854,
+  "count_from_gauss": {
+   "up": 6.76920299185349,
+   "dn": 2.6230499377334127
+  }
+ }
+}

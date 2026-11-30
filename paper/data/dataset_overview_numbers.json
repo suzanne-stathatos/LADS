@@ -1,0 +1,151 @@
+{
+  "a_clips_per_camera": {
+    "per_camera_clips": {
+      "LeftNear": 2211,
+      "LeftFar": 6804,
+      "Channel": 4679,
+      "RightNear": 4044,
+      "RightFar": 4796
+    }
+  },
+  "b_clips_with_counts": {
+    "n_clips": 22534,
+    "n_has_expert": 22511,
+    "pct_has_expert": 99.9,
+    "n_expert_nonzero": 13122,
+    "pct_expert_nonzero": 58.23,
+    "n_has_cve": 1752,
+    "pct_has_cve": 7.77,
+    "n_fcap_hit": 4767,
+    "pct_fcap_hit_of_expert": 21.18,
+    "pct_fcap_hit_of_all": 21.15
+  },
+  "c_fish_hist": {
+    "n_expert_clips": 22511,
+    "n_zero_fish": 9389,
+    "pct_zero_fish": 41.71,
+    "raw_mean": 2.443,
+    "raw_max": 194,
+    "fcap_mean": 15.955,
+    "fcap_max": 2885,
+    "raw_p50": 1.0,
+    "raw_p95": 6.0,
+    "fcap_p50": 1.0,
+    "fcap_p95": 79.0
+  },
+  "days": {
+    "per_camera_days": {
+      "LeftNear": 93,
+      "LeftFar": 95,
+      "Channel": 66,
+      "RightNear": 85,
+      "RightFar": 95
+    },
+    "season_days": 95,
+    "first_clip": "2021-05-16 00:00:04",
+    "last_clip": "2021-08-20 23:50:00"
+  },
+  "supp_a_storage": {
+    "per_camera_gb": {
+      "LeftNear": 1537.3,
+      "LeftFar": 2345.2,
+      "Channel": 875.8,
+      "RightNear": 891.1,
+      "RightFar": 1891.3
+    },
+    "tb_estimated_total": 7.541,
+    "clips_present_on_disk": 766
+  },
+  "supp_b_frame_rate": {
+    "fps_bin_share_pct": {
+      "LeftNear": {
+        "7": 55.66,
+        "8": 15.2,
+        "9": 15.11,
+        "10": 14.03
+      },
+      "LeftFar": {
+        "7": 46.12,
+        "8": 1.5,
+        "9": 14.43,
+        "10": 37.95
+      },
+      "Channel": {
+        "7": 0.0,
+        "8": 100.0,
+        "9": 0.0,
+        "10": 0.0
+      },
+      "RightNear": {
+        "7": 0.0,
+        "8": 27.12,
+        "9": 11.8,
+        "10": 61.08
+      },
+      "RightFar": {
+        "7": 47.54,
+        "8": 0.0,
+        "9": 52.46,
+        "10": 0.0
+      }
+    },
+    "n_clips_with_rate": 22522,
+    "n_clips_without_rate": 12,
+    "per_camera": {
+      "LeftNear": {
+        "n": 2210,
+        "median": 7.195383548736572,
+        "min": 6.971750259399414,
+        "max": 10.0,
+        "mode": 7.2,
+        "mode_share_pct": 20.09049773755656,
+        "n_distinct_0p01": 44
+      },
+      "LeftFar": {
+        "n": 6799,
+        "median": 9.000008583068848,
+        "min": 6.797588348388672,
+        "max": 10.638863563537598,
+        "mode": 10.0,
+        "mode_share_pct": 37.682012060597145,
+        "n_distinct_0p01": 13
+      },
+      "Channel": {
+        "n": 4675,
+        "median": 8.0,
+        "min": 8.0,
+        "max": 8.0,
+        "mode": 8.0,
+        "mode_share_pct": 100.0,
+        "n_distinct_0p01": 1
+      },
+      "RightNear": {
+        "n": 4042,
+        "median": 10.0,
+        "min": 8.0,
+        "max": 10.0,
+        "mode": 10.0,
+        "mode_share_pct": 61.08362196932212,
+        "n_distinct_0p01": 3
+      },
+      "RightFar": {
+        "n": 4796,
+        "median": 9.000008583068848,
+        "min": 7.033535957336426,
+        "max": 9.000008583068848,
+        "mode": 9.0,
+        "mode_share_pct": 52.460383653044204,
+        "n_distinct_0p01": 2
+      }
+    }
+  },
+  "corpus": {
+    "n_clips": 22534,
+    "print_scale": 0.897,
+    "print_scale_supp": 1.0,
+    "print_scale_combined": 0.897,
+    "hours_sampled": 3633.2,
+    "frames_estimated_M": 109.5,
+    "cameras": 5
+  }
+}

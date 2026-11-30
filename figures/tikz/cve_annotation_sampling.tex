@@ -1,0 +1,137 @@
+%% Supplement figure fig:sampling: the CVe sample against the full corpus by week, count bucket, camera and hour.
+%% TikZ version of figures/cve-annotation-sampling.pdf (figures/code/fig6_cve_sampling.py).
+%% Numbers (\tikzdatadir/, written by figures/code/tikz_export/export_cve_annotation_sampling.py):
+%%   cve_annotation_sampling_week.dat     (a) 14 week bins: corpus clips, CVe clips, CVe share (%)
+%%   cve_annotation_sampling_bucket.dat   (b) 5 count buckets: corpus / CVe clips on the raw ADFG count, corpus clips on
+%%                                        the TailFill count, CVe share (%) on the TailFill count
+%%   cve_annotation_sampling_camera.dat   (c) 5 cameras: all clips, with an ADFG count, with a CVe count, CVe share (%)
+%%   cve_annotation_sampling_hour.dat     (d) 24 hours: all clips, CVe clips, CVe share (%)
+%%   cve_annotation_sampling_meta.tex     legend counts, week tick labels
+%% Every panel has the clip counts on the left axis (bars) and the CVe share of each bin on the right axis (black line).
+%% Deliberate differences from the matplotlib figure: "ADFG" is written ADFG and "F-cap-adj." TailFill; panels are
+%% shorter; the right-hand axis label is "CVe share (%)" on all four panels, and the legend of (b) says that its
+%% share is on the TailFill count (the old right-axis label of (b) said so).
+\begin{tikzpicture}[font=\footnotesize]
+  \input{\tikzdatadir/cve_annotation_sampling_meta.tex}
+  \definecolor{ssAll}{HTML}{7F7F7F}    % full corpus
+  \definecolor{ssCVe}{HTML}{8C564B}    % CVe sample
+  \definecolor{ssADFG}{HTML}{6A3D9A}   % clips with an ADFG count
+  % ---- geometry
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{31pt}                                   % left of a panel: y label + tick labels
+  \def\MR{24pt}                                   % right of a panel: share tick labels + label
+  \def\GS{10pt}                                   % extra gap between the two panels of a row
+  \def\HP{78pt}                                   % panel height
+  \def\yC{37pt}                                   % bottom edge of (c), (d)
+  \pgfmathsetlengthmacro{\yA}{\yC+\HP+76pt}       % bottom edge of (a), (b)
+  \pgfmathsetlengthmacro{\WN}{(\W-2*\ML-2*\MR-\GS)/2.15}   % narrow panel: (a), (d)
+  \pgfmathsetlengthmacro{\WW}{1.15*\WN}                    % wide panel: (b), (c)
+  \pgfmathsetlengthmacro{\xB}{\ML+\WN+\MR+\GS+\ML}         % left edge of (b)
+  \pgfmathsetlengthmacro{\xD}{\ML+\WW+\MR+\GS+\ML}         % left edge of (d)
+  \pgfmathsetlengthmacro{\H}{\yA+\HP+11pt}
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);
+  \pgfplotsset{
+    ss axis/.style={lads axis, height=\HP, scaled y ticks=false},
+    % the share axis is drawn over the count axis: right-hand ticks only, and it carries the panel's legend
+    ss share/.style={lads axis, height=\HP, ymin=0, ymax=16, xtick=\empty, ytick pos=right, yticklabel pos=right,
+      axis line style={draw=none}, ytick={0,4,8,12,16},
+      legend columns=2, legend style={anchor=north, draw=none, fill=none,
+                                      /tikz/every even column/.append style={column sep=6pt}}},
+    ss bar/.style={ybar, bar shift=0pt, bar width=#1, draw=none, short area legend},
+    ss line/.style={black, line width=0.6pt, mark=*, mark size=0.9pt, mark options={line width=0pt}, line dot legend},
+    ss hatch/.style={postaction={pattern=north east lines, pattern color=white}},
+  }
+  % axis furniture of one panel: #1 left edge, #2 bottom edge, #3 width, #4 left label, #5 title
+  \def\furniture#1#2#3#4#5{%
+    \node[rotate=90, anchor=base] at ({#1-\ML+6.5pt},{#2+0.5*\HP}) {#4};
+    \node[rotate=90, anchor=base] at ({#1+#3+\MR-1pt},{#2+0.5*\HP}) {CVe share (\%)};
+    \node[anchor=base] at ({#1+0.5*#3},{#2+\HP+4pt}) {#5};}
+  % ---- (a) by week
+  \begin{axis}[ss axis, at={(\ML,\yA)}, width=\WN, xmin=-0.6, xmax=13.6, ymin=0, ymax=\ssWeekYmax,
+               xtick={0,...,13}, xticklabels/.expand once={\ssWeekLabels}, x tick label style={rotate=90, anchor=east},
+               ytick={0,500,1000,1500,2000}, yticklabels={0,500,{1,000},{1,500},{2,000}},
+               xlabel={week of season (bin start, 2021)}]
+    \addplot[ss bar=0.8, fill=ssAll] table[x=x, y=corpus]{\tikzdatadir/cve_annotation_sampling_week.dat};
+    \addplot[ss bar=0.8, fill=ssCVe] table[x=x, y=cve]{\tikzdatadir/cve_annotation_sampling_week.dat};
+  \end{axis}
+  \begin{axis}[ss share, at={(\ML,\yA)}, width=\WN, xmin=-0.6, xmax=13.6, ymax=32, ytick={0,10,20,30},
+               legend style={at={(0.5,-0.55)}}]
+    \addlegendimage{ss bar=0.8, fill=ssAll}
+    \addlegendentry{full corpus (\ssNAll{} clips)}
+    \addlegendimage{ss line}
+    \addlegendentry{CVe share (right)}
+    \addlegendimage{ss bar=0.8, fill=ssCVe}
+    \addlegendentry{CVe sample (\ssNCVe{} clips, \ssPctCVe\%)}
+    \addplot[forget plot, ss line] table[x=x, y=share]{\tikzdatadir/cve_annotation_sampling_week.dat};
+  \end{axis}
+  \furniture{\ML}{\yA}{\WN}{clips}{\textbf{(a)} Clips by week of season}
+  % ---- (b) by count bucket (log count axis)
+  \begin{axis}[ss axis, at={(\xB,\yA)}, width=\WW, xmin=-0.6, xmax=4.6, ymode=log, log origin=infty,
+               ymin=10, ymax=100000, ytick={10,100,1000,10000,100000},
+               xtick={0,...,4}, xticklabels={0,1--2,3--10,11--30,31+},
+               xlabel={fish per clip}]
+    \addplot[ss bar=0.26, fill=ssAll, draw=white, line width=0.2pt]
+      table[x expr=\thisrow{x}-0.26, y=corpus_raw]{\tikzdatadir/cve_annotation_sampling_bucket.dat};
+    \addplot[ss bar=0.26, fill=ssCVe, draw=white, line width=0.2pt]
+      table[x=x, y=cve_raw]{\tikzdatadir/cve_annotation_sampling_bucket.dat};
+    \addplot[ss bar=0.26, fill=ssAll, draw=white, line width=0.2pt, ss hatch]
+      table[x expr=\thisrow{x}+0.26, y=corpus_tailfill]{\tikzdatadir/cve_annotation_sampling_bucket.dat};
+  \end{axis}
+  \begin{axis}[ss share, at={(\xB,\yA)}, width=\WW, xmin=-0.6, xmax=4.6, ymax=16,
+               legend style={at={(0.5,-0.34)}}]
+    \addlegendimage{ss bar=0.26, fill=ssAll}
+    \addlegendentry{corpus ($n=\ssNADFG$)}
+    \addlegendimage{ss bar=0.26, fill=ssAll, ss hatch}
+    \addlegendentry{corpus, \Correction count}
+    \addlegendimage{ss bar=0.26, fill=ssCVe}
+    \addlegendentry{CVe ($n=\ssNCVeADFG$)}
+    \addlegendimage{ss line}
+    \addlegendentry{CVe share, \Correction count (right)}
+    \addplot[forget plot, ss line] table[x=x, y=share_tailfill]{\tikzdatadir/cve_annotation_sampling_bucket.dat};
+  \end{axis}
+  \furniture{\xB}{\yA}{\WW}{clips (log)}{\textbf{(b)} Clips by count bucket}
+  % ---- (c) by camera
+  \begin{axis}[ss axis, at={(\ML,\yC)}, width=\WW, xmin=-0.6, xmax=4.6, ymin=0, ymax=\ssCamYmax,
+               xtick={0,...,4}, xticklabels={LN,LO,CH,RN,RO},
+               ytick={0,1000,...,7000}, yticklabels={0,1k,2k,3k,4k,5k,6k,7k},
+               xlabel={camera}]
+    \addplot[ss bar=0.27, fill=ssAll]
+      table[x expr=\thisrow{x}-0.27, y=all]{\tikzdatadir/cve_annotation_sampling_camera.dat};
+    \addplot[ss bar=0.27, fill=ssADFG]
+      table[x=x, y=adfg]{\tikzdatadir/cve_annotation_sampling_camera.dat};
+    \addplot[ss bar=0.27, fill=ssCVe]
+      table[x expr=\thisrow{x}+0.27, y=cve]{\tikzdatadir/cve_annotation_sampling_camera.dat};
+  \end{axis}
+  \begin{axis}[ss share, at={(\ML,\yC)}, width=\WW, xmin=-0.6, xmax=4.6,
+               legend columns=4, legend style={at={(0.5,-0.34)}}]
+    \addlegendimage{ss bar=0.27, fill=ssAll}
+    \addlegendentry{all clips}
+    \addlegendimage{ss bar=0.27, fill=ssADFG}
+    \addlegendentry{with ADFG count}
+    \addlegendimage{ss bar=0.27, fill=ssCVe}
+    \addlegendentry{with CVe count}
+    \addlegendimage{ss line}
+    \addlegendentry{CVe share (right)}
+    \addplot[forget plot, ss line] table[x=x, y=share]{\tikzdatadir/cve_annotation_sampling_camera.dat};
+  \end{axis}
+  \furniture{\ML}{\yC}{\WW}{clips}{\textbf{(c)} Clips per camera}
+  % ---- (d) by hour of day
+  \begin{axis}[ss axis, at={(\xD,\yC)}, width=\WN, xmin=-0.6, xmax=23.6, ymin=0, ymax=\ssHourYmax,
+               xtick={0,3,...,21}, minor xtick={0,...,23},
+               ytick={0,200,...,1000}, yticklabels={0,200,400,600,800,{1,000}},
+               xlabel={hour of day (clip start)}]
+    \addplot[ss bar=0.8, fill=ssAll] table[x=x, y=all]{\tikzdatadir/cve_annotation_sampling_hour.dat};
+    \addplot[ss bar=0.8, fill=ssCVe] table[x=x, y=cve]{\tikzdatadir/cve_annotation_sampling_hour.dat};
+  \end{axis}
+  \begin{axis}[ss share, at={(\xD,\yC)}, width=\WN, xmin=-0.6, xmax=23.6,
+               legend columns=3, legend style={at={(0.5,-0.34)}}]
+    \addlegendimage{ss bar=0.8, fill=ssAll}
+    \addlegendentry{all clips}
+    \addlegendimage{ss bar=0.8, fill=ssCVe}
+    \addlegendentry{CVe sample}
+    \addlegendimage{ss line}
+    \addlegendentry{CVe share (right)}
+    \addplot[forget plot, ss line] table[x=x, y=share]{\tikzdatadir/cve_annotation_sampling_hour.dat};
+  \end{axis}
+  \furniture{\xD}{\yC}{\WN}{clips}{\textbf{(d)} Clips by hour of day}
+\end{tikzpicture}%

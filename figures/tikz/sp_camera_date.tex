@@ -1,0 +1,102 @@
+%% Supplement fig:splits_camera_date: the day-blocked v3 split, camera by camera, for the two split files the
+%% arms train on: (A) tier_full (ADFG-11k train), (B) tier_cve (CVe-574 train). Drawn for a figure*.
+%% TikZ version of figures/sp_camera_date.pdf (latex/splits/make_v3_split_fig.py).
+%% Numbers, written by figures/code/tikz_export/export_sp_camera_date.py (the frozen split JSONs are only read):
+%%   sp_camera_date_cells_{full,cve}.dat  one row per recorded camera-day: x = calendar-day column, y = camera row,
+%%                                           rgb = the day's bucket colour blended toward white by
+%%                                           0.15 + 0.85 sqrt(share of that camera-day's recorded clips in the split)
+%%   sp_camera_date_bars_{full,cve}.dat   clips per camera and bucket (l_* = left edge of each stacked piece)
+%%   sp_camera_date_meta.tex              \spvNdays, month ticks and labels, the counts in the two titles
+%% Every cell is one filled rectangle (a plot mark the size of a cell, coloured from the rgb column).
+%% Deliberate differences from the matplotlib figure: each title is one line; the clips-per-camera bars have no
+%% frame; month tick marks sit on the month boundaries only; the shade key is one line (label, then ramp); the
+%% panels are shorter.
+\begin{tikzpicture}[font=\footnotesize]
+  \definecolor{spvTrain}{HTML}{2A78D6}
+  \definecolor{spvCal}{HTML}{117733}
+  \definecolor{spvVal}{HTML}{D9A300}
+  \definecolor{spvTest}{HTML}{CC3311}
+  \definecolor{spvRamp}{HTML}{39404A}      % neutral stand-in for the bucket colour in the shade key
+  \definecolor{spvEdge}{HTML}{8A919D}
+  \input{\tikzdatadir/sp_camera_date_meta.tex}
+  % ---- geometry
+  \pgfmathsetlengthmacro{\W}{\linewidth}
+  \def\ML{40pt}                                   % camera names
+  \def\MW{84pt}                                   % right margin: clips-per-camera bars and their totals
+  \def\RH{11pt}                                   % one camera row
+  \def\TT{12pt}                                   % title band
+  \def\XB{12pt}                                   % month labels
+  \def\KEY{18pt}                                  % shade key under the panels
+  \def\LEG{13pt}                                  % bucket legend above them
+  \pgfmathsetlengthmacro{\AW}{\W-\ML-\MW-8pt}     % width of the camera x day grid
+  \pgfmathsetlengthmacro{\PH}{5*\RH}
+  \pgfmathsetlengthmacro{\yB}{\KEY+\XB}                     % bottom of panel (B)
+  \pgfmathsetlengthmacro{\yA}{\yB+\PH+\TT+2pt+\XB}          % bottom of panel (A)
+  \pgfmathsetlengthmacro{\H}{\yA+\PH+\TT+\LEG}
+  \pgfmathsetlengthmacro{\mx}{\ML+\AW+8pt}                  % left edge of the bars
+  \useasboundingbox (0pt,0pt) rectangle (\W,\H);  % the figure is exactly \linewidth wide
+  % ---- one cell = one rectangular plot mark, a hair wider than a day so neighbours leave no seam
+  \pgfmathsetlengthmacro{\spvhw}{0.5*\AW/\spvNdays+0.08pt}
+  \pgfmathsetlengthmacro{\spvhh}{0.5*\RH}
+  \pgfmathsetlengthmacro{\spvfw}{2*\spvhw}
+  \pgfdeclareplotmark{spvcell}{\pgfpathrectangle{\pgfqpoint{-\spvhw}{-\spvhh}}{\pgfqpoint{\spvfw}{\RH}}\pgfusepathqfill}
+  \pgfplotsset{
+    spv axis/.style={lads axis, width=\AW, height=\PH, xmin=-0.5, xmax=\spvNdays-0.5, ymin=-0.5, ymax=4.5,
+      y dir=reverse, axis on top, clip marker paths=true, ytick={0,...,4}, yticklabels={Channel,LeftNear,LeftFar,RightNear,RightFar},
+      xtick/.expanded={\spvMonthTicks}, xticklabels/.expanded={\spvMonthLabels}, every major x tick/.append style={draw=none},
+      minor xtick/.expanded={\spvMonthBounds}, minor tick length=2pt,
+      title style={at={(0.5,1)}, anchor=south, inner sep=2.5pt, yshift=-5.5pt}},
+    spv cells/.style={only marks, mark=spvcell, scatter, scatter src=explicit symbolic,
+      scatter/@pre marker code/.code={%
+        \edef\spvtmp{\noexpand\definecolor{spvfill}{rgb}{\pgfplotspointmeta}}\spvtmp\scope[fill=spvfill]},
+      scatter/@post marker code/.code={\endscope}},
+  }
+  % a panel: #1 = bottom edge, #2 = full / cve, #3 = title, #4 = counts, #5 = largest camera total
+  \def\spvpanel#1#2#3#4#5{%
+    \begin{axis}[spv axis, at={(\ML,#1)}, title={#3\quad #4}]
+      \addplot[spv cells] table[x=x, y=y, meta=rgb]{\tikzdatadir/sp_camera_date_cells_#2.dat};
+      \draw[white, line width=0.5pt] (axis cs:-0.5,0.5) -- (axis cs:\spvNdays-0.5,0.5)
+                                     (axis cs:-0.5,1.5) -- (axis cs:\spvNdays-0.5,1.5)
+                                     (axis cs:-0.5,2.5) -- (axis cs:\spvNdays-0.5,2.5)
+                                     (axis cs:-0.5,3.5) -- (axis cs:\spvNdays-0.5,3.5);
+    \end{axis}
+    % clips per camera, stacked by bucket, the camera's total after the bar
+    \pgfplotstableread{\tikzdatadir/sp_camera_date_bars_#2.dat}\spvbars
+    \pgfmathsetmacro{\sc}{(\MW-27pt)/#5}          % pt per clip; 27 pt are kept for the totals
+    \foreach \r in {0,...,4} {
+      \pgfmathsetlengthmacro{\yy}{#1+\PH-(\r+0.5)*\RH}
+      \foreach \b/\col in {train/spvTrain, cal/spvCal, val/spvVal, test/spvTest} {
+        \pgfplotstablegetelem{\r}{\b}\of\spvbars   \let\n\pgfplotsretval
+        \pgfplotstablegetelem{\r}{l_\b}\of\spvbars \let\l\pgfplotsretval
+        \fill[\col] ({\mx+\l*\sc},{\yy-0.35*\RH}) rectangle ({\mx+(\l+\n)*\sc},{\yy+0.35*\RH});
+      }
+      \pgfplotstablegetelem{\r}{total}\of\spvbars \let\tot\pgfplotsretval
+      \node[font=\scriptsize, anchor=west, inner sep=0pt] at ({\mx+\tot*\sc+2.5pt},\yy)
+        {\pgfmathprintnumber[assume math mode, fixed, precision=0]{\tot}};
+    }
+    \draw[line width=0.4pt] (\mx,#1) -- (\mx,{#1+\PH});
+    \node[font=\scriptsize, anchor=base west, inner sep=0pt] at (\mx,{#1-9.3pt}) {clips per camera};
+  }
+  \spvpanel{\yA}{full}{(A) All label tiers}{\spvCountsFull}{\spvBarMaxFull}
+  \spvpanel{\yB}{cve}{(B) CVe-labelled clips only}{\spvCountsCve}{\spvBarMaxCve}
+  % ---- bucket legend
+  \def\spvsw#1{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.3pt}%
+      \fcolorbox{#1}{#1}{\rule{11pt}{0pt}\rule{0pt}{5pt}}}\,\,}
+  \node[anchor=base, inner sep=0pt, font=\scriptsize] at ({\ML+0.5*\AW},{\H-8.5pt})
+    {\spvsw{spvTrain}train\qquad\spvsw{spvCal}cal\qquad\spvsw{spvVal}val\qquad\spvsw{spvTest}test\qquad
+     {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.3pt}\fcolorbox{spvEdge}{white}{\rule{11pt}{0pt}\rule{0pt}{5pt}}}\,\,not recorded};
+  % ---- shade key: the same tint-to-white mapping the cells use, on a neutral colour
+  \def\kw{110pt}
+  \pgfmathsetlengthmacro{\kx}{\ML+\AW-\kw-6pt}
+  \foreach \k in {0,...,43} {
+    \pgfmathsetmacro{\pct}{100*(0.15+0.85*sqrt((\k+0.5)/44))}
+    \fill[spvRamp!\pct!white] ({\kx+\k*\kw/44},9.5pt) rectangle ({\kx+(\k+1)*\kw/44+0.1pt},14.5pt);
+  }
+  \draw[line width=0.3pt] (\kx,9.5pt) rectangle ++(\kw,5pt);
+  \foreach \t in {0,20,...,100} {
+    \draw[line width=0.3pt] ({\kx+\t/100*\kw},9.5pt) -- ++(0pt,-1.5pt)
+      node[below, inner sep=1pt, font=\scriptsize] {\t};
+  }
+  \node[anchor=east, inner sep=0pt, font=\scriptsize] at ({\kx-6pt},12pt)
+    {share of the camera-day's recorded clips the split uses (\%)};
+\end{tikzpicture}%
