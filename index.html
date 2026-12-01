@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/site.css?v=8">
+  <link rel="stylesheet" href="static/css/site.css?v=10">
 </head>
 <body>
   <div class="wrap">
@@ -48,7 +48,7 @@
             <p class="affil" id="affiliations"></p>
             <div class="links" aria-label="Paper, code, data and the FishEye project">
               <span class="soon" id="link-paper">Paper <small>arXiv soon</small></span>
-              <span class="soon" id="link-code">Code <small>GitHub soon</small></span>
+              <a href="https://github.com/suzanne-stathatos/LADS" id="link-code">Code <small>GitHub</small></a>
               <span class="soon" id="link-data">Dataset <small>Caltech DATA soon</small></span>
               <a href="https://fisheye-sonar.github.io/">FishEye project</a>
             </div>
@@ -100,7 +100,8 @@
             <path class="route-track" id="route-track" d=""></path>
             <path class="route-progress" id="route-progress" d=""></path>
           </svg>
-          <div class="route-parts" aria-hidden="true"><span data-from="0" data-to="2">The dataset</span><span data-from="3" data-to="6">Counting from counts</span></div>
+          <div class="route-parts" aria-hidden="true"><span data-from="0" data-to="3">The dataset</span><span data-from="4" data-to="7">Counting from counts</span></div>
+          <a class="route-stop" href="#background" data-title="Background">             <span class="route-node"></span><span class="sr-only">Background</span></a>
           <a class="route-stop" href="#season" data-title="A full season">            <span class="route-node"></span><span class="sr-only">A full season</span></a>
           <a class="route-stop" href="#annotators" data-title="Two annotators">        <span class="route-node"></span><span class="sr-only">Two annotators</span></a>
           <a class="route-stop" href="#tailfill" data-title="TailFill: a stopping time becomes a count"><span class="route-node"></span><span class="sr-only">TailFill</span></a>
@@ -113,8 +114,8 @@
         </nav>
 
         <!-- ================================================================== PART 1 -->
-        <section aria-labelledby="dataset-heading">
-          <h2 id="dataset-heading">A dataset the way the field records it</h2>
+        <section id="background" aria-labelledby="dataset-heading">
+          <h2 id="dataset-heading">A dataset recorded the way salmon are counted in practice</h2>
           <p>Fisheries across the Pacific Northwest count migrating salmon with sonar, which works in turbid water and at night. On the Kenai River the Alaska Department of Fish and Game (ADFG) runs five ARIS sonars at River Mile 13.7, on the two banks and a side channel. A technician reviews the video in ten-minute clips and marks each fish that crosses the centerline, with its direction and its length.</p>
 
           <figure id="fig-site">
@@ -173,7 +174,7 @@
               <figcaption>Single frames from the selected sonar, taken near noon. The outlined cells in the plot above show their days.</figcaption>
             </figure>
 
-            <p>The five sonars also see different water. Here is one clip from each, all recorded on the same day.</p>
+            <p>The five sonars also see different river backgrounds. Here is one clip from each, all recorded on the same day.</p>
 
             <figure id="fig-cameras">
               <p class="fig-title">Five sonars, one day</p>
@@ -331,7 +332,7 @@
               <div class="clip">
                 <div>
                   <div class="clip-video">
-                    <video muted playsinline preload="metadata" data-role="video">
+                    <video muted playsinline preload="metadata" poster="static/media/clip_LN_2021-06-22_100004_poster.jpg" data-role="video">
                       <source src="static/media/clip_LN_2021-06-22_100004.mp4?v=4" type="video/mp4">
                     </video>
                     <div class="vlabels"><span>sonar</span><span>fish probability</span></div>
@@ -465,7 +466,7 @@
           <p>The dataset, the code and the splits are being released together.</p>
           <div class="cards">
             <div class="card soon" id="card-data"><b>Dataset</b><span>All 22,534 clips with annotations and splits, hosted on Caltech DATA.</span><em>link coming soon</em></div>
-            <div class="card soon" id="card-code"><b>Code</b><em>GitHub link coming soon</em></div>
+            <a class="card" id="card-code" href="https://github.com/suzanne-stathatos/LADS"><b>Code</b><em>github.com/suzanne-stathatos/LADS</em></a>
             <div class="card soon" id="card-paper"><b>Paper</b><em>arXiv link coming soon</em></div>
           </div>
           <p>The release includes, for every clip</p>
@@ -523,6 +524,6 @@
   </div>
   <script src="static/data/lads-data.js?v=4"></script>
   <script src="static/data/lads-media.js?v=4"></script>
-  <script src="static/js/site.js?v=7"></script>
+  <script src="static/js/site.js?v=8"></script>
 </body>
 </html>

@@ -515,26 +515,41 @@
     video.addEventListener('pause', () => { play.textContent = 'Play'; });
     video.addEventListener('ended', () => { play.textContent = 'Replay'; });
     video.addEventListener('seeked', () => { if (video.paused && video.duration && !scrubbing && !dragging) { frac = video.currentTime / video.duration; show(); } });
-    play.addEventListener('click', () => { if (!video.paused) { video.pause(); return; } whole().then(() => { if (video.ended) video.currentTime = 0; video.play(); }); });
+    // Play starts inside the tap itself. Phone browsers refuse a play() that waits on a download first.
+    const start = () => { if (video.ended) video.currentTime = 0; const p = video.play(); if (p && p.catch) p.catch(() => {}); };
+    play.addEventListener('click', () => { if (video.paused) start(); else video.pause(); });
     video.addEventListener('click', () => play.click());
+    // A seek made before the browser has read the clip's header is kept and applied once it has.
+    let pending = null, asked = false;
+    const apply = () => { if (pending !== null && video.duration) { video.currentTime = pending * video.duration; pending = null; } };
+    video.addEventListener('loadedmetadata', apply);
     function seek(f) {
       frac = Math.max(0, Math.min(1, f)); show();
-      whole().then(() => { if (video.duration) video.currentTime = frac * video.duration; });
+      pending = frac;
+      if (video.readyState >= 1) apply();
+      else if (!asked) { asked = true; video.preload = 'auto'; video.load(); }      // phones load nothing until asked
     }
-    // Seeking needs the whole clip. Some hosts do not serve byte ranges, and then the browser cannot seek a streamed
-    // video at all, so the clip is fetched once into memory and played from there.
-    let inMemory = null;
-    function whole() {
-      if (!inMemory) inMemory = fetch(video.currentSrc || video.querySelector('source').src)
-        .then(r => r.ok ? r.blob() : Promise.reject(new Error('clip not loaded')))
-        .then(b => new Promise(done => { video.addEventListener('loadedmetadata', done, { once: true }); video.src = URL.createObjectURL(b); video.load(); }))
+    // The clip streams from the host when the host serves byte ranges. Some hosts do not, and then the browser cannot
+    // seek a streamed video at all, so there the clip is fetched once into memory and played from that copy.
+    const SRC = video.currentSrc || video.querySelector('source').src;
+    let probed = false;
+    function probe() {
+      if (probed) return; probed = true;
+      fetch(SRC, { headers: { Range: 'bytes=0-0' }, cache: 'no-store' })      // no-store: a cached copy would fake a 206
+        .then(r => r.status === 206 ? null : (r.ok ? r.blob() : Promise.reject(new Error('clip not loaded'))))
+        .then(b => { if (b) swap(b); })
         .catch(() => {});
-      return inMemory;
+    }
+    function swap(b) {
+      const playing = !video.paused, at = video.duration ? video.currentTime / video.duration : frac;
+      if (pending === null) pending = at;
+      video.src = URL.createObjectURL(b); video.load();
+      if (playing) video.addEventListener('loadedmetadata', start, { once: true });
     }
     if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { whole(); io.disconnect(); } }, { rootMargin: '800px' });
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { probe(); io.disconnect(); } }, { rootMargin: '800px' });
       io.observe(fig);
-    }
+    } else probe();
     let scrubbing = false;
     if (scrub) {
       scrub.addEventListener('pointerdown', () => { scrubbing = true; });
