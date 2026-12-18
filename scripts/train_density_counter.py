@@ -100,7 +100,7 @@ LOG_METRICS = ("up_log_mse", "dn_log_mse", "up_log_mae", "dn_log_mae")
 # sum|D| / sum|net|, non-cancelling unlike nMNE/nMANE) is its own key, like
 # "nmae_overall". nane_dnclips restricts that ratio to clips with gt_dn > 0:
 # downstream is ~4% of CVe events, so a direction-blind predictor reporting
-# TOTAL as net already scores nANE ~0.06 on v2_tier_cve val (0.08 train /
+# TOTAL as net already scores nANE ~0.06 on the earlier CVe split val (0.08 train /
 # 0.09 test) and only nane_dnclips can show the sign was learned. Report it
 # wherever nANE is reported.
 NET_METRICS = ("net_mae", "net_rmse", "net_bias", "net_rel_mean",
@@ -226,10 +226,10 @@ def _load_split(path: Path):
     bounds; mlo/mhi the MLE-prior 99.99 % band carried by the CI-Gaussian
     split, setup/splits/build_v2_ci_gauss.py -- they default to lo/hi where a
     split does not carry them; clo/chi/cmu/csd the cluster-calibrated 95 %
-    band, predictive mean and sd of setup/splits/build_v2_ci_cluster.py --
+    band, predictive mean and sd of a cluster-calibrated split --
     clo/chi default to lo/hi, cmu/csd to None; mmed/amed the predictive
-    medians of the MLE-prior and flat-prior F-cap predictives, carried by
-    v2_tier_cve_ciband_median.json for --v2-gauss-centre median, default
+    medians of the MLE-prior and flat-prior F-cap predictives, read by
+    --v2-gauss-centre median where the split carries them, default
     None; tlo/thi/tmed the 95 % band and predictive median of the
     clustered-arrivals (Thomas process) model, setup/splits/build_v2_ci_thomas.py
     -- tlo/thi (95 %) and t99lo/t99hi (99.99 %) default to lo/hi, tmed to None).
@@ -1962,8 +1962,7 @@ def build_parser() -> argparse.ArgumentParser:
                          "(setup/splits/build_v2_ci_gauss.py); the trainer "
                          "refuses a split whose band clips do not carry it; "
                          "'cluster' = [clo, chi], the 95%% band of the "
-                         "cluster-calibrated NB remainder model "
-                         "(setup/splits/build_v2_ci_cluster.py), and under "
+                         "cluster-calibrated NB remainder model, and under "
                          "--v2-loss gaussian the Gaussian uses the stored "
                          "predictive mean cmu and sd csd directly (no "
                          "midpoint, no z; the sd floor still applies). "
@@ -2019,9 +2018,8 @@ def build_parser() -> argparse.ArgumentParser:
                          "band; 'median' = the median of the predictive "
                          "distribution the band was cut from (mmed for "
                          "--band-bounds mle9999, tmed for thomas, amed for "
-                         "analytic / conformal / asymmetric; carried by "
-                         "data/splits/v2_tier_cve_ciband_median.json and "
-                         "the thomas split). The sd "
+                         "analytic / conformal / asymmetric; tmed is carried by "
+                         "the *_thomas splits). The sd "
                          "is unchanged (band half-width / z). The F-cap "
                          "predictive is right-skewed, so the midpoint sits "
                          "above the truth.")
@@ -2425,10 +2423,10 @@ def build_parser() -> argparse.ArgumentParser:
                     help="tile-paste donor matching. -1 (default) = the "
                          "original rule: exact post-resample (H_xt, H_yt) "
                          "match among 25 random donors (pastes into ~30%% of "
-                         "augmented items on v2_tier_cve). N >= 0 = index "
+                         "augmented items on the earlier CVe split). N >= 0 = index "
                          "donors by height and use any within N px on both "
                          "views, rows cropped / zero-padded at the far end "
-                         "(at 2 px, 96.7%% of v2_tier_cve train clips have a "
+                         "(at 2 px, 96.7%% of the earlier CVe split's train clips have a "
                          "donor).")
     ap.add_argument("--prefix-end", choices=("last_click", "last_small"),
                     default="last_click",
@@ -3019,8 +3017,7 @@ def main():
             if n_band and n_cl != n_band:
                 raise SystemExit(f"--band-bounds cluster but only {n_cl}/"
                                  f"{n_band} band clips carry cmu/csd; use the "
-                                 "cluster-calibrated split "
-                                 "(setup/splits/build_v2_ci_cluster.py)")
+                                 "cluster-calibrated split")
             if args.v2_loss == "gaussian" and args.v2_gauss_space != "linear":
                 raise SystemExit("--band-bounds cluster stores a count-space "
                                  "mean/sd; use --v2-gauss-space linear")
@@ -3088,9 +3085,8 @@ def main():
                         and i[med_key] is not None)
             if n_band == 0 or n_med != n_band:
                 raise SystemExit(f"--v2-gauss-centre median needs {med_key} on "
-                                 f"every band clip, found {n_med}/{n_band}; use "
-                                 "data/splits/v2_tier_cve_ciband_median.json "
-                                 "(setup/splits/build_v2_ci_gauss.py)")
+                                 f"every band clip, found {n_med}/{n_band}; use a split "
+                                 "that carries it (tmed: the *_thomas splits)")
             print(f"v2 gaussian centre: median ({med_key}) on {n_med}/{n_band} "
                   f"band clips, sd = half-width of [{lo_key}, {hi_key}] / z")
         for stem, info in tier_map.items():

@@ -29,7 +29,7 @@ Existing v1 split files are NOT touched; they stay frozen for comparability.
 This module is also a library: setup/splits/build_v2_variants.py reuses the
 loaders to emit the v2 temporal / LOCO / tier-ladder arm files.
 
-    python setup/splits/build_v2_daysplit.py   -> data/splits/v2_daysplit_seed42.json
+This module is a library now: build_daysplit.py builds the released day split with these loaders and rules.
 """
 from __future__ import annotations
 
@@ -50,7 +50,6 @@ SEED = 42
 TARGET = {"train": 0.45, "cal": 0.15, "val": 0.15, "test": 0.25}
 SPAN_STOPPED = 0.60
 ALPHA = 0.05
-OUT = ROOT / "data" / "splits" / f"v2_daysplit_seed{SEED}.json"
 RES_CSV = ROOT / "results" / "fcap_bernoulli_grid" / "fcap_bernoulli_ci.csv"
 
 PUBLIC_KEYS = ("video_file", "camera", "date", "cve_up", "cve_dn", "fcap",
@@ -249,43 +248,3 @@ def write_split(path: Path, out: dict, meta: dict) -> None:
     for b, v in out.items():
         cve = sum(1 for c in v if c.get("has_cve"))
         print(f"  {b:<6}{len(v):>7} clips  {cve:>5} CVe  {days[b]:>3} days   {tiers[b]}")
-
-
-def main():
-    clips = load_clips()
-    assign = assign_days(clips)
-    train_days = {d for d, b in assign.items() if b == "train"}
-    qhat, n_cal = label_qhat(clips, train_days)
-    widen_bounds(clips, qhat)
-    out, n_dropped = bucketize(clips, assign)
-
-    meta = dict(
-        seed=SEED,
-        strategy=("v2 day-blocked split for interval-censored count training: whole "
-                  "calendar days per bucket (zero day overlap by construction); cal/val/test "
-                  "CVe-only; month-stratified on CVe mass, eval days chosen CVe-densest-first "
-                  "so the fewest ADFG-labelled clips are sacrificed; train clips carry tier + "
-                  "[lo, hi] bounds (hi = -1 meaning unbounded) plus conformal-widened "
-                  "[wlo, whi] for the band tier. Non-CVe clips on eval days are dropped, "
-                  "not recycled into train."),
-        span_stopped=SPAN_STOPPED,
-        targets=TARGET,
-        n_dropped_noncve_on_eval_days=n_dropped,
-        label_qhat=qhat, label_qhat_n=n_cal, label_qhat_alpha=ALPHA,
-        label_bounds_source="results/fcap_bernoulli_grid/fcap_bernoulli_ci.csv (post re-annotation 2026-09-08)",
-        note=("model-side conformal q-hat must be fitted on `cal` only (the scale "
-              "scalar on `val`); [wlo, whi] is the ANALYTIC band widened by the "
-              "label q-hat above, fitted on train-day CVe clips of the band "
-              "population -- use it as the no-penalty zone of the interval loss"),
-    )
-    write_split(OUT, out, meta)
-    days_sets = {b: {c["date"] for c in v} for b, v in out.items()}
-    names = list(days_sets)
-    overlaps = [(a, b2, len(days_sets[a] & days_sets[b2]))
-                for i, a in enumerate(names) for b2 in names[i + 1:]]
-    print("day overlaps:", overlaps, " dropped:", n_dropped,
-          f" label q-hat: {qhat:.3f} (n={n_cal})")
-
-
-if __name__ == "__main__":
-    main()

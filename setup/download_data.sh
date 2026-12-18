@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Fetch the LADS dataset and wire it into this checkout.
 #
-#   setup/download_data.sh                  # CVe-574 training set: metadata + xt/yt images of train-574, cal, val, test (~11 GB)
-#   setup/download_data.sh --set adfg11k    # ADFG-11k training set: metadata + xt/yt images of all train clips, cal, val, test (~45 GB)
+#   setup/download_data.sh                  # CVe-574 training set: metadata + xt/yt images of train-574, cal, val, test (~6 GB)
+#   setup/download_data.sh --set adfg11k    # ADFG-11k training set: metadata + xt/yt images of all train clips, cal, val, test (~40 GB)
 #   setup/download_data.sh --set all        # every clip and every modality, videos included (~3.0 TB)
 #   setup/download_data.sh --link-only      # the dataset is already extracted at $LADS_DATA
 #   add --keep-tars to keep the downloaded tar files after they are unpacked

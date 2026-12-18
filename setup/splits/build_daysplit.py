@@ -137,8 +137,7 @@ def main():
         o["train"] = [c for c in out["train"] if c["tier"] in tiers]
         m = dict(meta)
         m["strategy"] = (f"v3 TIER endpoint '{slug}': train restricted to {list(tiers)} "
-                         "of the v3 day assignment; cal/val/test identical. "
-                         "Round-2 counterpart of v2_tier_" + slug + ".")
+                         "of the v3 day assignment; cal/val/test identical.")
         write_split(SP / f"tier_{slug}.json", o, m)
 
     days_sets = {b: {c["date"] for c in v} for b, v in out.items()}

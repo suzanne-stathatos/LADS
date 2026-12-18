@@ -61,7 +61,6 @@ from paper_style import COL_WIDTH_IN, DATA_DIR, FULL_WIDTH_IN, panel_title, save
 
 csv.field_size_limit(sys.maxsize)
 REPO = Path(__file__).resolve().parents[2]
-SPLIT = REPO / "data" / "splits" / "v2_tier_cve_ciband_median.json"
 THOMAS_CSV = REPO / "paper" / "data" / "clustered_bands_all_caphit.csv"
 
 CLIP_ABC = ("Channel", "CH_2021-06-20_170004")
@@ -127,13 +126,6 @@ def load_clip(camera: str, stem: str, rows: dict, adfg_idx: dict) -> dict:
         "F": _int("F_observed_small_fish_marks"), "fcap": _int("fcap_correction_applied") or 0,
         "cal95": (float(r["fcap_cal_lo95"]), float(r["fcap_cal_hi95"])) if r.get("fcap_cal_lo95") else None,
     }
-
-
-def band_record(video_file: str) -> dict | None:
-    for r in json.load(SPLIT.open())["train"]:
-        if r["video_file"] == video_file:
-            return r
-    return None
 
 
 def thomas_band(stem: str) -> tuple[float, float] | None:
@@ -209,7 +201,7 @@ def panel_interval(fig, cell, clip: dict, band: dict, thomas) -> dict:
     ax_yt.text((t_f + clip["dur"]) / 2, clip["yt"].shape[0] * 0.5, "not reviewed" if wide else "not\nreviewed",
                ha="center", va="center", color="black", zorder=3,
                fontsize=None if wide else 0.78 * matplotlib.rcParams["font.size"], linespacing=1.0)
-    if band is None:                                # clip not in the v2 band split: clustered band only
+    if band is None:                                # clustered band only
         band = {"lo": thomas[0], "hi": thomas[1], "mmed": float("nan")}
     lo, hi, med = float(band["lo"]), float(band["hi"]), float(band["mmed"])
     return {"lo": lo, "hi": hi, "median": med,
@@ -324,10 +316,7 @@ def main() -> int:
     adfg_idx = G.build_adfg_index()
     clip_abc = load_clip(*CLIP_ABC, rows, adfg_idx)
     clip_d = load_clip(*CLIP_D, rows, adfg_idx)
-    band = band_record(CLIP_D[1] + ".aris")
-    if band is None or band.get("tier") != "band":
-        print(f"note: {CLIP_D[1]} is not a band-tier clip in {SPLIT.name}; JSON band = clustered 95 % band")
-        band = None
+    band = None                                     # (d) draws the clustered 95 % band of THOMAS_CSV
     assert clip_d["marks"] and len(clip_d["marks"]) == clip_d["F"], \
         f"(d) expects every recorded mark to be a small-fish mark: {len(clip_d['marks'])} vs F={clip_d['F']}"
     data = {"clip_abc": clip_abc, "clip_d": clip_d, "band": band, "thomas": thomas_band(CLIP_D[1])}
@@ -342,7 +331,7 @@ def main() -> int:
             "clip_d": {"camera": CLIP_D[0], "stem": CLIP_D[1], "fps": clip_d["fps"],
                        "n_frames": clip_d["n"], "expert_up_dn": clip_d["hdr"],
                        "extrap_up_dn": clip_d["extrap"], "cve_up_dn": clip_d["cve"],
-                       "F": clip_d["F"], "fcap": clip_d["fcap"], "split": SPLIT.name}}
+                       "F": clip_d["F"], "fcap": clip_d["fcap"]}}
     nums["panels"] = build(KINDS, 4, 9.6, "targets", data, target_in=FULL_WIDTH_IN, arrow=True, dpi_png=400)
     build(KINDS, 2, 8.0, "targets_2x2", data, target_in=FULL_WIDTH_IN)
     for k in KINDS:

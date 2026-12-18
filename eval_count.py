@@ -329,7 +329,7 @@ def net_error_stats(pred_ups: Sequence[float], gt_ups: Sequence[float],
                     direction-sensitive companion. Downstream fish are ~4%
                     of CVe events, so a direction-blind model that reports
                     total as net (D_i = 2 gt_dn_i) already scores
-                    nane_overall ~0.06 on v2_tier_cve val (0.08 train /
+                    nane_overall ~0.06 on the earlier CVe split val (0.08 train /
                     0.09 test); only this key shows whether the sign was
                     learned. nan when
                     no clip has gt_dn > 0, inf when those clips have

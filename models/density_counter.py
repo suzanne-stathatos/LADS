@@ -1668,7 +1668,7 @@ def directional_count_loss(pred: "torch.Tensor",
 # The headline objective is the user's formula, verbatim:
 #     |(pred_up - pred_dn) - (true_up - true_dn)| / |true_up - true_dn|
 # floored at rel_floor fish in the denominator because a third of CVe
-# training clips have true net == 0 (263/669 on v2_tier_cve).
+# training clips have true net == 0 (263/669 on the earlier CVe split).
 # --------------------------------------------------------------------------
 
 
@@ -1727,7 +1727,7 @@ def net_flow_loss(pred: "torch.Tensor",
     Population weighting, stated so nobody reads it as a bug: the gradient
     each clip contributes scales with 1/max(|net|, rel_floor), so a
     1-fish clip weighs as much as a 100-fish clip's error is worth per
-    100 fish. On v2_tier_cve train, 87.6% of sum_i 1/max(|net_i|, 1) comes
+    100 fish. On the earlier CVe split's train clips, 87.6% of sum_i 1/max(|net_i|, 1) comes
     from the 395 clips with |net| <= 1, while the 44 clips with
     |net| >= 30 hold 72.2% of sum|net|. The trained objective is thus
     dominated by sparse clips, whereas the reported nANE (ratio of sums,
@@ -2689,7 +2689,7 @@ class KymographDensityDataset:
 
     # Donor lookup. aug_donor_tol < 0 (default) is the original rule: shuffle
     # every donor, try at most 25, keep only EXACT (H_xt, H_yt) matches --
-    # measured on v2_tier_cve train (669 clips, 90 donors, 167 distinct
+    # measured on the earlier CVe split's train clips (669 clips, 90 donors, 167 distinct
     # dims) that pastes into ~30 % of augmented items (300 measured), because heights split
     # on 1-px resampling differences and 25 random tries rarely hit a match.
     # aug_donor_tol >= 0 pre-indexes donor heights from the PNG headers and

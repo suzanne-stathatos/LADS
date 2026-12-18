@@ -1,7 +1,7 @@
 """Build the clustered-arrivals (Thomas process) CI split
 (arms ci_thomas_gauss_{cve,adfg}).
 
-Why. The earlier Gaussian-on-a-band arms (--v2-loss gaussian) supervise the 141 cap-hit train clips of v2_tier_cve with a
+Why. The earlier Gaussian-on-a-band arms (--v2-loss gaussian) supervise the 141 cap-hit train clips of the earlier CVe split with a
 Gaussian over a count band. Their bands come from the per-second Bernoulli grid
 model (ci_*_gauss) or from an NB2 remainder regression calibrated on synthetic
 cap-hits (ci_cluster_gauss). latex/fish_stats says fish arrive in clusters: Poisson cluster
@@ -27,9 +27,8 @@ before stopping), so the F = 5 clips reuse the note's two full banks (same seeds
 same 50,000 clips per rate) and every other F gets its own two banks on the
 rates that can produce its clips' windows.
 
-What the split carries. v2_tier_cve_ciband_median (the ci_*_gauss file: same 141 band
-clips, same cal/val/test, lo/hi/wlo/whi/mlo/mhi/mmed/amed) plus, on every band
-clip:
+What the split carries. Everything in the base split (--base: same band clips, same
+cal/val/test, same bounds) plus, on every band clip:
     tlo, thi     the 95 % clustered-arrivals band on the total (the Gaussian's
                  half-width / 1.96 is its sd)
     tmed         the predictive median (the Gaussian's centre, as in ci_*_gauss)
@@ -48,7 +47,7 @@ with the eval buckets' clips in the pool; the NB2 model of ci_cluster_gauss was 
 train days only.
 
     python setup/splits/build_v2_ci_thomas.py            (~20-30 min)
-        -> data/splits/v2_tier_cve_ciband_thomas.json
+        -> data/splits/tier_cve_bands_thomas.json   (from tier_cve_bands.json)
         -> results/analysis/ci_thomas/ci_thomas_labels.csv
         -> results/analysis/ci_thomas/ci_thomas_summary.json
 
@@ -86,8 +85,8 @@ import build_v2_ci_gauss as G  # noqa: E402
 import make_clustered_bands as CB  # noqa: E402  (imports fit the pi(lambda) relation)
 
 _ap = argparse.ArgumentParser(description=__doc__)
-_ap.add_argument("--base", type=Path, default=ROOT / "data" / "splits" / "v2_tier_cve_ciband_median.json")
-_ap.add_argument("--out", type=Path, default=ROOT / "data" / "splits" / "v2_tier_cve_ciband_thomas.json")
+_ap.add_argument("--base", type=Path, default=ROOT / "data" / "splits" / "tier_cve_bands.json")
+_ap.add_argument("--out", type=Path, default=ROOT / "data" / "splits" / "tier_cve_bands_thomas.json")
 _ap.add_argument("--analysis-dir", type=Path, default=ROOT / "results" / "analysis" / "ci_thomas")
 ARGS = _ap.parse_args()
 
@@ -97,8 +96,7 @@ def _abs(x: Path) -> Path:        # paths are read relative to the repo root, wh
 
 
 BASE, OUT, AN_DIR = _abs(ARGS.base), _abs(ARGS.out), _abs(ARGS.analysis_dir)
-# the ci_*_gauss median file is frozen; any other base is taken as given
-BASE_SHA_EXPECTED = "42e133da" if BASE.name == "v2_tier_cve_ciband_median.json" else None
+BASE_SHA_EXPECTED = None       # the base split is taken as given
 CI_GAUSS_SUMMARY = ROOT / "results" / "analysis" / "ci_gauss" / "ci_gauss_labels_summary.json"
 CI_CLUSTER_CSV = ROOT / "results" / "analysis" / "ci_cluster" / "ci_cluster_labels.csv"
 NOTE_CSV = ROOT / "latex" / "bands" / "data" / "clustered_bands.csv"   # the bands note's F = 5 bands
@@ -227,7 +225,7 @@ def main() -> None:
         out[bk] = base[bk]
     note = (
         "CLUSTERED-ARRIVALS CI split (2026-09-17, experiments.pdf E17): "
-        "v2_tier_cve_ciband_median with its band clips additionally carrying tlo/thi "
+        f"{BASE.name} with its band clips additionally carrying tlo/thi "
         "(the 95% band of the clip total under a Thomas process -- Poisson cluster centres, "
         f"geometric cluster sizes, N(0, {CB.SIGMA}^2 s) offsets, pi(lambda) from fish_stats -- "
         "conditioned by ABC on the whole-second trial of the clip's F-th ADFG mark, F = the clip's "
