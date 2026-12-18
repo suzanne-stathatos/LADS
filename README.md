@@ -3,6 +3,8 @@
 Code to reproduce the experiments, tables and figures of the LADS paper: counting fish in a full
 season of sonar video from clip-level labels.
 
+**Project website: <https://suzanne-stathatos.github.io/LADS/>**
+
 - [Setup](#setup)
 - [Where the experiments are](#where-the-experiments-are)
 - [Running an experiment](#running-an-experiment)
@@ -47,8 +49,8 @@ The launchers call environments by name under `$LADS_CONDA_ENVS` (default `~/min
 **3. Fetch the dataset and link it into the checkout.**
 
 ```bash
-setup/download_data.sh                  # CVe-574 training set: labels and xt/yt images (about 11 GB)
-setup/download_data.sh --set adfg11k    # ADFG-11k training set (about 45 GB)
+setup/download_data.sh                  # CVe-574 training set: labels and xt/yt images (about 6 GB)
+setup/download_data.sh --set adfg11k    # ADFG-11k training set (about 40 GB)
 setup/download_data.sh --set all        # every clip and modality, videos included (about 3.0 TB)
 setup/download_data.sh --link-only      # if the dataset is already unpacked at $LADS_DATA
 ```
@@ -222,9 +224,9 @@ The dataset ships the splits and kymographs; this code regenerates them.
 If you use this code or the LADS dataset, please cite the paper:
 
 ```bibtex
-@article{lads,
+@article{lads2026arxiv,
   title   = {{LADS}: A low-{SNR} Sonar Video Counting Dataset with Weak Inverse-Sampled Labels},
-  author  = {TODO},
+  author  = {Stathatos, Suzanne and Hobley, Michael and Gaston, Henry and Young, Erik and Beery, Sara and Perona, Pietro},
   journal = {TODO once arXiv'd},
   year    = {2026}
 }
