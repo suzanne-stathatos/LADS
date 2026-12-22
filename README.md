@@ -227,12 +227,10 @@ If you use this code or the LADS dataset, please cite the paper:
 @article{lads2026arxiv,
   title   = {{LADS}: A low-{SNR} Sonar Video Counting Dataset with Weak Inverse-Sampled Labels},
   author  = {Stathatos, Suzanne and Hobley, Michael and Gaston, Henry and Young, Erik and Beery, Sara and Perona, Pietro},
-  journal = {TODO once arXiv'd},
+  journal = {https://arxiv.org/abs/2612.31672},
   year    = {2026}
 }
 ```
-
-<!-- TODO(release): fill in the authors and the arXiv number, and link the paper here: https://arxiv.org/abs/TODO -->
 
 ## License
 
